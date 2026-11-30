@@ -1737,6 +1737,52 @@
             "figma": "chat/notice-icon"
           }
         }
+      },
+      "welcome-title": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Lời chào ở màn chat mới (chưa có tin nhắn)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--chat-welcome-title",
+            "figma": "chat/welcome-title"
+          }
+        }
+      },
+      "welcome-text": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Dòng phụ dưới lời chào ở màn chat mới",
+        "$extensions": {
+          "geoagent": {
+            "css": "--chat-welcome-text",
+            "figma": "chat/welcome-text"
+          }
+        }
+      }
+    },
+    "tooltip": {
+      "bg": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Nền bong bóng gợi ý khi rê chuột/focus vào nút icon (đảo màu so với nền)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--tooltip-bg",
+            "figma": "tooltip/bg"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{alias.surface.canvas}",
+        "$description": "Chữ trong bong bóng gợi ý",
+        "$extensions": {
+          "geoagent": {
+            "css": "--tooltip-text",
+            "figma": "tooltip/text"
+          }
+        }
       }
     },
     "message-user": {
@@ -2585,6 +2631,74 @@
           "geoagent": {
             "css": "--quote-close-bg-hover",
             "figma": "quote/close-bg-hover"
+          }
+        }
+      },
+      "title": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Dòng đầu của khung trả lời trong ô soạn tin (Trả lời GeoAgent / Trả lời đoạn trích)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--quote-title",
+            "figma": "quote/title"
+          }
+        }
+      }
+    },
+    "attachment": {
+      "bg": {
+        "$type": "color",
+        "$value": "{alias.surface.surface-2}",
+        "$description": "Nền thẻ tệp/ảnh đính kèm (ô soạn tin và tin đã gửi)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--attachment-bg",
+            "figma": "attachment/bg"
+          }
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{alias.border.line}",
+        "$description": "Viền thẻ tệp/ảnh đính kèm",
+        "$extensions": {
+          "geoagent": {
+            "css": "--attachment-border",
+            "figma": "attachment/border"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Tên tệp đính kèm",
+        "$extensions": {
+          "geoagent": {
+            "css": "--attachment-text",
+            "figma": "attachment/text"
+          }
+        }
+      },
+      "meta": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Loại/dung lượng tệp và icon tệp",
+        "$extensions": {
+          "geoagent": {
+            "css": "--attachment-meta",
+            "figma": "attachment/meta"
+          }
+        }
+      },
+      "remove-bg-hover": {
+        "$type": "color",
+        "$value": "{alias.surface.panel-hover}",
+        "$description": "Nền nút bỏ tệp khi rê chuột",
+        "$extensions": {
+          "geoagent": {
+            "css": "--attachment-remove-bg-hover",
+            "figma": "attachment/remove-bg-hover"
           }
         }
       }

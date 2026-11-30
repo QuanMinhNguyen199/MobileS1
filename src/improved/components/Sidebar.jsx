@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { LOGIN_ASSETS } from "../assets.js";
-import { FILTERS } from "../data.js";
+import { CURRENT_USER, FILTERS } from "../data.js";
 import { ChatIcon, CloseIcon, EditIcon, FavoriteIcon, MoreIcon, UnreadIcon } from "../icons.jsx";
 import { conversationActions } from "../conversationActions.js";
 import FilterMenu from "./FilterMenu.jsx";
@@ -9,7 +9,6 @@ import Settings from "./Settings.jsx";
 
 const FILTER_ICONS = { unread: UnreadIcon, favorite: FavoriteIcon };
 const FILTER_OPTIONS = [{ key: null, label: "Tất cả", Icon: ChatIcon }, ...FILTERS.map((f) => ({ ...f, Icon: FILTER_ICONS[f.key] }))];
-const ME = "Nguyễn Minh Quân";
 
 // Sidebar đỏ thương hiệu. Kiểu chữ: Plus Jakarta Sans cho tên sản phẩm, Inter cho phần còn lại.
 export default function Sidebar({ conversations, activeId, showActive, onOpen, onUpdate, onRequestDelete, onNewChat, onLogout, query, onQuery, logoRef, logoHidden, onClose, className = "" }) {
@@ -190,7 +189,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
 
       {/* Người dùng */}
       <div className="border-t border-sidebar-divider px-2 py-2">
-        <Settings name={ME} onLogout={onLogout} />
+        <Settings name={CURRENT_USER.name} onLogout={onLogout} />
       </div>
     </aside>
   );

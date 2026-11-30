@@ -332,6 +332,10 @@
   --chat-header-fade: var(--canvas); /* Dải mờ dần phía trên: tin nhắn cuộn lên nhạt dần rồi biến mất */
   --chat-notice-text: var(--ink-2); /* Dòng báo mất kết nối phía trên ô soạn tin */
   --chat-notice-icon: var(--danger); /* Icon cảnh báo của dòng báo mất kết nối */
+  --chat-welcome-title: var(--ink); /* Lời chào ở màn chat mới (chưa có tin nhắn) */
+  --chat-welcome-text: var(--ink-2); /* Dòng phụ dưới lời chào ở màn chat mới */
+  --tooltip-bg: var(--ink); /* Nền bong bóng gợi ý khi rê chuột/focus vào nút icon (đảo màu so với nền) */
+  --tooltip-text: var(--canvas); /* Chữ trong bong bóng gợi ý */
   --message-user-bg: var(--brand-soft); /* Bong bóng tin người dùng */
   --message-user-meta: var(--ink-2); /* Giờ gửi */
   --message-user-error: var(--danger); /* Tin chưa gửi được */
@@ -406,6 +410,12 @@
   --quote-text: var(--ink-2); /* Chữ đoạn trích */
   --quote-icon: var(--ink-2); /* Icon trả lời / nút bỏ trích dẫn */
   --quote-close-bg-hover: var(--panel-hover); /* Nền nút bỏ trích dẫn khi rê chuột */
+  --quote-title: var(--ink); /* Dòng đầu của khung trả lời trong ô soạn tin (Trả lời GeoAgent / Trả lời đoạn trích) */
+  --attachment-bg: var(--surface-2); /* Nền thẻ tệp/ảnh đính kèm (ô soạn tin và tin đã gửi) */
+  --attachment-border: var(--line); /* Viền thẻ tệp/ảnh đính kèm */
+  --attachment-text: var(--ink); /* Tên tệp đính kèm */
+  --attachment-meta: var(--ink-2); /* Loại/dung lượng tệp và icon tệp */
+  --attachment-remove-bg-hover: var(--panel-hover); /* Nền nút bỏ tệp khi rê chuột */
   --reply-swipe-bg: var(--brand-soft); /* Vòng tròn icon hiện ra khi vuốt tin để trả lời (hồng nhạt như bong bóng người dùng) */
   --reply-swipe-icon: var(--ink-2); /* Icon trả lời khi vuốt */
 }
@@ -487,6 +497,10 @@
   --color-chat-header-fade: var(--chat-header-fade);
   --color-chat-notice-text: var(--chat-notice-text);
   --color-chat-notice-icon: var(--chat-notice-icon);
+  --color-chat-welcome-title: var(--chat-welcome-title);
+  --color-chat-welcome-text: var(--chat-welcome-text);
+  --color-tooltip-bg: var(--tooltip-bg);
+  --color-tooltip-text: var(--tooltip-text);
   --color-message-user-bg: var(--message-user-bg);
   --color-message-user-meta: var(--message-user-meta);
   --color-message-user-error: var(--message-user-error);
@@ -561,6 +575,12 @@
   --color-quote-text: var(--quote-text);
   --color-quote-icon: var(--quote-icon);
   --color-quote-close-bg-hover: var(--quote-close-bg-hover);
+  --color-quote-title: var(--quote-title);
+  --color-attachment-bg: var(--attachment-bg);
+  --color-attachment-border: var(--attachment-border);
+  --color-attachment-text: var(--attachment-text);
+  --color-attachment-meta: var(--attachment-meta);
+  --color-attachment-remove-bg-hover: var(--attachment-remove-bg-hover);
   --color-reply-swipe-bg: var(--reply-swipe-bg);
   --color-reply-swipe-icon: var(--reply-swipe-icon);
 }

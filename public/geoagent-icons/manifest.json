@@ -167,6 +167,13 @@
       "file": "unread.svg"
     },
     {
+      "name": "temporary-chat",
+      "label": "Trò chuyện tạm thời",
+      "group": "conversation",
+      "source": "lucide:MessageSquareDashed",
+      "file": "temporary-chat.svg"
+    },
+    {
       "name": "rename",
       "label": "Đổi tên",
       "group": "conversation",

@@ -2,7 +2,7 @@ import { createElement } from "react";
 // Import từng icon theo tên để bundler chỉ đóng gói icon đang dùng
 import {
   ArrowLeft, Archive, ArrowUp, AtSign, AudioLines, Baseline, Bell, BellOff, Bookmark, BookOpenText, Camera, Check, CheckCheck, ChevronDown as LChevronDown, ChevronUp as LChevronUp, ChartColumn, CircleAlert, CircleCheck, CircleX, Clock, Copy, Download,
-  ChevronLeft, Ellipsis, EllipsisVertical, ExternalLink, SendHorizontal, Share, Share2, FileText, Flag, Forward, GitBranch, Globe, History, Image, Info, KeyRound, Languages, Layers, Lightbulb, Link, ListFilter, Map as LMap, MapPin, Maximize2, LogIn, LogOut, Menu, MessageSquareDot, MessageSquarePlus, MessageSquareText, Mic, PanelRight, Paperclip, Pencil, Pin, PinOff, Plus, Quote, Reply, RotateCw,
+  ChevronLeft, Ellipsis, EllipsisVertical, ExternalLink, SendHorizontal, Share, Share2, FileText, Flag, Forward, GitBranch, Globe, History, Image, Info, KeyRound, Languages, Layers, Lightbulb, Link, ListFilter, Map as LMap, MapPin, Maximize2, LogIn, LogOut, Menu, MessageSquareDashed, MessageSquareDot, MessageSquarePlus, MessageSquareText, Mic, PanelRight, Paperclip, Pencil, Pin, PinOff, Plus, Quote, Reply, RotateCw,
   Search, Settings, ShieldCheck, SlidersHorizontal, Smile, Square, SquareCheck, SquareCode, SquarePen, Star, ThumbsDown, Table, ThumbsUp, Trash2, TriangleAlert, UserPlus, Volume2, Wrench,
   Users, X,
 } from "lucide-react";
@@ -10,7 +10,7 @@ import { ICONS, STROKE, lucideFor } from "./icon-data.js";
 
 const LUCIDE = {
   ArrowLeft, Archive, ArrowUp, AtSign, AudioLines, Baseline, Bell, BellOff, Bookmark, BookOpenText, Camera, Check, CheckCheck, ChevronDown: LChevronDown, ChevronUp: LChevronUp, ChartColumn, CircleAlert, CircleCheck, CircleX, Clock, Copy, Download,
-  ChevronLeft, Ellipsis, EllipsisVertical, ExternalLink, SendHorizontal, Share, Share2, FileText, Flag, Forward, GitBranch, Globe, History, Image, Info, KeyRound, Languages, Layers, Lightbulb, Link, ListFilter, Map: LMap, MapPin, Maximize2, LogIn, LogOut, Menu, MessageSquareDot, MessageSquarePlus, MessageSquareText, Mic, PanelRight, Paperclip, Pencil, Pin, PinOff, Plus, Quote, Reply, RotateCw,
+  ChevronLeft, Ellipsis, EllipsisVertical, ExternalLink, SendHorizontal, Share, Share2, FileText, Flag, Forward, GitBranch, Globe, History, Image, Info, KeyRound, Languages, Layers, Lightbulb, Link, ListFilter, Map: LMap, MapPin, Maximize2, LogIn, LogOut, Menu, MessageSquareDashed, MessageSquareDot, MessageSquarePlus, MessageSquareText, Mic, PanelRight, Paperclip, Pencil, Pin, PinOff, Plus, Quote, Reply, RotateCw,
   Search, Settings, ShieldCheck, SlidersHorizontal, Smile, Square, SquareCheck, SquareCode, SquarePen, Star, ThumbsDown, Table, ThumbsUp, Trash2, TriangleAlert, UserPlus, Volume2, Wrench,
   Users, X,
 };
@@ -80,6 +80,10 @@ export const ExternalLinkIcon = icon("external-link");
 export const DocumentIcon = icon("document");
 export const FilterIcon = icon("filter");
 export const UnreadIcon = icon("unread");
+export const TemporaryChatIcon = icon("temporary-chat");
+export const PlusIcon = icon("plus");
+export const CameraIcon = icon("camera");
+export const ImageIcon = icon("image");
 export const FavoriteIcon = icon("favorite");
 export const CheckIcon = icon("check");
 export const RenameIcon = icon("rename");

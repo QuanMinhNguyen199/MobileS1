@@ -8,6 +8,10 @@ import DesktopSidebar from "./components/DesktopSidebar.jsx";
 import ChatPane from "./components/ChatPane.jsx";
 import DesktopWebPane from "./components/DesktopWebPane.jsx";
 import { watchScrolling } from "./scrollbars.js";
+import useInstallApp from "./useInstallApp.js";
+
+// Phiên mới chưa gửi tin (kiểu ChatGPT/Gemini): chưa vào danh sách, gửi tin đầu tiên mới được lưu
+const blankChat = () => ({ id: `new-${Date.now()}`, name: "Cuộc trò chuyện mới", bot: true, tags: [], unread: false, preview: "", messages: [] });
 
 const now = () => new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
@@ -41,7 +45,9 @@ function useOnline() {
 
 export default function App({ logoRef, logoHidden, onLogout }) {
   const [conversations, setConversations] = useState(CONVERSATIONS);
-  const [activeId, setActiveId] = useState(CONVERSATIONS[0].id);
+  // Vào app là màn chat mới (lời chào + ô soạn tin), chưa mở phiên cũ nào
+  const [draft, setDraft] = useState(blankChat);
+  const [activeId, setActiveId] = useState(draft.id);
   const [drawer, setDrawer] = useState(false); // điện thoại: danh sách hội thoại dạng ngăn kéo (kiểu Gemini)
   const [typing, setTyping] = useState(false);
   const [query, setQuery] = useState("");
@@ -76,8 +82,34 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     requestAnimationFrame(() => document.querySelector("[data-menu-button]")?.focus());
   };
 
-  const active = conversations.find((c) => c.id === activeId);
-  const update = (id, fn) => setConversations((list) => list.map((c) => (c.id === id ? fn(c) : c)));
+  const saved = conversations.find((c) => c.id === activeId);
+  const active = saved ?? draft;
+  // Cập nhật phiên; phiên mới chưa lưu thì thêm vào đầu danh sách (lúc gửi tin đầu tiên).
+  // Trò chuyện tạm thời: không bao giờ vào danh sách, tin nhắn chỉ nằm trong phiên đang mở.
+  const update = (id, fn) => {
+    if (id === draft.id && draft.temporary) {
+      setDraft(fn);
+      return;
+    }
+    setConversations((list) =>
+      list.some((c) => c.id === id) ? list.map((c) => (c.id === id ? fn(c) : c)) : id === draft.id ? [fn(draft), ...list] : list
+    );
+  };
+
+  // Bật/tắt trò chuyện tạm thời (kiểu ChatGPT). Màn chat mới: chỉ đổi chế độ.
+  // Đang trò chuyện tạm thời có tin nhắn: tắt nghĩa là rời đi, mở màn chat mới bình thường.
+  const toggleTemporary = () => {
+    if (active.messages.length === 0) {
+      setDraft((d) => ({ ...d, temporary: !d.temporary }));
+      return;
+    }
+    clearTimeout(timer.current);
+    setTyping(false);
+    const next = blankChat();
+    setDraft(next);
+    setActiveId(next.id);
+  };
+  const install = useInstallApp();
 
   const open = (id) => {
     clearTimeout(timer.current);
@@ -124,15 +156,18 @@ export default function App({ logoRef, logoHidden, onLogout }) {
 
   // quote: { text, label? } — đoạn đang trả lời (bôi đen) hoặc cả câu trả lời (nút ↩ / vuốt, có label để hiển thị).
   // Khi nối API, gửi quote.text kèm làm ngữ cảnh; label chỉ để hiển thị.
-  const send = (text, quote) => {
+  // attachments: tệp/ảnh chọn từ nút + của ô soạn tin. Khi nối API, tải lên cùng tin nhắn.
+  const send = (text, quote, attachments) => {
     const id = activeId;
     const failed = !navigator.onLine;
+    // Chỉ gửi tệp, không có chữ: lấy tên tệp làm chủ đề / xem trước
+    const summary = text || (attachments?.length === 1 ? attachments[0].name : `${attachments?.length ?? 0} tệp đính kèm`);
     update(id, (c) => ({
       ...c,
       // Phiên mới: lấy câu hỏi đầu tiên làm chủ đề (khi nối API, thay bằng tóm tắt do máy chủ trả về)
-      topic: c.topic ?? (text.length > 60 ? `${text.slice(0, 57).trimEnd()}…` : text),
-      preview: `Bạn: ${text}`,
-      messages: [...c.messages, { id: Date.now(), from: "user", time: now(), text, ...(quote ? { quote } : {}), ...(failed ? { status: "failed" } : {}) }],
+      topic: c.topic ?? (summary.length > 60 ? `${summary.slice(0, 57).trimEnd()}…` : summary),
+      preview: `Bạn: ${summary}`,
+      messages: [...c.messages, { id: Date.now(), from: "user", time: now(), text, ...(quote ? { quote } : {}), ...(attachments ? { attachments } : {}), ...(failed ? { status: "failed" } : {}) }],
     }));
     if (!failed) reply(id);
   };
@@ -144,18 +179,16 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     reply(id);
   };
 
-  // Cuộc trò chuyện mới: phiên rỗng ở đầu danh sách. Đang ở một phiên rỗng thì dùng lại, không tạo thêm.
+  // Cuộc trò chuyện mới: mở màn chat mới (chưa vào danh sách). Đang ở màn chat mới thì chỉ đưa focus vào ô soạn tin.
   const newChat = () => {
     clearTimeout(timer.current);
     setTyping(false);
     if (drawer) closeDrawer();
-    if (active && active.messages.length === 0) {
-      requestAnimationFrame(() => document.getElementById("msg")?.focus());
-      return;
+    if (active.messages.length > 0) {
+      const next = blankChat();
+      setDraft(next);
+      setActiveId(next.id);
     }
-    const id = `new-${Date.now()}`;
-    setConversations((list) => [{ id, name: "Cuộc trò chuyện mới", bot: true, tags: [], unread: false, preview: "", messages: [] }, ...list]);
-    setActiveId(id);
     requestAnimationFrame(() => document.getElementById("msg")?.focus());
   };
 
@@ -173,13 +206,14 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     remove(id);
     if (next) requestAnimationFrame(() => next.focus());
   };
-  const headerActions = active
-    ? conversationActions(active, {
+  // Màn chat mới chưa lưu: chưa có gì để đổi tên/xóa
+  const headerActions = saved
+    ? conversationActions(saved, {
         selected: true,
         canDelete: conversations.length > 1,
         onUpdate: update,
-        onRename: () => setRenaming({ id: active.id, topic: topicOf(active) }),
-        onDelete: () => setPendingDelete({ id: active.id, topic: topicOf(active), from: "header" }),
+        onRename: () => setRenaming({ id: saved.id, topic: topicOf(saved) }),
+        onDelete: () => setPendingDelete({ id: saved.id, topic: topicOf(saved), from: "header" }),
       })
     : [];
 
@@ -208,6 +242,9 @@ export default function App({ logoRef, logoHidden, onLogout }) {
         onRetry={retry}
         actions={headerActions}
         onNewChat={newChat}
+        temporary={Boolean(active.temporary)}
+        onToggleTemporary={toggleTemporary}
+        install={install}
         online={online}
         onMenu={() => setDrawer(true)}
         webLink={web}

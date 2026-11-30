@@ -1737,6 +1737,52 @@
             "figma": "chat/notice-icon"
           }
         }
+      },
+      "welcome-title": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Lời chào ở màn chat mới (chưa có tin nhắn)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--chat-welcome-title",
+            "figma": "chat/welcome-title"
+          }
+        }
+      },
+      "welcome-text": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Dòng phụ dưới lời chào ở màn chat mới",
+        "$extensions": {
+          "geoagent": {
+            "css": "--chat-welcome-text",
+            "figma": "chat/welcome-text"
+          }
+        }
+      }
+    },
+    "tooltip": {
+      "bg": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Nền bong bóng gợi ý khi rê chuột/focus vào nút icon (đảo màu so với nền)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--tooltip-bg",
+            "figma": "tooltip/bg"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{alias.surface.canvas}",
+        "$description": "Chữ trong bong bóng gợi ý",
+        "$extensions": {
+          "geoagent": {
+            "css": "--tooltip-text",
+            "figma": "tooltip/text"
+          }
+        }
       }
     },
     "message-user": {

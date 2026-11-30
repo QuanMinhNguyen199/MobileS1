@@ -5,19 +5,15 @@ import AnswerFooter from "./AnswerFooter.jsx";
 import PopupMenu from "./PopupMenu.jsx";
 import SelectionReply from "./SelectionReply.jsx";
 import SwipeReply from "./SwipeReply.jsx";
+import { AttachmentList } from "./Attachments.jsx";
 import { toQuote } from "../answerText.js";
+import { CURRENT_USER } from "../data.js";
 import MobileWebPane from "./MobileWebPane.jsx";
 import useMobileViewport from "../useMobileViewport.js";
 import useWebChatSheet from "../useWebChatSheet.js";
-import { BotAvatar, IconButton } from "./ui.jsx";
-import { ChevronDown, ChevronUp, EditIcon, MenuIcon, MoreIcon, ReplyIcon, RetryIcon, WarningIcon } from "../icons.jsx";
+import { BotAvatar, IconButton, Tooltip } from "./ui.jsx";
+import { ChevronDown, ChevronUp, DownloadIcon, EditIcon, MenuIcon, MoreIcon, ReplyIcon, RetryIcon, TemporaryChatIcon, WarningIcon } from "../icons.jsx";
 
-// Gợi ý cho phiên mới (trạng thái rỗng): bấm là gửi luôn
-const SUGGESTIONS = [
-  "So sánh nghĩa vụ thuế TNDN năm 2025 với 2024",
-  "Hạn nộp hồ sơ quyết toán thuế TNDN là khi nào?",
-  "Giải thích cách tính thuế GTGT phải nộp theo phương pháp khấu trừ",
-];
 const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function ScrollButton({ label, onClick, disabled, children }) {
@@ -36,7 +32,8 @@ function ScrollButton({ label, onClick, disabled, children }) {
 }
 
 // webLink/onOpenWeb/onCloseWeb: link đang mở của phiên này (App.jsx lưu theo phiên; máy tính hiện bên phải, điện thoại hiện trong khung). compact: cột chat hẹp khi khung web mở.
-export default function ChatPane({ conversation, typing, onSend, onRetry, onNewChat, actions = [], online = true, onMenu, webLink = null, onOpenWeb, onCloseWeb, compact = false, inert = false, className = "" }) {
+// temporary/onToggleTemporary: trò chuyện tạm thời (không lưu lịch sử). install: { canInstall, install } từ useInstallApp.
+export default function ChatPane({ conversation, typing, onSend, onRetry, onNewChat, temporary = false, onToggleTemporary, install, actions = [], online = true, onMenu, webLink = null, onOpenWeb, onCloseWeb, compact = false, inert = false, className = "" }) {
   const scroller = useRef(null);
   const [atTop, setAtTop] = useState(true);
   // Link do App.jsx lưu theo từng phiên. Điện thoại: khung trò chuyện mở/thu gọn cũng nhớ theo phiên.
@@ -133,6 +130,31 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
             {conversation.topic ?? conversation.name}
           </h1>
           <div className="min-w-0 flex-1" />
+          {/* Chỉ trên web, khi trình duyệt cài được app (ẩn trong app đã cài) */}
+          {install?.canInstall && (
+            <button
+              type="button"
+              onClick={install.install}
+              className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-button-secondary-border bg-chat-bg px-3 text-sm font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&_svg]:size-4"
+            >
+              <DownloadIcon />
+              Tải app
+            </button>
+          )}
+          {/* Trò chuyện tạm thời: bật ở màn chat mới; đang trò chuyện tạm thời thì nút ở trạng thái bật để tắt */}
+          {(conversation.messages.length === 0 || temporary) && (
+            <Tooltip text={temporary ? "Tắt trò chuyện tạm thời" : "Bật trò chuyện tạm thời"}>
+              <IconButton
+                label="Trò chuyện tạm thời"
+                title={undefined}
+                aria-pressed={temporary}
+                onClick={onToggleTemporary}
+                className="aria-pressed:bg-icon-button-bg-hover aria-pressed:text-icon-button-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring"
+              >
+                <TemporaryChatIcon />
+              </IconButton>
+            </Tooltip>
+          )}
           <IconButton label="Cuộc trò chuyện mới" onClick={onNewChat} className="pointer-events-auto md:hidden"><EditIcon /></IconButton>
           {/* Tùy chọn của phiên đang mở: cùng các mục với menu ⋮ của phiên ở danh sách */}
           {actions.length > 0 && (
@@ -174,24 +196,25 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
           <div className="flex min-h-full flex-col">
           <div className={`mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-8 px-4 pb-6 ${compact ? "" : "md:px-6"} ${viewport.mobile && link ? "pt-4" : "pt-[calc(4rem+var(--safe-top)+1rem)]"}`} aria-live="polite">
             {conversation.messages.length === 0 && !typing && (
-              <section aria-labelledby="empty-title" className="my-auto flex flex-col items-start gap-5 py-8">
-                <div className="flex items-center gap-3">
-                  <BotAvatar size={36} />
-                  <h2 id="empty-title" className="m-0 text-display">Bạn cần GeoAgent hỗ trợ việc gì?</h2>
+              // Màn chat mới (kiểu các app AI): chỉ lời chào ở giữa, ô soạn tin ở đáy
+              <section aria-labelledby="empty-title" className="my-auto flex flex-col items-center gap-4 py-8 text-center">
+                {temporary ? (
+                  <span aria-hidden="true" className="grid size-12 place-items-center rounded-full border border-dashed border-button-secondary-border text-chat-welcome-text [&_svg]:size-6">
+                    <TemporaryChatIcon />
+                  </span>
+                ) : (
+                  <BotAvatar size={48} />
+                )}
+                <div className="flex flex-col gap-1.5">
+                  <h2 id="empty-title" className="m-0 text-display text-balance text-chat-welcome-title">
+                    {temporary ? "Trò chuyện tạm thời" : `Chào ${CURRENT_USER.firstName}`}
+                  </h2>
+                  <p className="m-0 max-w-md text-base text-pretty text-chat-welcome-text">
+                    {temporary
+                      ? "Cuộc trò chuyện này không lưu vào lịch sử và sẽ mất khi bạn rời đi."
+                      : "Hôm nay GeoAgent có thể giúp gì cho bạn?"}
+                  </p>
                 </div>
-                <ul className="m-0 flex w-full list-none flex-col gap-2 p-0 md:max-w-xl">
-                  {SUGGESTIONS.map((q) => (
-                    <li key={q}>
-                      <button
-                        type="button"
-                        onClick={() => onSend(q)}
-                        className="w-full rounded-2xl border border-message-bot-border bg-message-bot-bg px-4 py-3 text-left text-sm text-content-text transition-colors hover:bg-icon-button-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring motion-reduce:transition-none"
-                      >
-                        {q}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
               </section>
             )}
             {conversation.messages.map((m) =>
@@ -208,9 +231,12 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
                       </span>
                     </blockquote>
                   )}
-                  <div className="rounded-bubble rounded-br-bubble-tip bg-message-user-bg px-4 py-2.5 text-bubble whitespace-pre-wrap [overflow-wrap:anywhere]">
-                    {m.text}
-                  </div>
+                  {m.attachments && <AttachmentList files={m.attachments} align="end" className={m.text ? "mb-1.5" : ""} />}
+                  {m.text && (
+                    <div className="rounded-bubble rounded-br-bubble-tip bg-message-user-bg px-4 py-2.5 text-bubble whitespace-pre-wrap [overflow-wrap:anywhere]">
+                      {m.text}
+                    </div>
+                  )}
                   {/* Tin của mình chỉ có giờ gửi, không cần avatar: bên phải luôn là người dùng */}
                   {m.status === "failed" ? (
                     <p className="m-0 mt-1.5 flex flex-wrap items-center justify-end gap-x-2 text-xs text-message-user-error">

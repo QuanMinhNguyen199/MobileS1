@@ -53,6 +53,7 @@ export const ICONS = {
   group: item("Phòng hội thoại", "conversation", "Users"),
   "group-add": item("Thêm thành viên", "conversation", "UserPlus"),
   unread: item("Chưa đọc", "conversation", "MessageSquareDot"),
+  "temporary-chat": item("Trò chuyện tạm thời", "conversation", "MessageSquareDashed"),
   rename: item("Đổi tên", "conversation", "Pencil"),
   delete: item("Xóa", "conversation", "Trash2"),
   reply: item("Trả lời", "conversation", "Reply"),

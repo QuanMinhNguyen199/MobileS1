@@ -1,6 +1,9 @@
 // Dữ liệu mẫu để dựng giao diện. Số liệu thuế lấy theo ảnh chụp tham chiếu, không phải dữ liệu thật.
 // Tin trả lời dùng khối có cấu trúc; **chữ đậm** được hỗ trợ trong p/li.
 // topic: chủ đề tóm tắt của phiên chat (hiện trong danh sách, kiểu ChatGPT/Gemini). Khi nối API, lấy từ tóm tắt tin đầu tiên.
+// Người đang đăng nhập (mẫu). Khi nối API, lấy từ phiên đăng nhập.
+export const CURRENT_USER = { name: "Nguyễn Minh Quân", firstName: "Quân" };
+
 export const CONVERSATIONS = [
   {
     id: "tet-multi",

@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ClipIcon, CloseIcon, MicIcon, ReplyIcon, SendIcon, WarningIcon } from "../icons.jsx";
+import { CameraIcon, ClipIcon, CloseIcon, ImageIcon, MicIcon, PlusIcon, ReplyIcon, SendIcon, WarningIcon } from "../icons.jsx";
+import PopupMenu from "./PopupMenu.jsx";
+import { AttachmentList } from "./Attachments.jsx";
+
+let nextFileId = 0;
+const toAttachment = (file) => ({
+  id: `f${++nextFileId}`,
+  name: file.name || "Ảnh chụp",
+  size: file.size,
+  type: file.type,
+  // Ảnh: xem trước ngay trong ô soạn tin (object URL). Khi nối API, tải file lên rồi dùng URL máy chủ trả về.
+  url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+  file,
+});
 
 // compact: cột chat hẹp (máy tính khi khung web đang mở bên phải) dùng lề như điện thoại.
 // offline: hiện dòng báo mất kết nối phía trên ô; vẫn cho gõ và gửi (tin gửi lúc mất mạng hiện "Chưa gửi được" kèm nút Thử lại).
-// Đính kèm (trái) và micro (phải) là nút giao diện, chưa nối chức năng.
+// Nút + (trái) mở menu: Máy ảnh, Thư viện ảnh, Tệp đính kèm; mỗi mục mở bộ chọn tệp của hệ điều hành.
+// Tệp đã chọn hiện thành thẻ trong ô soạn tin (bỏ được từng tệp) và gửi kèm tin nhắn. Micro (phải) chưa nối chức năng.
 // draft/onDraft: chữ đang gõ dở của phiên (ChatPane giữ theo từng phiên).
 // quote/onClearQuote: đoạn đang trả lời ({ text, label?, key }), hiện phía trên ô nhập; gửi tin thì đi kèm tin. key mới thì đưa focus vào ô nhập.
 export default function Composer({ draft = "", onDraft, onSend, quote = null, onClearQuote, placeholder = "Nhắn tin", compact = false, offline = false }) {
@@ -16,6 +30,31 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
   const formRef = useRef(null);
   const inputRef = useRef(null);
   const hasText = text.trim() !== "";
+  const [files, setFiles] = useState([]);
+  const canSend = hasText || files.length > 0;
+  const cameraInput = useRef(null);
+  const photoInput = useRef(null);
+  const fileInput = useRef(null);
+  const addFiles = (e) => {
+    const picked = [...e.target.files].map(toAttachment);
+    e.target.value = ""; // chọn lại đúng tệp vừa bỏ vẫn nhận
+    if (!picked.length) return;
+    setFiles((list) => [...list, ...picked]);
+    inputRef.current?.focus();
+  };
+  const removeFile = (id) => {
+    setFiles((list) => {
+      const gone = list.find((f) => f.id === id);
+      if (gone?.url) URL.revokeObjectURL(gone.url);
+      return list.filter((f) => f.id !== id);
+    });
+    inputRef.current?.focus();
+  };
+  const addMenu = [
+    { key: "camera", label: "Máy ảnh", Icon: CameraIcon, onSelect: () => cameraInput.current?.click() },
+    { key: "photos", label: "Thư viện ảnh", Icon: ImageIcon, onSelect: () => photoInput.current?.click() },
+    { key: "files", label: "Tệp đính kèm", Icon: ClipIcon, onSelect: () => fileInput.current?.click() },
+  ];
 
   // Vừa chọn trả lời một đoạn: đưa con trỏ vào ô nhập (không chạy khi chỉ đổi phiên có sẵn trích dẫn)
   const lastQuoteKey = useRef(quote?.key);
@@ -26,10 +65,11 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
 
   const submit = (e) => {
     e.preventDefault();
-    if (!hasText) return;
+    if (!canSend) return;
     // Gửi kèm trích dẫn: toàn văn cho AI (text) và nhãn hiển thị nếu là cả câu trả lời (label)
-    onSend(text.trim(), quote ? { text: quote.text, ...(quote.label ? { label: quote.label } : {}) } : undefined);
+    onSend(text.trim(), quote ? { text: quote.text, ...(quote.label ? { label: quote.label } : {}) } : undefined, files.length ? files : undefined);
     setText("");
+    setFiles([]); // URL xem trước đi theo tin đã gửi, không thu hồi
     onClearQuote?.();
   };
 
@@ -67,14 +107,20 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
         </p>
         <div className="rounded-composer border border-composer-border bg-composer-bg p-2 shadow-composer">
         {quote && (
-          // Trích dẫn: vạch trái liền mép (không bo góc trái), chỉ bo góc phải; cùng kiểu với tin đã gửi.
+          // Trích dẫn: thẻ bo theo góc trong của ô soạn tin, vạch nhấn tròn đầu, hai dòng (đang trả lời ai / nội dung).
           // Trả lời cả câu trả lời: chỉ hiện nhãn ngắn (label), toàn văn vẫn gửi kèm cho AI.
-          <div className="mb-1 flex items-start gap-2 rounded-r-lg border-l-2 border-quote-bar bg-quote-bg py-2 pr-1 pl-3">
-            <ReplyIcon size={16} className="mt-0.5 shrink-0 text-quote-icon" />
-            <p id="composer-quote" className="m-0 line-clamp-2 min-w-0 flex-1 text-small text-quote-text [overflow-wrap:anywhere]">
-              <span className="sr-only">{quote.label ? "Đang trả lời: " : "Đang trả lời đoạn: "}</span>
-              {quote.label ?? quote.text}
-            </p>
+          <div className="mb-2 flex items-center gap-3 rounded-bubble bg-quote-bg py-2 pr-1.5 pl-3">
+            <span aria-hidden="true" className="w-[3px] self-stretch rounded-full bg-quote-bar" />
+            <div className="min-w-0 flex-1">
+              <p aria-hidden="true" className="m-0 flex items-center gap-1.5 text-xs font-medium text-quote-title">
+                <ReplyIcon size={14} className="shrink-0 text-quote-icon" />
+                {quote.label ? "Trả lời GeoAgent" : "Trả lời đoạn trích"}
+              </p>
+              <p id="composer-quote" className="m-0 mt-0.5 line-clamp-2 text-small text-quote-text [overflow-wrap:anywhere]">
+                <span className="sr-only">{quote.label ? "Đang trả lời: " : "Đang trả lời đoạn: "}</span>
+                {quote.label ?? quote.text}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -83,21 +129,25 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
               }}
               aria-label="Bỏ trích dẫn"
               title="Bỏ trích dẫn (Esc)"
-              className="-my-1 grid size-8 shrink-0 place-items-center rounded-full text-quote-icon hover:bg-quote-close-bg-hover focus-visible:outline-2 focus-visible:outline-focus-ring pointer-coarse:size-10 [&_svg]:size-4"
+              className="grid size-8 shrink-0 place-items-center rounded-full text-quote-icon hover:bg-quote-close-bg-hover focus-visible:outline-2 focus-visible:outline-focus-ring pointer-coarse:size-10 [&_svg]:size-4"
             >
               <CloseIcon />
             </button>
           </div>
         )}
+        {files.length > 0 && <AttachmentList files={files} onRemove={removeFile} className="mb-2" />}
         <div className="flex min-h-10 items-end gap-1">
-          <button
-            type="button"
-            aria-label="Đính kèm tệp"
-            title="Đính kèm tệp"
-            className="grid size-10 shrink-0 place-items-center rounded-full text-composer-icon hover:bg-composer-icon-bg-hover hover:text-composer-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring"
-          >
-            <ClipIcon />
-          </button>
+          <PopupMenu
+            label="Thêm ảnh và tệp"
+            icon={<PlusIcon />}
+            items={addMenu}
+            triggerClassName="grid size-10 shrink-0 place-items-center rounded-full text-composer-icon hover:bg-composer-icon-bg-hover hover:text-composer-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring aria-expanded:bg-composer-icon-bg-hover aria-expanded:text-composer-icon-hover [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[cubic-bezier(0.2,0,0,1)] aria-expanded:[&_svg]:rotate-45 motion-reduce:[&_svg]:transition-none"
+          />
+          {/* Menu mở: dấu + xoay 45° thành ×, báo rằng bấm lần nữa để đóng (theo trạng thái aria-expanded của nút) */}
+          {/* Bộ chọn tệp của hệ điều hành. capture: điện thoại mở thẳng máy ảnh; máy tính không có nên mở bộ chọn ảnh. */}
+          <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={addFiles} />
+          <input ref={photoInput} type="file" accept="image/*" multiple hidden onChange={addFiles} />
+          <input ref={fileInput} type="file" multiple hidden onChange={addFiles} />
           <label htmlFor="msg" className="sr-only">Nội dung tin nhắn</label>
           <textarea
             ref={inputRef}
@@ -123,7 +173,7 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
             <MicIcon />
           </motion.button>
           <AnimatePresence initial={false} mode="popLayout">
-            {hasText && (
+            {canSend && (
               <motion.button
                 key="send"
                 type="submit"
