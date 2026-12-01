@@ -9,6 +9,7 @@ import ChatPane from "./components/ChatPane.jsx";
 import DesktopWebPane from "./components/DesktopWebPane.jsx";
 import { watchScrolling } from "./scrollbars.js";
 import useInstallApp from "./useInstallApp.js";
+import { briefTopic } from "./topic.js";
 
 // Phiên mới chưa gửi tin (kiểu ChatGPT/Gemini): chưa vào danh sách, gửi tin đầu tiên mới được lưu
 const blankChat = () => ({ id: `new-${Date.now()}`, name: "Cuộc trò chuyện mới", bot: true, tags: [], unread: false, preview: "", messages: [] });
@@ -119,18 +120,18 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     if (drawer) closeDrawer();
   };
 
-  // Xóa phiên; xóa đúng phiên đang mở thì chuyển sang phiên đầu còn lại
+  // Xóa phiên; xóa đúng phiên đang mở thì về màn chat mới (như lúc vào app), không tự mở một phiên khác.
+  // Nhờ vậy xóa được cả phiên cuối cùng: khung chat luôn còn màn chat mới để hiển thị.
   const remove = (id) => {
-    const rest = conversations.filter((c) => c.id !== id);
-    if (!rest.length) return;
     if (id === activeId) {
       clearTimeout(timer.current);
       setTyping(false);
-      setActiveId(rest[0].id);
-      rest[0] = { ...rest[0], unread: false };
+      const next = blankChat();
+      setDraft(next);
+      setActiveId(next.id);
     }
     setWebs(({ [id]: _removed, ...others }) => others);
-    setConversations(rest); // ngăn kéo (điện thoại) vẫn mở để xóa tiếp
+    setConversations((list) => list.filter((c) => c.id !== id)); // ngăn kéo (điện thoại) vẫn mở để xóa tiếp
   };
 
   // Phản hồi giả lập: thay bằng lời gọi API GeoAgent thật. Lỗi mạng thì đánh dấu tin chưa gửi để người dùng thử lại.
@@ -141,6 +142,9 @@ export default function App({ logoRef, logoHidden, onLogout }) {
       setTyping(false);
       update(id, (c) => ({
         ...c,
+        // Phiên mới: có câu trả lời đầu tiên thì đặt chủ đề ngắn (trước đó danh sách hiện "Cuộc trò chuyện mới").
+        // Khi nối API, dùng chủ đề máy chủ tóm tắt thay cho briefTopic.
+        topic: c.topic ?? (c.firstQuestion ? briefTopic(c.firstQuestion) : undefined),
         messages: [
           ...c.messages,
           {
@@ -164,8 +168,8 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     const summary = text || (attachments?.length === 1 ? attachments[0].name : `${attachments?.length ?? 0} tệp đính kèm`);
     update(id, (c) => ({
       ...c,
-      // Phiên mới: lấy câu hỏi đầu tiên làm chủ đề (khi nối API, thay bằng tóm tắt do máy chủ trả về)
-      topic: c.topic ?? (summary.length > 60 ? `${summary.slice(0, 57).trimEnd()}…` : summary),
+      // Phiên mới: nhớ câu hỏi đầu tiên; chủ đề ngắn được đặt khi có câu trả lời (reply)
+      firstQuestion: c.firstQuestion ?? summary,
       preview: `Bạn: ${summary}`,
       messages: [...c.messages, { id: Date.now(), from: "user", time: now(), text, ...(quote ? { quote } : {}), ...(attachments ? { attachments } : {}), ...(failed ? { status: "failed" } : {}) }],
     }));
@@ -197,20 +201,22 @@ export default function App({ logoRef, logoHidden, onLogout }) {
   const [renaming, setRenaming] = useState(null); // { id, topic }
   const confirmDelete = (id) => {
     // Xóa từ danh sách: dòng đó biến mất nên focus sang dòng kế tiếp (hoặc dòng trước).
-    // Xóa từ header: hộp thoại tự trả focus về nút ⋮ ở header.
+    // Xóa phiên đang mở (từ header, hoặc dòng cuối trong danh sách): màn chat mới không có nút ⋮ nên focus vào ô soạn tin.
     let next = null;
     if (pendingDelete?.from === "sidebar") {
       const row = [...document.querySelectorAll(`aside button[data-id="${id}"]`)].find((b) => b.offsetParent)?.closest("li");
       next = (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector("button[data-id]");
     }
+    const wasActive = id === activeId;
     remove(id);
     if (next) requestAnimationFrame(() => next.focus());
+    else if (wasActive) requestAnimationFrame(() => document.getElementById("msg")?.focus());
   };
   // Màn chat mới chưa lưu: chưa có gì để đổi tên/xóa
   const headerActions = saved
     ? conversationActions(saved, {
         selected: true,
-        canDelete: conversations.length > 1,
+        canDelete: true,
         onUpdate: update,
         onRename: () => setRenaming({ id: saved.id, topic: topicOf(saved) }),
         onDelete: () => setPendingDelete({ id: saved.id, topic: topicOf(saved), from: "header" }),

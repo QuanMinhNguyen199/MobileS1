@@ -85,6 +85,8 @@ export const PlusIcon = icon("plus");
 export const CameraIcon = icon("camera");
 export const ImageIcon = icon("image");
 export const FavoriteIcon = icon("favorite");
+// Sao đã tô: trạng thái "đang yêu thích" (danh sách và menu tùy chọn phiên)
+export const FavoriteFilledIcon = (props) => <FavoriteIcon fill="currentColor" {...props} />;
 export const CheckIcon = icon("check");
 export const RenameIcon = icon("rename");
 export const DeleteIcon = icon("delete");

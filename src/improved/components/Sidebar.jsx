@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { LOGIN_ASSETS } from "../assets.js";
 import { CURRENT_USER, FILTERS } from "../data.js";
-import { ChatIcon, CloseIcon, EditIcon, FavoriteIcon, MoreIcon, UnreadIcon } from "../icons.jsx";
+import { ChatIcon, CloseIcon, EditIcon, FavoriteFilledIcon, FavoriteIcon, MoreIcon, UnreadIcon } from "../icons.jsx";
 import { conversationActions } from "../conversationActions.js";
 import FilterMenu from "./FilterMenu.jsx";
 import PopupMenu from "./PopupMenu.jsx";
@@ -93,7 +93,9 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
       </div>
 
       {items.length === 0 ? (
-        <p className="m-0 flex-1 px-4 py-8 text-center text-small pointer-coarse:text-sidebar-touch text-sidebar-text-muted">Không có hội thoại phù hợp.</p>
+        <p className="m-0 flex-1 px-4 py-8 text-center text-small pointer-coarse:text-sidebar-touch text-sidebar-text-muted">
+          {conversations.length === 0 ? "Chưa có hội thoại nào." : "Không có hội thoại phù hợp."}
+        </p>
       ) : (
         <ul ref={list} className="m-0 min-h-0 flex-1 list-none space-y-0.5 overflow-y-auto px-2 py-2">
           {items.map((c) => {
@@ -105,7 +107,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
             // Đổi tên ở danh sách: ô nhập tại chỗ. Xóa: App mở hộp xác nhận chung (dùng cả cho menu ở header).
             const actions = conversationActions(c, {
               selected,
-              canDelete: conversations.length > 1,
+              canDelete: true,
               onUpdate,
               onRename: () => setEditing(c.id),
               renameMovesFocus: true,
@@ -143,7 +145,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                       aria-current={selected ? "true" : undefined}
                       title={topic}
                       onClick={() => onOpen(c.id)}
-                      className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-small pointer-coarse:min-h-11 pointer-coarse:text-sidebar-touch transition-colors group-hover/item:pr-10 group-focus-within/item:pr-10 group-has-aria-expanded/item:pr-10 pointer-coarse:pr-12 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring ${
+                      className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-small pointer-coarse:min-h-11 pointer-coarse:text-sidebar-touch transition-colors pointer-fine:group-hover/item:pr-11 pointer-fine:group-focus-within/item:pr-11 pointer-fine:group-has-aria-expanded/item:pr-11 pointer-coarse:pr-13 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring ${
                         selected
                           ? "bg-sidebar-item-bg-selected font-medium text-sidebar-item-text-selected"
                           : unread
@@ -154,7 +156,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                       <span className="min-w-0 flex-1 truncate">{topic}</span>
                       {fav && (
                         <>
-                          <FavoriteIcon size={14} fill="currentColor" className="shrink-0 pointer-coarse:size-4" />
+                          <FavoriteFilledIcon size={14} className="shrink-0 pointer-coarse:size-4" />
                           <span className="sr-only">Yêu thích</span>
                         </>
                       )}
