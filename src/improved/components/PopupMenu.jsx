@@ -10,6 +10,8 @@ import { CheckIcon } from "../icons.jsx";
 // items: [{ key, label, Icon, onSelect, role?, checked? }]
 //   role "menuitemradio" | "menuitemcheckbox" có checked: hiện dấu tích, đóng sau một nhịp ngắn để kịp thấy.
 //   Không có role: lệnh thường, đóng ngay.
+// gap: khoảng cách (px) từ nút tới menu. Nút nằm trong khung (vd. ô soạn tin) thì cộng thêm lề trong của khung
+//   để menu không sát mép khung.
 // groupLabel: bọc các mục trong role="group" (cần cho nhóm menuitemradio).
 const has = (test) => { try { return test(); } catch { return false; } };
 const POPOVER = has(() => Object.hasOwn(HTMLElement.prototype, "popover"));
@@ -18,7 +20,7 @@ const FOCUSGROUP = has(() => "focusGroup" in HTMLElement.prototype);
 const ANCHOR = has(() => CSS.supports("position-area: block-end"));
 const CHECK_CLOSE_DELAY = 100; // vừa đủ thấy dấu tích đổi chỗ rồi đóng
 
-export default function PopupMenu({ label, title = label, icon, items, groupLabel, triggerClassName = "", onOpenChange }) {
+export default function PopupMenu({ label, title = label, icon, items, groupLabel, gap = 4, triggerClassName = "", onOpenChange }) {
   const id = useId();
   const trigger = useRef(null);
   const menu = useRef(null);
@@ -36,7 +38,7 @@ export default function PopupMenu({ label, title = label, icon, items, groupLabe
     if (ANCHOR && POPOVER) return;
     const r = trigger.current.getBoundingClientRect();
     const m = menu.current;
-    const w = m.offsetWidth, h = m.offsetHeight, gap = 4;
+    const w = m.offsetWidth, h = m.offsetHeight;
     const left = r.left + w <= innerWidth - 8 ? r.left : Math.max(8, r.right - w);
     const top = r.bottom + gap + h <= innerHeight - 8 ? r.bottom + gap : Math.max(8, r.top - gap - h);
     Object.assign(m.style, { left: `${left}px`, top: `${top}px` });
@@ -179,6 +181,7 @@ export default function PopupMenu({ label, title = label, icon, items, groupLabe
         ref={menu}
         id={`${id}-menu`}
         {...(POPOVER ? { popover: "auto" } : { hidden: !open })}
+        style={{ "--popup-gap": `${gap}px` }}
         className="popup-menu min-w-44 rounded-xl border border-menu-border bg-menu-bg p-1 text-menu-text shadow-float"
       >
         <div focusgroup="menu nomemory" aria-labelledby={`${id}-trigger`} {...(FOCUSGROUP ? {} : { role: "menu" })} onKeyDown={onMenuKeyDown}>

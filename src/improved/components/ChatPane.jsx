@@ -6,7 +6,7 @@ import PopupMenu from "./PopupMenu.jsx";
 import SelectionReply from "./SelectionReply.jsx";
 import SwipeReply from "./SwipeReply.jsx";
 import { AttachmentList } from "./Attachments.jsx";
-import { toQuote } from "../answerText.js";
+import { toPreview, toQuote } from "../answerText.js";
 import { CURRENT_USER } from "../data.js";
 import MobileWebPane from "./MobileWebPane.jsx";
 import useMobileViewport from "../useMobileViewport.js";
@@ -53,7 +53,7 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
     if (!text) return;
     setQuotes((all) => ({ ...all, [conversation.id]: { text, ...(label ? { label } : {}), key: Date.now() } }));
   };
-  const answerLabel = (m) => `Câu trả lời lúc ${m.time}`;
+  const answerLabel = (m) => toPreview(m.blocks);
   const clearQuote = () => setQuotes(({ [conversation.id]: _removed, ...rest }) => rest);
   const collapseWebChat = () => {
     setWebChatOpen(false);
@@ -226,7 +226,7 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
                     <blockquote className="m-0 mb-1.5 flex max-w-full items-start gap-1.5 rounded-r-lg border-l-2 border-quote-bar bg-quote-bg py-1.5 pr-3 pl-2.5 text-small text-quote-text">
                       <ReplyIcon size={14} className="mt-0.5 shrink-0 text-quote-icon" />
                       <span className="line-clamp-2 [overflow-wrap:anywhere]">
-                        <span className="sr-only">{m.quote.label ? "Trả lời: " : "Trả lời đoạn: "}</span>
+                        <span className="sr-only">{m.quote.label ? "Hỏi tiếp về câu trả lời: " : "Hỏi tiếp về đoạn: "}</span>
                         {m.quote.label ?? m.quote.text ?? m.quote}
                       </span>
                     </blockquote>

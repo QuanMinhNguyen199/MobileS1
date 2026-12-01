@@ -407,6 +407,7 @@
   --web-pane-card-border: var(--line); /* Viền thẻ tóm tắt */
   --overlay-scrim: var(--scrim); /* Lớp phủ sau ngăn kéo */
   --answer-meta: var(--ink-2); /* Chân câu trả lời: lưu ý kiểm tra */
+  --answer-error: var(--danger); /* Chân câu trả lời: báo thao tác không thành công (sao chép lỗi) */
   --reply-action-bg: var(--surface-raised); /* Nút Hỏi GeoAgent cạnh đoạn đang chọn */
   --reply-action-bg-hover: var(--panel-active); /* Nền khi rê chuột */
   --reply-action-border: var(--line-strong); /* Viền (đủ 3:1 để tách khỏi chữ phía sau ở cả hai giao diện) */
@@ -417,7 +418,6 @@
   --quote-text: var(--ink-2); /* Chữ đoạn trích */
   --quote-icon: var(--ink-2); /* Icon trả lời / nút bỏ trích dẫn */
   --quote-close-bg-hover: var(--panel-hover); /* Nền nút bỏ trích dẫn khi rê chuột */
-  --quote-title: var(--ink); /* Dòng đầu của khung trả lời trong ô soạn tin (Trả lời GeoAgent / Trả lời đoạn trích) */
   --attachment-bg: var(--surface-2); /* Nền thẻ tệp/ảnh đính kèm (ô soạn tin và tin đã gửi) */
   --attachment-border: var(--line); /* Viền thẻ tệp/ảnh đính kèm */
   --attachment-text: var(--ink); /* Tên tệp đính kèm */
@@ -573,6 +573,7 @@
   --color-web-pane-card-border: var(--web-pane-card-border);
   --color-overlay-scrim: var(--overlay-scrim);
   --color-answer-meta: var(--answer-meta);
+  --color-answer-error: var(--answer-error);
   --color-reply-action-bg: var(--reply-action-bg);
   --color-reply-action-bg-hover: var(--reply-action-bg-hover);
   --color-reply-action-border: var(--reply-action-border);
@@ -583,7 +584,6 @@
   --color-quote-text: var(--quote-text);
   --color-quote-icon: var(--quote-icon);
   --color-quote-close-bg-hover: var(--quote-close-bg-hover);
-  --color-quote-title: var(--quote-title);
   --color-attachment-bg: var(--attachment-bg);
   --color-attachment-border: var(--attachment-border);
   --color-attachment-text: var(--attachment-text);
@@ -625,6 +625,8 @@
   --text-button--font-weight: 600;
   --text-small: 13px; /* Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi */
   --text-small--line-height: 18px;
+  --text-sidebar-touch: 15px; /* Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse) */
+  --text-sidebar-touch--line-height: 20px;
 
   --font-weight-unread: 650;
 

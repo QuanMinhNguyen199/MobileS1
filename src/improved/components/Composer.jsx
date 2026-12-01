@@ -107,20 +107,18 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
         </p>
         <div className="rounded-composer border border-composer-border bg-composer-bg p-2 shadow-composer">
         {quote && (
-          // Trích dẫn: thẻ bo theo góc trong của ô soạn tin, vạch nhấn tròn đầu, hai dòng (đang trả lời ai / nội dung).
-          // Trả lời cả câu trả lời: chỉ hiện nhãn ngắn (label), toàn văn vẫn gửi kèm cho AI.
+          // Ngữ cảnh hỏi tiếp: chat một người với một bot nên không cần dòng "đang trả lời ai"; chỉ hiện nội dung.
+          // Thẻ bo theo góc trong của ô soạn tin, vạch nhấn tròn đầu, icon ↩ thẳng dòng đầu, tối đa 2 dòng.
+          // Bôi đen: nguyên văn đoạn chọn. Cả câu trả lời: bản xem trước (label), toàn văn vẫn gửi kèm cho AI.
           <div className="mb-2 flex items-center gap-3 rounded-bubble bg-quote-bg py-2 pr-1.5 pl-3">
             <span aria-hidden="true" className="w-[3px] self-stretch rounded-full bg-quote-bar" />
-            <div className="min-w-0 flex-1">
-              <p aria-hidden="true" className="m-0 flex items-center gap-1.5 text-xs font-medium text-quote-title">
-                <ReplyIcon size={14} className="shrink-0 text-quote-icon" />
-                {quote.label ? "Trả lời GeoAgent" : "Trả lời đoạn trích"}
-              </p>
-              <p id="composer-quote" className="m-0 mt-0.5 line-clamp-2 text-small text-quote-text [overflow-wrap:anywhere]">
-                <span className="sr-only">{quote.label ? "Đang trả lời: " : "Đang trả lời đoạn: "}</span>
+            <p id="composer-quote" className="m-0 flex min-w-0 flex-1 items-start gap-1.5 text-small text-quote-text">
+              <ReplyIcon size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-quote-icon" />
+              <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                <span className="sr-only">{quote.label ? "Hỏi tiếp về câu trả lời: " : "Hỏi tiếp về đoạn: "}</span>
                 {quote.label ?? quote.text}
-              </p>
-            </div>
+              </span>
+            </p>
             <button
               type="button"
               onClick={() => {
@@ -139,6 +137,7 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
         <div className="flex min-h-10 items-end gap-1">
           <PopupMenu
             label="Thêm ảnh và tệp"
+            gap={17} /* lề trong ô soạn tin 8 + viền 1 + cách mép 8 */
             icon={<PlusIcon />}
             items={addMenu}
             triggerClassName="grid size-10 shrink-0 place-items-center rounded-full text-composer-icon hover:bg-composer-icon-bg-hover hover:text-composer-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring aria-expanded:bg-composer-icon-bg-hover aria-expanded:text-composer-icon-hover [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[cubic-bezier(0.2,0,0,1)] aria-expanded:[&_svg]:rotate-45 motion-reduce:[&_svg]:transition-none"

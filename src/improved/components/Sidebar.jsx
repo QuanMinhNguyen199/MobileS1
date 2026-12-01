@@ -53,7 +53,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
         <button
           type="button"
           onClick={onNewChat}
-          className="flex h-9 items-center gap-3 rounded-full pr-4 pl-3 text-small font-medium pointer-coarse:h-10 text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-focus-ring [&_svg]:size-[18px]"
+          className="flex h-9 items-center gap-3 rounded-full pr-4 pl-3 text-small font-medium pointer-coarse:h-11 pointer-coarse:text-sidebar-touch text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-focus-ring [&_svg]:size-[18px] pointer-coarse:[&_svg]:size-5"
         >
           <EditIcon />
           Cuộc trò chuyện mới
@@ -61,7 +61,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
       </div>
 
       {/* Ô tìm kiếm: nền đỏ tối, viền và placeholder đủ rõ; nút xóa chỉ hiện khi đã gõ */}
-      <label className="relative mx-3 mt-2 flex h-9 items-center pointer-coarse:h-10 rounded-full border border-search-border bg-search-bg px-4 focus-within:border-search-border-focus focus-within:ring-1 focus-within:ring-search-border-focus">
+      <label className="relative mx-3 mt-2 flex h-9 items-center pointer-coarse:h-11 rounded-full border border-search-border bg-search-bg px-4 focus-within:border-search-border-focus focus-within:ring-1 focus-within:ring-search-border-focus">
         <span className="sr-only">Tìm hội thoại</span>
         <input
           type="search"
@@ -70,14 +70,14 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
           onKeyDown={(e) => e.key === "Escape" && onQuery("")}
           placeholder="Tìm hội thoại"
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent text-small text-search-text outline-none placeholder:text-search-placeholder [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-small pointer-coarse:text-sidebar-touch text-search-text outline-none placeholder:text-search-placeholder [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
             aria-label="Xóa tìm kiếm"
             onClick={() => onQuery("")}
-            className="-mr-2 grid size-7 place-items-center rounded-full text-sidebar-icon hover:bg-sidebar-item-bg-hover hover:text-sidebar-text [&_svg]:size-4"
+            className="-mr-2 grid size-7 place-items-center rounded-full text-sidebar-icon hover:bg-sidebar-item-bg-hover hover:text-sidebar-text [&_svg]:size-4 pointer-coarse:size-9 pointer-coarse:[&_svg]:size-[18px]"
           >
             <CloseIcon />
           </button>
@@ -86,14 +86,14 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
 
       {/* Lọc: tên bộ lọc đang áp dụng làm tiêu đề danh sách, nút lọc mở menu (kiểu Gemini) */}
       <div className="mt-3 flex items-center justify-between gap-2 pr-2 pl-5">
-        <p aria-live="polite" className="m-0 truncate text-small font-medium text-sidebar-text-muted">
+        <p aria-live="polite" className="m-0 truncate text-small font-medium pointer-coarse:text-sidebar-touch text-sidebar-text-muted">
           {FILTER_OPTIONS.find((o) => o.key === filter).label}
         </p>
         <FilterMenu options={FILTER_OPTIONS} value={filter} onChange={setFilter} />
       </div>
 
       {items.length === 0 ? (
-        <p className="m-0 flex-1 px-4 py-8 text-center text-small text-sidebar-text-muted">Không có hội thoại phù hợp.</p>
+        <p className="m-0 flex-1 px-4 py-8 text-center text-small pointer-coarse:text-sidebar-touch text-sidebar-text-muted">Không có hội thoại phù hợp.</p>
       ) : (
         <ul ref={list} className="m-0 min-h-0 flex-1 list-none space-y-0.5 overflow-y-auto px-2 py-2">
           {items.map((c) => {
@@ -132,7 +132,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                       if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); }
                       if (e.key === "Escape") { e.stopPropagation(); e.currentTarget.dataset.cancel = "1"; e.currentTarget.blur(); }
                     }}
-                    className="block h-9 w-full rounded-full border border-search-border-focus bg-search-bg px-3 text-small pointer-coarse:h-10 text-search-text outline-none"
+                    className="block h-9 w-full rounded-full border border-search-border-focus bg-search-bg px-3 text-small pointer-coarse:h-11 pointer-coarse:text-sidebar-touch text-search-text outline-none"
                   />
                 ) : (
                   <>
@@ -143,7 +143,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                       aria-current={selected ? "true" : undefined}
                       title={topic}
                       onClick={() => onOpen(c.id)}
-                      className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-small pointer-coarse:min-h-10 transition-colors group-hover/item:pr-10 group-focus-within/item:pr-10 group-has-aria-expanded/item:pr-10 pointer-coarse:pr-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring ${
+                      className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-small pointer-coarse:min-h-11 pointer-coarse:text-sidebar-touch transition-colors group-hover/item:pr-10 group-focus-within/item:pr-10 group-has-aria-expanded/item:pr-10 pointer-coarse:pr-12 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring ${
                         selected
                           ? "bg-sidebar-item-bg-selected font-medium text-sidebar-item-text-selected"
                           : unread
@@ -154,7 +154,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                       <span className="min-w-0 flex-1 truncate">{topic}</span>
                       {fav && (
                         <>
-                          <FavoriteIcon size={14} fill="currentColor" className="shrink-0" />
+                          <FavoriteIcon size={14} fill="currentColor" className="shrink-0 pointer-coarse:size-4" />
                           <span className="sr-only">Yêu thích</span>
                         </>
                       )}
@@ -172,7 +172,7 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
                         title="Tùy chọn"
                         icon={<MoreIcon />}
                         items={actions}
-                        triggerClassName={`grid size-8 place-items-center rounded-full opacity-0 transition-opacity group-hover/item:opacity-100 group-focus-within/item:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100 focus-visible:outline-2 focus-visible:outline-sidebar-focus-ring motion-reduce:transition-none [&_svg]:size-[18px] ${
+                        triggerClassName={`grid size-8 place-items-center rounded-full opacity-0 transition-opacity group-hover/item:opacity-100 group-focus-within/item:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100 focus-visible:outline-2 focus-visible:outline-sidebar-focus-ring motion-reduce:transition-none [&_svg]:size-[18px] pointer-coarse:size-10 pointer-coarse:[&_svg]:size-5 ${
                           selected
                             ? "text-sidebar-item-action-icon-selected hover:bg-sidebar-item-action-bg-hover-selected aria-expanded:bg-sidebar-item-action-bg-hover-selected"
                             : "text-sidebar-item-action-icon hover:bg-sidebar-item-bg-hover hover:text-sidebar-text aria-expanded:bg-sidebar-item-bg-hover aria-expanded:text-sidebar-text"

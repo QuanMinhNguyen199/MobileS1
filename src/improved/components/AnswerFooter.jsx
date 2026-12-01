@@ -26,10 +26,10 @@ const toCsv = (blocks) => {
 
 // Nút chỉ có icon: tên đọc qua aria-label, rê chuột thấy tooltip (title)
 const btn =
-  "grid size-9 place-items-center rounded-full text-icon-button-icon transition-colors hover:bg-icon-button-bg-hover hover:text-icon-button-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring motion-reduce:transition-none pointer-coarse:size-11 [&_svg]:size-5";
+  "grid size-9 shrink-0 place-items-center rounded-full text-icon-button-icon transition-colors hover:bg-icon-button-bg-hover hover:text-icon-button-icon-hover focus-visible:outline-2 focus-visible:outline-focus-ring motion-reduce:transition-none pointer-coarse:size-11 [&_svg]:size-5";
 
 export default function AnswerFooter({ blocks, title, onReply }) {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(null); // { text, error? }: kết quả thao tác, hiện cạnh các nút
   const [done, setDone] = useState(null); // nút vừa thao tác xong: đổi icon thành dấu tích một lúc
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -37,11 +37,13 @@ export default function AnswerFooter({ blocks, title, onReply }) {
   const hasTable = blocks.some((b) => b.type === "table");
   const substantive = hasTable || hasLink(blocks);
 
-  const say = (text, which = null) => {
-    setStatus(text);
+  // Thành công: nút đổi icon thành dấu tích 2 giây, không hiện chữ (trình đọc màn hình vẫn đọc).
+  // Lỗi: hiện chữ cạnh nút 5 giây vì người dùng cần đọc cách làm thay.
+  const say = (text, which = null, error = false) => {
+    setStatus({ text, error });
     setDone(which);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setStatus(""); setDone(null); }, 2000);
+    timer.current = setTimeout(() => { setStatus(null); setDone(null); }, error ? 5000 : 2000);
   };
 
   const copy = async () => {
@@ -49,7 +51,7 @@ export default function AnswerFooter({ blocks, title, onReply }) {
       await navigator.clipboard.writeText(toText(blocks));
       say("Đã sao chép câu trả lời", "copy");
     } catch {
-      say("Không sao chép được. Hãy chọn và sao chép thủ công.");
+      say("Chưa sao chép được. Hãy bôi đen rồi sao chép.", null, true);
     }
   };
 
@@ -85,8 +87,19 @@ export default function AnswerFooter({ blocks, title, onReply }) {
             {done === "csv" ? <CheckIcon /> : <DownloadIcon />}
           </button>
         )}
-        {/* Kết quả thao tác: trình đọc màn hình đọc, mắt thấy qua dấu tích trên nút */}
-        <span role="status" className="sr-only">{status}</span>
+        {/* Kết quả thao tác (role=status luôn có trong DOM để lời báo được đọc).
+            Thành công: chỉ trình đọc màn hình đọc, mắt thấy qua dấu tích trên nút.
+            Lỗi: hiện chữ cạnh nút, mờ dần vào khi xuất hiện. */}
+        <span role="status" className="ml-1 min-w-0 text-xs text-pretty">
+          {status &&
+            (status.error ? (
+              <span key={status.text} className="block text-answer-error transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none">
+                {status.text}
+              </span>
+            ) : (
+              <span className="sr-only">{status.text}</span>
+            ))}
+        </span>
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ export default function Settings({ name, onLogout }) {
         className="flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring aria-expanded:bg-sidebar-item-bg-hover"
       >
         <Avatar name={name} size={28} tone="frame" />
-        <span className="min-w-0 flex-1 truncate text-small font-medium">
+        <span className="min-w-0 flex-1 truncate text-small pointer-coarse:text-sidebar-touch font-medium">
           {name}
           {/* Chỉ hiện tên; trình đọc màn hình vẫn biết đây là nút mở tài khoản và cài đặt */}
           <span className="sr-only">, tài khoản và cài đặt</span>

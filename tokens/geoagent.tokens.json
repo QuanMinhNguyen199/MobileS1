@@ -2473,6 +2473,17 @@
             "figma": "answer/meta"
           }
         }
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{alias.text.danger}",
+        "$description": "Chân câu trả lời: báo thao tác không thành công (sao chép lỗi)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--answer-error",
+            "figma": "answer/error"
+          }
+        }
       }
     },
     "reply-action": {
@@ -2585,17 +2596,6 @@
           "geoagent": {
             "css": "--quote-close-bg-hover",
             "figma": "quote/close-bg-hover"
-          }
-        }
-      },
-      "title": {
-        "$type": "color",
-        "$value": "{alias.text.ink}",
-        "$description": "Dòng đầu của khung trả lời trong ô soạn tin (Trả lời GeoAgent / Trả lời đoạn trích)",
-        "$extensions": {
-          "geoagent": {
-            "css": "--quote-title",
-            "figma": "quote/title"
           }
         }
       }
@@ -2901,6 +2901,23 @@
         "geoagent": {
           "tailwind": "text-small",
           "figma": "Body/Small",
+          "weightInTailwind": false
+        }
+      }
+    },
+    "sidebar-touch": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontWeight": 400,
+        "fontSize": "15px",
+        "lineHeight": "20px"
+      },
+      "$description": "Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse)",
+      "$extensions": {
+        "geoagent": {
+          "tailwind": "text-sidebar-touch",
+          "figma": "Body/Sidebar touch",
           "weightInTailwind": false
         }
       }
