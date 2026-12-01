@@ -84,6 +84,16 @@
           }
         }
       },
+      "650": {
+        "$type": "color",
+        "$value": "#d9251d",
+        "$extensions": {
+          "geoagent": {
+            "css": "--red-650",
+            "figma": "red/650"
+          }
+        }
+      },
       "700": {
         "$type": "color",
         "$value": "#a3141a",
@@ -136,26 +146,6 @@
       }
     },
     "ember": {
-      "100": {
-        "$type": "color",
-        "$value": "#f1e3dd",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-100",
-            "figma": "ember/100"
-          }
-        }
-      },
-      "150": {
-        "$type": "color",
-        "$value": "#ecd6cf",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-150",
-            "figma": "ember/150"
-          }
-        }
-      },
       "200": {
         "$type": "color",
         "$value": "#f2bcb7",
@@ -163,106 +153,6 @@
           "geoagent": {
             "css": "--ember-200",
             "figma": "ember/200"
-          }
-        }
-      },
-      "250": {
-        "$type": "color",
-        "$value": "#dcbdb5",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-250",
-            "figma": "ember/250"
-          }
-        }
-      },
-      "350": {
-        "$type": "color",
-        "$value": "#ee8079",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-350",
-            "figma": "ember/350"
-          }
-        }
-      },
-      "450": {
-        "$type": "color",
-        "$value": "#a2635a",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-450",
-            "figma": "ember/450"
-          }
-        }
-      },
-      "550": {
-        "$type": "color",
-        "$value": "#d1353b",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-550",
-            "figma": "ember/550"
-          }
-        }
-      },
-      "600": {
-        "$type": "color",
-        "$value": "#c62a31",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-600",
-            "figma": "ember/600"
-          }
-        }
-      },
-      "700": {
-        "$type": "color",
-        "$value": "#a51d23",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-700",
-            "figma": "ember/700"
-          }
-        }
-      },
-      "750": {
-        "$type": "color",
-        "$value": "#74463f",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-750",
-            "figma": "ember/750"
-          }
-        }
-      },
-      "850": {
-        "$type": "color",
-        "$value": "#661d21",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-850",
-            "figma": "ember/850"
-          }
-        }
-      },
-      "880": {
-        "$type": "color",
-        "$value": "#561217",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-880",
-            "figma": "ember/880"
-          }
-        }
-      },
-      "900": {
-        "$type": "color",
-        "$value": "#4b2022",
-        "$extensions": {
-          "geoagent": {
-            "css": "--ember-900",
-            "figma": "ember/900"
           }
         }
       },
@@ -275,14 +165,56 @@
             "figma": "ember/920"
           }
         }
-      },
-      "950": {
+      }
+    },
+    "coral": {
+      "300": {
         "$type": "color",
-        "$value": "#400b10",
+        "$value": "#ff8a80",
         "$extensions": {
           "geoagent": {
-            "css": "--ember-950",
-            "figma": "ember/950"
+            "css": "--coral-300",
+            "figma": "coral/300"
+          }
+        }
+      },
+      "350": {
+        "$type": "color",
+        "$value": "#ff8478",
+        "$extensions": {
+          "geoagent": {
+            "css": "--coral-350",
+            "figma": "coral/350"
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#ff6a5c",
+        "$extensions": {
+          "geoagent": {
+            "css": "--coral-400",
+            "figma": "coral/400"
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#f2574a",
+        "$extensions": {
+          "geoagent": {
+            "css": "--coral-500",
+            "figma": "coral/500"
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#4a2420",
+        "$extensions": {
+          "geoagent": {
+            "css": "--coral-900",
+            "figma": "coral/900"
           }
         }
       }
@@ -431,94 +363,94 @@
         }
       }
     },
-    "night": {
+    "dusk": {
       "50": {
         "$type": "color",
-        "$value": "#f5ece7",
+        "$value": "#fbf3ec",
         "$extensions": {
           "geoagent": {
-            "css": "--night-50",
-            "figma": "night/50"
+            "css": "--dusk-50",
+            "figma": "dusk/50"
           }
         }
       },
       "300": {
         "$type": "color",
-        "$value": "#b9aba6",
+        "$value": "#c9b8af",
         "$extensions": {
           "geoagent": {
-            "css": "--night-300",
-            "figma": "night/300"
+            "css": "--dusk-300",
+            "figma": "dusk/300"
           }
         }
       },
       "500": {
         "$type": "color",
-        "$value": "#8a7b76",
+        "$value": "#8c756c",
         "$extensions": {
           "geoagent": {
-            "css": "--night-500",
-            "figma": "night/500"
-          }
-        }
-      },
-      "650": {
-        "$type": "color",
-        "$value": "#4a3c36",
-        "$extensions": {
-          "geoagent": {
-            "css": "--night-650",
-            "figma": "night/650"
+            "css": "--dusk-500",
+            "figma": "dusk/500"
           }
         }
       },
       "700": {
         "$type": "color",
-        "$value": "#403430",
+        "$value": "#4a3530",
         "$extensions": {
           "geoagent": {
-            "css": "--night-700",
-            "figma": "night/700"
+            "css": "--dusk-700",
+            "figma": "dusk/700"
           }
         }
       },
       "750": {
         "$type": "color",
-        "$value": "#362b28",
+        "$value": "#44302b",
         "$extensions": {
           "geoagent": {
-            "css": "--night-750",
-            "figma": "night/750"
+            "css": "--dusk-750",
+            "figma": "dusk/750"
           }
         }
       },
       "800": {
         "$type": "color",
-        "$value": "#2e2421",
+        "$value": "#3d2925",
         "$extensions": {
           "geoagent": {
-            "css": "--night-800",
-            "figma": "night/800"
+            "css": "--dusk-800",
+            "figma": "dusk/800"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#35221e",
+        "$extensions": {
+          "geoagent": {
+            "css": "--dusk-850",
+            "figma": "dusk/850"
           }
         }
       },
       "900": {
         "$type": "color",
-        "$value": "#211916",
+        "$value": "#2a1a17",
         "$extensions": {
           "geoagent": {
-            "css": "--night-900",
-            "figma": "night/900"
+            "css": "--dusk-900",
+            "figma": "dusk/900"
           }
         }
       },
       "950": {
         "$type": "color",
-        "$value": "#17110f",
+        "$value": "#1c1210",
         "$extensions": {
           "geoagent": {
-            "css": "--night-950",
-            "figma": "night/950"
+            "css": "--dusk-950",
+            "figma": "dusk/950"
           }
         }
       }
@@ -541,6 +473,16 @@
           "geoagent": {
             "css": "--gold-200",
             "figma": "gold/200"
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#ffd21f",
+        "$extensions": {
+          "geoagent": {
+            "css": "--gold-300",
+            "figma": "gold/300"
           }
         }
       },
@@ -586,13 +528,13 @@
       }
     },
     "blue": {
-      "300": {
+      "400": {
         "$type": "color",
-        "$value": "#79a6ff",
+        "$value": "#6aa9ff",
         "$extensions": {
           "geoagent": {
-            "css": "--blue-300",
-            "figma": "blue/300"
+            "css": "--blue-400",
+            "figma": "blue/400"
           }
         }
       },
@@ -837,7 +779,7 @@
           "geoagent": {
             "css": "--brand",
             "figma": "brand/brand",
-            "dark": "{global.ember.600}"
+            "dark": "{global.coral.400}"
           }
         }
       },
@@ -849,7 +791,7 @@
           "geoagent": {
             "css": "--brand-hover",
             "figma": "brand/brand-hover",
-            "dark": "{global.ember.550}"
+            "dark": "{global.coral.350}"
           }
         }
       },
@@ -861,7 +803,7 @@
           "geoagent": {
             "css": "--brand-pressed",
             "figma": "brand/brand-pressed",
-            "dark": "{global.ember.700}"
+            "dark": "{global.coral.500}"
           }
         }
       },
@@ -873,19 +815,31 @@
           "geoagent": {
             "css": "--brand-soft",
             "figma": "brand/brand-soft",
-            "dark": "{global.ember.900}"
+            "dark": "{global.coral.900}"
           }
         }
       },
       "brand-mark": {
         "$type": "color",
-        "$value": "{global.red.700}",
-        "$description": "Nền dấu hiệu thương hiệu (avatar GeoAgent): đỏ đậm ở cả hai giao diện để giống logo",
+        "$value": "{global.red.650}",
+        "$description": "Nền dấu hiệu thương hiệu (avatar GeoAgent): Đỏ Thuế, giống nhau ở cả hai giao diện",
         "$extensions": {
           "geoagent": {
             "css": "--brand-mark",
             "figma": "brand/brand-mark",
-            "dark": "{global.ember.700}"
+            "dark": "{global.red.650}"
+          }
+        }
+      },
+      "mark-glyph": {
+        "$type": "color",
+        "$value": "{global.gold.300}",
+        "$description": "Dấu hiệu vàng trên nền brand-mark (avatar GeoAgent): giống nhau ở cả hai giao diện",
+        "$extensions": {
+          "geoagent": {
+            "css": "--brand-mark-glyph",
+            "figma": "brand/mark-glyph",
+            "dark": "{global.gold.300}"
           }
         }
       },
@@ -897,7 +851,7 @@
           "geoagent": {
             "css": "--gold",
             "figma": "brand/gold",
-            "dark": "{global.gold.400}"
+            "dark": "{global.gold.300}"
           }
         }
       },
@@ -923,7 +877,7 @@
           "geoagent": {
             "css": "--frame",
             "figma": "sidebar/frame",
-            "dark": "{global.ember.880}"
+            "dark": "{global.dusk.900}"
           }
         }
       },
@@ -935,7 +889,7 @@
           "geoagent": {
             "css": "--frame-hover",
             "figma": "sidebar/frame-hover",
-            "dark": "{global.ember.850}"
+            "dark": "{global.dusk.850}"
           }
         }
       },
@@ -947,7 +901,7 @@
           "geoagent": {
             "css": "--frame-active",
             "figma": "sidebar/frame-active",
-            "dark": "{global.ember.100}"
+            "dark": "{global.coral.900}"
           }
         }
       },
@@ -959,7 +913,7 @@
           "geoagent": {
             "css": "--frame-sunken",
             "figma": "sidebar/frame-sunken",
-            "dark": "{global.ember.950}"
+            "dark": "{global.dusk.950}"
           }
         }
       },
@@ -971,7 +925,7 @@
           "geoagent": {
             "css": "--frame-edge",
             "figma": "sidebar/frame-edge",
-            "dark": "{global.ember.450}"
+            "dark": "{global.dusk.500}"
           }
         }
       },
@@ -983,7 +937,7 @@
           "geoagent": {
             "css": "--on-frame",
             "figma": "sidebar/on-frame",
-            "dark": "{global.night.50}"
+            "dark": "{global.dusk.50}"
           }
         }
       },
@@ -995,7 +949,7 @@
           "geoagent": {
             "css": "--on-frame-muted",
             "figma": "sidebar/on-frame-muted",
-            "dark": "{global.ember.250}"
+            "dark": "{global.dusk.300}"
           }
         }
       },
@@ -1007,7 +961,7 @@
           "geoagent": {
             "css": "--on-frame-muted-strong",
             "figma": "sidebar/on-frame-muted-strong",
-            "dark": "{global.ember.150}"
+            "dark": "{global.dusk.50}"
           }
         }
       },
@@ -1019,7 +973,7 @@
           "geoagent": {
             "css": "--on-frame-active-muted",
             "figma": "sidebar/on-frame-active-muted",
-            "dark": "{global.ember.750}"
+            "dark": "{global.dusk.300}"
           }
         }
       },
@@ -1043,7 +997,7 @@
           "geoagent": {
             "css": "--on-frame-active",
             "figma": "sidebar/on-frame-active",
-            "dark": "{global.red.700}"
+            "dark": "{global.coral.400}"
           }
         }
       },
@@ -1069,7 +1023,7 @@
           "geoagent": {
             "css": "--surface",
             "figma": "surface/surface",
-            "dark": "{global.night.900}"
+            "dark": "{global.dusk.900}"
           }
         }
       },
@@ -1081,7 +1035,7 @@
           "geoagent": {
             "css": "--surface-2",
             "figma": "surface/surface-2",
-            "dark": "{global.night.800}"
+            "dark": "{global.dusk.850}"
           }
         }
       },
@@ -1093,7 +1047,7 @@
           "geoagent": {
             "css": "--surface-raised",
             "figma": "surface/raised",
-            "dark": "{global.night.750}"
+            "dark": "{global.dusk.800}"
           }
         }
       },
@@ -1105,7 +1059,7 @@
           "geoagent": {
             "css": "--canvas",
             "figma": "surface/canvas",
-            "dark": "{global.night.950}"
+            "dark": "{global.dusk.950}"
           }
         }
       },
@@ -1117,7 +1071,7 @@
           "geoagent": {
             "css": "--panel",
             "figma": "surface/panel",
-            "dark": "{global.night.800}"
+            "dark": "{global.dusk.850}"
           }
         }
       },
@@ -1129,7 +1083,7 @@
           "geoagent": {
             "css": "--panel-hover",
             "figma": "surface/panel-hover",
-            "dark": "{global.night.750}"
+            "dark": "{global.dusk.800}"
           }
         }
       },
@@ -1141,7 +1095,7 @@
           "geoagent": {
             "css": "--panel-active",
             "figma": "surface/panel-active",
-            "dark": "{global.night.700}"
+            "dark": "{global.dusk.700}"
           }
         }
       },
@@ -1179,7 +1133,7 @@
           "geoagent": {
             "css": "--ink",
             "figma": "text/ink",
-            "dark": "{global.night.50}"
+            "dark": "{global.dusk.50}"
           }
         }
       },
@@ -1191,7 +1145,7 @@
           "geoagent": {
             "css": "--ink-2",
             "figma": "text/ink-2",
-            "dark": "{global.night.300}"
+            "dark": "{global.dusk.300}"
           }
         }
       },
@@ -1203,7 +1157,7 @@
           "geoagent": {
             "css": "--link",
             "figma": "text/link",
-            "dark": "{global.ember.350}"
+            "dark": "{global.coral.400}"
           }
         }
       },
@@ -1215,7 +1169,7 @@
           "geoagent": {
             "css": "--on-brand",
             "figma": "text/on-brand",
-            "dark": "{global.base.white}"
+            "dark": "{global.dusk.950}"
           }
         }
       },
@@ -1227,7 +1181,7 @@
           "geoagent": {
             "css": "--danger",
             "figma": "text/danger",
-            "dark": "{global.ember.350}"
+            "dark": "{global.coral.300}"
           }
         }
       }
@@ -1241,7 +1195,7 @@
           "geoagent": {
             "css": "--line",
             "figma": "border/line",
-            "dark": "{global.night.700}"
+            "dark": "{global.dusk.750}"
           }
         }
       },
@@ -1253,7 +1207,7 @@
           "geoagent": {
             "css": "--rule",
             "figma": "border/rule",
-            "dark": "{global.night.800}"
+            "dark": "{global.dusk.850}"
           }
         }
       },
@@ -1265,7 +1219,7 @@
           "geoagent": {
             "css": "--line-strong",
             "figma": "border/line-strong",
-            "dark": "{global.night.500}"
+            "dark": "{global.dusk.500}"
           }
         }
       },
@@ -1277,7 +1231,7 @@
           "geoagent": {
             "css": "--bubble-edge",
             "figma": "border/bubble-edge",
-            "dark": "{global.night.650}"
+            "dark": "{global.dusk.750}"
           }
         }
       }
@@ -1291,7 +1245,7 @@
           "geoagent": {
             "css": "--focus",
             "figma": "state/focus",
-            "dark": "{global.blue.300}"
+            "dark": "{global.blue.400}"
           }
         }
       },
@@ -1303,7 +1257,7 @@
           "geoagent": {
             "css": "--status-offline",
             "figma": "state/offline",
-            "dark": "{global.night.500}"
+            "dark": "{global.dusk.500}"
           }
         }
       }
@@ -1413,7 +1367,7 @@
           "geoagent": {
             "css": "--avatar-selected-bg",
             "figma": "avatar/selected-bg",
-            "dark": "{global.red.150}"
+            "dark": "{global.dusk.950}"
           }
         }
       },
@@ -2406,8 +2360,8 @@
       },
       "icon": {
         "$type": "color",
-        "$value": "{alias.brand.gold}",
-        "$description": "Icon trợ lý",
+        "$value": "{alias.brand.mark-glyph}",
+        "$description": "Icon trợ lý (vàng, như nhau ở hai giao diện)",
         "$extensions": {
           "geoagent": {
             "css": "--bot-avatar-icon",

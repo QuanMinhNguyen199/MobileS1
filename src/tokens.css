@@ -10,26 +10,19 @@
   --red-250: #f2cfc6;
   --red-400: #e39a90;
   --red-600: #ae2f33;
+  --red-650: #d9251d;
   --red-700: #a3141a;
   --red-750: #8a1c22;
   --red-800: #8a1218;
   --red-850: #85101a;
   --red-900: #741015;
-  --ember-100: #f1e3dd;
-  --ember-150: #ecd6cf;
   --ember-200: #f2bcb7;
-  --ember-250: #dcbdb5;
-  --ember-350: #ee8079;
-  --ember-450: #a2635a;
-  --ember-550: #d1353b;
-  --ember-600: #c62a31;
-  --ember-700: #a51d23;
-  --ember-750: #74463f;
-  --ember-850: #661d21;
-  --ember-880: #561217;
-  --ember-900: #4b2022;
   --ember-920: #4a2224;
-  --ember-950: #400b10;
+  --coral-300: #ff8a80;
+  --coral-350: #ff8478;
+  --coral-400: #ff6a5c;
+  --coral-500: #f2574a;
+  --coral-900: #4a2420;
   --rose-700: #7a4b47;
   --warm-25: #fff7f0;
   --warm-50: #fcf8f7;
@@ -44,22 +37,23 @@
   --warm-550: #958884;
   --warm-700: #6b5f5c;
   --warm-950: #1d1416;
-  --night-50: #f5ece7;
-  --night-300: #b9aba6;
-  --night-500: #8a7b76;
-  --night-650: #4a3c36;
-  --night-700: #403430;
-  --night-750: #362b28;
-  --night-800: #2e2421;
-  --night-900: #211916;
-  --night-950: #17110f;
+  --dusk-50: #fbf3ec;
+  --dusk-300: #c9b8af;
+  --dusk-500: #8c756c;
+  --dusk-700: #4a3530;
+  --dusk-750: #44302b;
+  --dusk-800: #3d2925;
+  --dusk-850: #35221e;
+  --dusk-900: #2a1a17;
+  --dusk-950: #1c1210;
   --gold-100: #f6ecd6;
   --gold-200: #f0d595;
+  --gold-300: #ffd21f;
   --gold-400: #e9b84a;
   --gold-800: #6e4a08;
   --gold-900: #45361b;
   --gold-950: #3d1205;
-  --blue-300: #79a6ff;
+  --blue-400: #6aa9ff;
   --blue-600: #1a5fd6;
   --teal-50: #e3eef0;
   --teal-200: #aadbe3;
@@ -82,7 +76,8 @@
   --brand-hover: var(--red-800); /* Nút chính khi rê chuột */
   --brand-pressed: var(--red-900); /* Nút chính khi nhấn */
   --brand-soft: var(--red-200); /* Bong bóng tin của người dùng */
-  --brand-mark: var(--red-700); /* Nền dấu hiệu thương hiệu (avatar GeoAgent): đỏ đậm ở cả hai giao diện để giống logo */
+  --brand-mark: var(--red-650); /* Nền dấu hiệu thương hiệu (avatar GeoAgent): Đỏ Thuế, giống nhau ở cả hai giao diện */
+  --brand-mark-glyph: var(--gold-300); /* Dấu hiệu vàng trên nền brand-mark (avatar GeoAgent): giống nhau ở cả hai giao diện */
   --gold: var(--gold-400); /* Vàng nhấn: tab đang chọn, chấm chưa đọc, icon trợ lý */
   --gold-ink: var(--gold-950); /* Chữ trên nền vàng */
   --frame: var(--red-700); /* Nền sidebar và màn đăng nhập */
@@ -130,39 +125,41 @@
 
   /* Giao diện tối. Trình duyệt cũ (chưa có light-dark()): theo cài đặt sáng/tối của máy. */
   @media (prefers-color-scheme: dark) {
-    --brand: var(--ember-600);
-    --brand-hover: var(--ember-550);
-    --brand-pressed: var(--ember-700);
-    --brand-soft: var(--ember-900);
-    --brand-mark: var(--ember-700);
-    --frame: var(--ember-880);
-    --frame-hover: var(--ember-850);
-    --frame-active: var(--ember-100);
-    --frame-sunken: var(--ember-950);
-    --frame-edge: var(--ember-450);
-    --on-frame: var(--night-50);
-    --on-frame-muted: var(--ember-250);
-    --on-frame-muted-strong: var(--ember-150);
-    --on-frame-active-muted: var(--ember-750);
-    --surface: var(--night-900);
-    --surface-2: var(--night-800);
-    --surface-raised: var(--night-750);
-    --canvas: var(--night-950);
-    --panel: var(--night-800);
-    --panel-hover: var(--night-750);
-    --panel-active: var(--night-700);
+    --brand: var(--coral-400);
+    --brand-hover: var(--coral-350);
+    --brand-pressed: var(--coral-500);
+    --brand-soft: var(--coral-900);
+    --gold: var(--gold-300);
+    --frame: var(--dusk-900);
+    --frame-hover: var(--dusk-850);
+    --frame-active: var(--coral-900);
+    --frame-sunken: var(--dusk-950);
+    --frame-edge: var(--dusk-500);
+    --on-frame: var(--dusk-50);
+    --on-frame-muted: var(--dusk-300);
+    --on-frame-muted-strong: var(--dusk-50);
+    --on-frame-active-muted: var(--dusk-300);
+    --on-frame-active: var(--coral-400);
+    --surface: var(--dusk-900);
+    --surface-2: var(--dusk-850);
+    --surface-raised: var(--dusk-800);
+    --canvas: var(--dusk-950);
+    --panel: var(--dusk-850);
+    --panel-hover: var(--dusk-800);
+    --panel-active: var(--dusk-700);
     --scrim: var(--alpha-black-a55);
     --scrollbar: var(--alpha-warm-25-a35);
-    --ink: var(--night-50);
-    --ink-2: var(--night-300);
-    --link: var(--ember-350);
-    --danger: var(--ember-350);
-    --line: var(--night-700);
-    --rule: var(--night-800);
-    --line-strong: var(--night-500);
-    --bubble-edge: var(--night-650);
-    --focus: var(--blue-300);
-    --status-offline: var(--night-500);
+    --ink: var(--dusk-50);
+    --ink-2: var(--dusk-300);
+    --link: var(--coral-400);
+    --on-brand: var(--dusk-950);
+    --danger: var(--coral-300);
+    --line: var(--dusk-750);
+    --rule: var(--dusk-850);
+    --line-strong: var(--dusk-500);
+    --bubble-edge: var(--dusk-750);
+    --focus: var(--blue-400);
+    --status-offline: var(--dusk-500);
     --avatar-red-bg: var(--ember-920);
     --avatar-red-fg: var(--ember-200);
     --avatar-amber-bg: var(--gold-900);
@@ -171,42 +168,45 @@
     --avatar-teal-fg: var(--teal-200);
     --avatar-violet-bg: var(--violet-900);
     --avatar-violet-fg: var(--violet-200);
+    --avatar-selected-bg: var(--dusk-950);
   }
   /* Trình duyệt mới: light-dark() theo color-scheme của trang, nên lựa chọn Sáng/Tối trong Cài đặt của app có tác dụng. */
   @supports (color: light-dark(white, black)) {
-    --brand: light-dark(var(--red-700), var(--ember-600));
-    --brand-hover: light-dark(var(--red-800), var(--ember-550));
-    --brand-pressed: light-dark(var(--red-900), var(--ember-700));
-    --brand-soft: light-dark(var(--red-200), var(--ember-900));
-    --brand-mark: light-dark(var(--red-700), var(--ember-700));
-    --frame: light-dark(var(--red-700), var(--ember-880));
-    --frame-hover: light-dark(var(--red-600), var(--ember-850));
-    --frame-active: light-dark(var(--warm-25), var(--ember-100));
-    --frame-sunken: light-dark(var(--red-850), var(--ember-950));
-    --frame-edge: light-dark(var(--red-400), var(--ember-450));
-    --on-frame: light-dark(var(--warm-25), var(--night-50));
-    --on-frame-muted: light-dark(var(--red-250), var(--ember-250));
-    --on-frame-muted-strong: light-dark(var(--red-100), var(--ember-150));
-    --on-frame-active-muted: light-dark(var(--rose-700), var(--ember-750));
-    --surface: light-dark(var(--base-white), var(--night-900));
-    --surface-2: light-dark(var(--warm-150), var(--night-800));
-    --surface-raised: light-dark(var(--base-white), var(--night-750));
-    --canvas: light-dark(var(--warm-50), var(--night-950));
-    --panel: light-dark(var(--warm-100), var(--night-800));
-    --panel-hover: light-dark(var(--warm-250), var(--night-750));
-    --panel-active: light-dark(var(--warm-350), var(--night-700));
+    --brand: light-dark(var(--red-700), var(--coral-400));
+    --brand-hover: light-dark(var(--red-800), var(--coral-350));
+    --brand-pressed: light-dark(var(--red-900), var(--coral-500));
+    --brand-soft: light-dark(var(--red-200), var(--coral-900));
+    --gold: light-dark(var(--gold-400), var(--gold-300));
+    --frame: light-dark(var(--red-700), var(--dusk-900));
+    --frame-hover: light-dark(var(--red-600), var(--dusk-850));
+    --frame-active: light-dark(var(--warm-25), var(--coral-900));
+    --frame-sunken: light-dark(var(--red-850), var(--dusk-950));
+    --frame-edge: light-dark(var(--red-400), var(--dusk-500));
+    --on-frame: light-dark(var(--warm-25), var(--dusk-50));
+    --on-frame-muted: light-dark(var(--red-250), var(--dusk-300));
+    --on-frame-muted-strong: light-dark(var(--red-100), var(--dusk-50));
+    --on-frame-active-muted: light-dark(var(--rose-700), var(--dusk-300));
+    --on-frame-active: light-dark(var(--red-700), var(--coral-400));
+    --surface: light-dark(var(--base-white), var(--dusk-900));
+    --surface-2: light-dark(var(--warm-150), var(--dusk-850));
+    --surface-raised: light-dark(var(--base-white), var(--dusk-800));
+    --canvas: light-dark(var(--warm-50), var(--dusk-950));
+    --panel: light-dark(var(--warm-100), var(--dusk-850));
+    --panel-hover: light-dark(var(--warm-250), var(--dusk-800));
+    --panel-active: light-dark(var(--warm-350), var(--dusk-700));
     --scrim: light-dark(var(--alpha-warm-950-a40), var(--alpha-black-a55));
     --scrollbar: light-dark(var(--alpha-warm-950-a35), var(--alpha-warm-25-a35));
-    --ink: light-dark(var(--warm-950), var(--night-50));
-    --ink-2: light-dark(var(--warm-700), var(--night-300));
-    --link: light-dark(var(--red-700), var(--ember-350));
-    --danger: light-dark(var(--red-700), var(--ember-350));
-    --line: light-dark(var(--warm-300), var(--night-700));
-    --rule: light-dark(var(--warm-200), var(--night-800));
-    --line-strong: light-dark(var(--warm-550), var(--night-500));
-    --bubble-edge: light-dark(var(--warm-400), var(--night-650));
-    --focus: light-dark(var(--blue-600), var(--blue-300));
-    --status-offline: light-dark(var(--warm-500), var(--night-500));
+    --ink: light-dark(var(--warm-950), var(--dusk-50));
+    --ink-2: light-dark(var(--warm-700), var(--dusk-300));
+    --link: light-dark(var(--red-700), var(--coral-400));
+    --on-brand: light-dark(var(--base-white), var(--dusk-950));
+    --danger: light-dark(var(--red-700), var(--coral-300));
+    --line: light-dark(var(--warm-300), var(--dusk-750));
+    --rule: light-dark(var(--warm-200), var(--dusk-850));
+    --line-strong: light-dark(var(--warm-550), var(--dusk-500));
+    --bubble-edge: light-dark(var(--warm-400), var(--dusk-750));
+    --focus: light-dark(var(--blue-600), var(--blue-400));
+    --status-offline: light-dark(var(--warm-500), var(--dusk-500));
     --avatar-red-bg: light-dark(var(--red-50), var(--ember-920));
     --avatar-red-fg: light-dark(var(--red-750), var(--ember-200));
     --avatar-amber-bg: light-dark(var(--gold-100), var(--gold-900));
@@ -215,6 +215,7 @@
     --avatar-teal-fg: light-dark(var(--teal-800), var(--teal-200));
     --avatar-violet-bg: light-dark(var(--violet-50), var(--violet-900));
     --avatar-violet-fg: light-dark(var(--violet-800), var(--violet-200));
+    --avatar-selected-bg: light-dark(var(--red-150), var(--dusk-950));
   }
   /* Lựa chọn thủ công luôn thắng màu theo hệ thống, kể cả khi chưa hỗ trợ light-dark(). */
   &:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -222,7 +223,7 @@
     --brand-hover: var(--red-800);
     --brand-pressed: var(--red-900);
     --brand-soft: var(--red-200);
-    --brand-mark: var(--red-700);
+    --gold: var(--gold-400);
     --frame: var(--red-700);
     --frame-hover: var(--red-600);
     --frame-active: var(--warm-25);
@@ -232,6 +233,7 @@
     --on-frame-muted: var(--red-250);
     --on-frame-muted-strong: var(--red-100);
     --on-frame-active-muted: var(--rose-700);
+    --on-frame-active: var(--red-700);
     --surface: var(--base-white);
     --surface-2: var(--warm-150);
     --surface-raised: var(--base-white);
@@ -244,6 +246,7 @@
     --ink: var(--warm-950);
     --ink-2: var(--warm-700);
     --link: var(--red-700);
+    --on-brand: var(--base-white);
     --danger: var(--red-700);
     --line: var(--warm-300);
     --rule: var(--warm-200);
@@ -259,41 +262,44 @@
     --avatar-teal-fg: var(--teal-800);
     --avatar-violet-bg: var(--violet-50);
     --avatar-violet-fg: var(--violet-800);
+    --avatar-selected-bg: var(--red-150);
   }
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    --brand: var(--ember-600);
-    --brand-hover: var(--ember-550);
-    --brand-pressed: var(--ember-700);
-    --brand-soft: var(--ember-900);
-    --brand-mark: var(--ember-700);
-    --frame: var(--ember-880);
-    --frame-hover: var(--ember-850);
-    --frame-active: var(--ember-100);
-    --frame-sunken: var(--ember-950);
-    --frame-edge: var(--ember-450);
-    --on-frame: var(--night-50);
-    --on-frame-muted: var(--ember-250);
-    --on-frame-muted-strong: var(--ember-150);
-    --on-frame-active-muted: var(--ember-750);
-    --surface: var(--night-900);
-    --surface-2: var(--night-800);
-    --surface-raised: var(--night-750);
-    --canvas: var(--night-950);
-    --panel: var(--night-800);
-    --panel-hover: var(--night-750);
-    --panel-active: var(--night-700);
+    --brand: var(--coral-400);
+    --brand-hover: var(--coral-350);
+    --brand-pressed: var(--coral-500);
+    --brand-soft: var(--coral-900);
+    --gold: var(--gold-300);
+    --frame: var(--dusk-900);
+    --frame-hover: var(--dusk-850);
+    --frame-active: var(--coral-900);
+    --frame-sunken: var(--dusk-950);
+    --frame-edge: var(--dusk-500);
+    --on-frame: var(--dusk-50);
+    --on-frame-muted: var(--dusk-300);
+    --on-frame-muted-strong: var(--dusk-50);
+    --on-frame-active-muted: var(--dusk-300);
+    --on-frame-active: var(--coral-400);
+    --surface: var(--dusk-900);
+    --surface-2: var(--dusk-850);
+    --surface-raised: var(--dusk-800);
+    --canvas: var(--dusk-950);
+    --panel: var(--dusk-850);
+    --panel-hover: var(--dusk-800);
+    --panel-active: var(--dusk-700);
     --scrim: var(--alpha-black-a55);
     --scrollbar: var(--alpha-warm-25-a35);
-    --ink: var(--night-50);
-    --ink-2: var(--night-300);
-    --link: var(--ember-350);
-    --danger: var(--ember-350);
-    --line: var(--night-700);
-    --rule: var(--night-800);
-    --line-strong: var(--night-500);
-    --bubble-edge: var(--night-650);
-    --focus: var(--blue-300);
-    --status-offline: var(--night-500);
+    --ink: var(--dusk-50);
+    --ink-2: var(--dusk-300);
+    --link: var(--coral-400);
+    --on-brand: var(--dusk-950);
+    --danger: var(--coral-300);
+    --line: var(--dusk-750);
+    --rule: var(--dusk-850);
+    --line-strong: var(--dusk-500);
+    --bubble-edge: var(--dusk-750);
+    --focus: var(--blue-400);
+    --status-offline: var(--dusk-500);
     --avatar-red-bg: var(--ember-920);
     --avatar-red-fg: var(--ember-200);
     --avatar-amber-bg: var(--gold-900);
@@ -302,6 +308,7 @@
     --avatar-teal-fg: var(--teal-200);
     --avatar-violet-bg: var(--violet-900);
     --avatar-violet-fg: var(--violet-200);
+    --avatar-selected-bg: var(--dusk-950);
   }
 
   /* Tầng 3 · Component: bộ phận của từng component, trỏ về alias. Code component dùng tầng này. */
@@ -390,7 +397,7 @@
   --avatar-status: var(--status-offline); /* Chấm trạng thái */
   --avatar-status-ring: var(--surface); /* Viền quanh chấm trạng thái */
   --bot-avatar-bg: var(--brand-mark); /* Nền avatar trợ lý */
-  --bot-avatar-icon: var(--gold); /* Icon trợ lý */
+  --bot-avatar-icon: var(--brand-mark-glyph); /* Icon trợ lý (vàng, như nhau ở hai giao diện) */
   --web-pane-bg: var(--surface); /* Khung web (máy tính) */
   --web-pane-frame-bg: var(--surface-2); /* Nền vùng trang nhúng */
   --web-pane-border: var(--rule); /* Đường kẻ ngăn */
@@ -426,6 +433,7 @@
   --color-brand-pressed: var(--brand-pressed);
   --color-brand-soft: var(--brand-soft);
   --color-brand-mark: var(--brand-mark);
+  --color-brand-mark-glyph: var(--brand-mark-glyph);
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
   --color-frame: var(--frame);
