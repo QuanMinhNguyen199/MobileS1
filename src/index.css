@@ -167,7 +167,7 @@
    Iframe bị đổi cỡ khi mở chat thì iOS/Android có lúc không cuộn được trang nữa. Khe và góc bo phía trên
    khung chat cũng thấy web phía sau thay vì một dải nền chat lòi ra. */
 :root[data-variant="improved"] .mobile-web-pane {
-  grid-row: 1 / 4;
+  grid-row: 1 / -1; /* tới đáy: góc bo của khung chat (mở hay thu gọn) thấy trang web phía sau */
   grid-column: 1; /* chồng lên cùng cột với khung chat, không bị đẩy sang cột phụ */
   display: flex;
   flex-direction: column;
@@ -260,15 +260,22 @@
 :root[data-variant="improved"] .mobile-web-chat[hidden] { display: none; }
 :root[data-variant="improved"] .mobile-web-chat-toggle {
   grid-row: 4;
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: calc(48px + var(--safe-bottom));
-  padding: 8px 16px calc(8px + var(--safe-bottom));
-  border-block-start: 1px solid var(--button-primary-bg);
-  background: var(--button-primary-bg);
-  color: var(--button-primary-label);
+  gap: 8px;
+  min-block-size: calc(64px + var(--safe-bottom));
+  padding: 8px 16px calc(12px + var(--safe-bottom));
+  border: 1px solid var(--composer-border);
+  border-block-end: 0;
+  border-start-start-radius: var(--radius-bubble);
+  border-start-end-radius: var(--radius-bubble);
+  background: var(--chat-bg);
+  box-shadow: var(--shadow-composer);
+  color: var(--web-pane-text-muted);
 }
 
 /* Vuốt câu trả lời sang phải để trả lời (điện thoại, SwipeReply.jsx).

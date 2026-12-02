@@ -89,10 +89,11 @@ export default function Composer({ draft = "", onDraft, onSend, quote = null, on
 
   return (
     <form ref={formRef} onSubmit={submit} className="sticky bottom-0 z-10 pt-6 pb-[calc(12px+var(--safe-bottom))] md:pb-5">
-      {/* Như Gemini: chữ cạnh và dưới ô soạn tin nhạt dần vào màu nền, không làm mờ (blur), không có dải che */}
+      {/* Như Gemini: chữ phía trên ô soạn tin nhạt dần vào màu nền, không làm mờ (blur).
+          Từ giữa ô soạn trở xuống nền đặc: chữ không lọt ra dưới ô soạn (nhất là khung chat nổi trên trang web). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b/srgb from-composer-fade/0 via-composer-fade/60 via-45% to-composer-fade/85"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b/srgb from-composer-fade/0 via-composer-fade/85 via-30% to-composer-fade to-55%"
       />
       {/* Cùng khung với cột tin nhắn (ChatPane): mép ô soạn trùng mép nội dung */}
       <div className={`mx-auto w-full max-w-[1040px] ${compact ? "px-4" : "px-8 md:px-[72px]"}`}>

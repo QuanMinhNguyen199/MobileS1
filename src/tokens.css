@@ -95,6 +95,7 @@
   --surface: var(--base-white); /* Nền trắng: header, thẻ, ô soạn tin, bóng bot */
   --surface-2: var(--warm-150); /* Nền nút trung tính khi rê chuột */
   --surface-raised: var(--base-white); /* Nền nổi trên thẻ (nút nổi cạnh đoạn đang chọn): trắng khi sáng, sáng hơn thẻ khi tối */
+  --surface-raised-hover: var(--warm-150); /* Mục trên nền nổi (menu) khi rê chuột: sáng hơn nền nổi ở giao diện tối */
   --canvas: var(--warm-50); /* Nền vùng hội thoại */
   --panel: var(--warm-100); /* Nút tròn trong ô soạn tin khi rê chuột */
   --panel-hover: var(--warm-250); /* Panel khi rê chuột */
@@ -143,6 +144,7 @@
     --surface: var(--dusk-900);
     --surface-2: var(--dusk-850);
     --surface-raised: var(--dusk-800);
+    --surface-raised-hover: var(--dusk-700);
     --canvas: var(--dusk-950);
     --panel: var(--dusk-850);
     --panel-hover: var(--dusk-800);
@@ -190,6 +192,7 @@
     --surface: light-dark(var(--base-white), var(--dusk-900));
     --surface-2: light-dark(var(--warm-150), var(--dusk-850));
     --surface-raised: light-dark(var(--base-white), var(--dusk-800));
+    --surface-raised-hover: light-dark(var(--warm-150), var(--dusk-700));
     --canvas: light-dark(var(--warm-50), var(--dusk-950));
     --panel: light-dark(var(--warm-100), var(--dusk-850));
     --panel-hover: light-dark(var(--warm-250), var(--dusk-800));
@@ -237,6 +240,7 @@
     --surface: var(--base-white);
     --surface-2: var(--warm-150);
     --surface-raised: var(--base-white);
+    --surface-raised-hover: var(--warm-150);
     --canvas: var(--warm-50);
     --panel: var(--warm-100);
     --panel-hover: var(--warm-250);
@@ -283,6 +287,7 @@
     --surface: var(--dusk-900);
     --surface-2: var(--dusk-850);
     --surface-raised: var(--dusk-800);
+    --surface-raised-hover: var(--dusk-700);
     --canvas: var(--dusk-950);
     --panel: var(--dusk-850);
     --panel-hover: var(--dusk-800);
@@ -383,11 +388,11 @@
   --scroll-button-border: var(--line); /* Viền */
   --scroll-button-icon: var(--ink-2); /* Icon */
   --scroll-button-icon-hover: var(--ink); /* Icon khi rê chuột */
-  --menu-bg: var(--surface); /* Nền bảng Cài đặt */
+  --menu-bg: var(--surface-raised); /* Nền menu nổi (Cài đặt, menu ⋮, menu lọc, hộp thoại): nổi hơn nền phía dưới, kể cả sidebar ở giao diện tối */
   --menu-border: var(--line); /* Viền */
   --menu-text: var(--ink); /* Chữ */
   --menu-text-muted: var(--ink-2); /* Chữ phụ, tiêu đề nhóm */
-  --menu-item-bg-hover: var(--surface-2); /* Mục khi rê chuột */
+  --menu-item-bg-hover: var(--surface-raised-hover); /* Mục khi rê chuột */
   --menu-accent: var(--brand); /* Ô chọn (radio) */
   --login-card-bg: var(--surface); /* Thẻ đăng nhập */
   --login-card-text: var(--ink); /* Chữ */
@@ -451,6 +456,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-raised-hover: var(--surface-raised-hover);
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
   --color-panel-hover: var(--panel-hover);

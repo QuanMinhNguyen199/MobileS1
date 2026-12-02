@@ -10,7 +10,7 @@ const SCHEMES = [
 ];
 
 // Avatar + tên người dùng ở cuối sidebar là nút mở bảng tài khoản và cài đặt (kiểu ChatGPT/Gemini).
-// Bảng mở lên phía trên, chứa lựa chọn giao diện; đổi là áp ngay, không cần nút Lưu.
+// Bảng mở lên phía trên, cách đường kẻ trên khu người dùng 8px (nút cách đường kẻ 8px + 1px viền, nên mb-4); chứa lựa chọn giao diện; đổi là áp ngay, không cần nút Lưu.
 // Đóng: bấm ra ngoài, Esc (trả focus về nút), hoặc Tab ra khỏi bảng.
 export default function Settings({ name, onLogout }) {
   const [open, setOpen] = useState(false);
@@ -67,14 +67,14 @@ export default function Settings({ name, onLogout }) {
       {open && (
         <div
           id={`${id}-panel`}
-          className="absolute inset-x-0 bottom-full z-30 mb-2 rounded-2xl border border-menu-border bg-menu-bg p-2 text-menu-text shadow-float"
+          className="absolute inset-x-0 bottom-full z-30 mb-4 rounded-xl border border-menu-border bg-menu-bg p-1.5 text-menu-text shadow-float"
         >
           <fieldset className="m-0 border-0 p-0">
-            <legend className="px-2 pt-1 pb-2 text-xs font-medium text-menu-text-muted">Giao diện</legend>
+            <legend className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-menu-text-muted">Giao diện</legend>
             {SCHEMES.map(([value, label]) => (
               <label
                 key={value}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-menu-item-bg-hover"
+                className="flex min-h-9 cursor-pointer items-center pointer-coarse:min-h-11 gap-2.5 rounded-lg px-2.5 py-1.5 text-sm hover:bg-menu-item-bg-hover"
               >
                 <input
                   type="radio"
@@ -93,11 +93,11 @@ export default function Settings({ name, onLogout }) {
           </fieldset>
           {onLogout && (
             <>
-              <hr className="mx-2 my-1.5 border-0 border-t border-menu-border" />
+              <hr className="mx-2.5 my-1 border-0 border-t border-menu-border" />
               <button
                 type="button"
                 onClick={() => { setOpen(false); onLogout(); }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring [&_svg]:size-4"
+                className="flex min-h-9 w-full items-center gap-2.5 pointer-coarse:min-h-11 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring [&_svg]:size-4"
               >
                 <SignOutIcon className="shrink-0 text-menu-text-muted" />
                 Đăng xuất

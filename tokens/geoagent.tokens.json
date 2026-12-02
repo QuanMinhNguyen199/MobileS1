@@ -1051,6 +1051,18 @@
           }
         }
       },
+      "raised-hover": {
+        "$type": "color",
+        "$value": "{global.warm.150}",
+        "$description": "Mục trên nền nổi (menu) khi rê chuột: sáng hơn nền nổi ở giao diện tối",
+        "$extensions": {
+          "geoagent": {
+            "css": "--surface-raised-hover",
+            "figma": "surface/raised-hover",
+            "dark": "{global.dusk.700}"
+          }
+        }
+      },
       "canvas": {
         "$type": "color",
         "$value": "{global.warm.50}",
@@ -2200,8 +2212,8 @@
     "menu": {
       "bg": {
         "$type": "color",
-        "$value": "{alias.surface.surface}",
-        "$description": "Nền bảng Cài đặt",
+        "$value": "{alias.surface.raised}",
+        "$description": "Nền menu nổi (Cài đặt, menu ⋮, menu lọc, hộp thoại): nổi hơn nền phía dưới, kể cả sidebar ở giao diện tối",
         "$extensions": {
           "geoagent": {
             "css": "--menu-bg",
@@ -2244,7 +2256,7 @@
       },
       "item-bg-hover": {
         "$type": "color",
-        "$value": "{alias.surface.surface-2}",
+        "$value": "{alias.surface.raised-hover}",
         "$description": "Mục khi rê chuột",
         "$extensions": {
           "geoagent": {

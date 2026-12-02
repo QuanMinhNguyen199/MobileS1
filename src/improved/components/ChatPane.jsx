@@ -173,7 +173,7 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
 
       <div className="chat-workspace flex min-h-0 flex-1 flex-col" data-web-active={webActive}
         data-sheet-resizing={webActive && sheet.resizing}
-        style={webActive ? { "--chat-sheet-size": webChatOpen ? `${sheet.extent}%` : "0px", "--chat-sheet-gap": webChatOpen ? "8px" : "0px", "--chat-bar-size": webChatOpen ? "0px" : "calc(48px + var(--safe-bottom))" } : undefined}>
+        style={webActive ? { "--chat-sheet-size": webChatOpen ? `${sheet.extent}%` : "0px", "--chat-sheet-gap": webChatOpen ? "8px" : "0px", "--chat-bar-size": webChatOpen ? "0px" : "calc(64px + var(--safe-bottom))" } : undefined}>
       {viewport.mobile && link && <MobileWebPane key={`${conversation.id}|${link.url}`} link={link} onClose={closeLink} />}
       <div id="mobile-web-chat" hidden={webActive && !webChatOpen}
         role={webActive ? "region" : undefined} aria-label={webActive ? `Trò chuyện với ${otherName}` : undefined}
@@ -301,10 +301,15 @@ export default function ChatPane({ conversation, typing, onSend, onRetry, onNewC
         </div>
       </div>
       </div>
-      {webActive && !webChatOpen && <button type="button" className="mobile-web-chat-toggle text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
+      {/* Khung chat thu gọn: mép tấm cùng chất liệu với khung chat lúc mở (nền chat, bo góc trên, vạch kéo), bấm để mở lại */}
+      {webActive && !webChatOpen && <button type="button" className="mobile-web-chat-toggle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
         aria-expanded={webChatOpen} aria-controls="mobile-web-chat" onClick={() => setWebChatOpen(value => !value)}>
-        <span>GeoChat</span>
-        {webChatOpen ? <ChevronDown /> : <ChevronUp />}
+        <span className="mobile-web-chat-grip" aria-hidden="true" />
+        <span className="flex w-full items-center gap-3">
+          {otherAvatar}
+          <span className="min-w-0 flex-1 truncate text-left text-small font-medium text-web-pane-text">Mở lại cuộc trò chuyện</span>
+          <ChevronUp />
+        </span>
       </button>}
       </div>
       {!inert && <SelectionReply onReply={replyTo} scroller={scroller} />}
