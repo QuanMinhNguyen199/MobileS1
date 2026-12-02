@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { LOGIN_ASSETS } from "../assets.js";
 import { CURRENT_USER, FILTERS } from "../data.js";
-import { ChatIcon, CloseIcon, EditIcon, FavoriteFilledIcon, FavoriteIcon, MoreIcon, UnreadIcon } from "../icons.jsx";
+import { ChatIcon, CloseIcon, EditIcon, FavoriteFilledIcon, FavoriteIcon, MoreIcon, PanelIcon, UnreadIcon } from "../icons.jsx";
 import { conversationActions } from "../conversationActions.js";
 import FilterMenu from "./FilterMenu.jsx";
 import PopupMenu from "./PopupMenu.jsx";
@@ -11,7 +11,7 @@ const FILTER_ICONS = { unread: UnreadIcon, favorite: FavoriteIcon };
 const FILTER_OPTIONS = [{ key: null, label: "Tất cả", Icon: ChatIcon }, ...FILTERS.map((f) => ({ ...f, Icon: FILTER_ICONS[f.key] }))];
 
 // Sidebar đỏ thương hiệu. Kiểu chữ: Plus Jakarta Sans cho tên sản phẩm, Inter cho phần còn lại.
-export default function Sidebar({ conversations, activeId, showActive, onOpen, onUpdate, onRequestDelete, onNewChat, onLogout, query, onQuery, logoRef, logoHidden, onClose, className = "" }) {
+export default function Sidebar({ conversations, activeId, showActive, onOpen, onUpdate, onRequestDelete, onNewChat, onLogout, query, onQuery, logoRef, logoHidden, onClose, onCollapse, collapseLabel, className = "" }) {
   const [filter, setFilter] = useState(null);
   const [editing, setEditing] = useState(null); // id phiên đang đổi tên
   const list = useRef(null);
@@ -36,6 +36,18 @@ export default function Sidebar({ conversations, activeId, showActive, onOpen, o
           <p className="font-heading text-wordmark">GeoAgent</p>
           <p className="text-xs leading-4 text-sidebar-text-muted">Trợ lý AI thông minh</p>
         </div>
+        {onCollapse && (
+          <button
+            type="button"
+            onClick={onCollapse}
+            aria-label={collapseLabel}
+            title={collapseLabel}
+            aria-controls="desktop-conversations"
+            className="sidebar-collapse -mr-1"
+          >
+            <PanelIcon />
+          </button>
+        )}
         {onClose && (
           <button
             type="button"

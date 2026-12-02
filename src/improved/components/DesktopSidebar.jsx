@@ -1,149 +1,111 @@
 import { useEffect, useRef, useState } from "react";
 import Sidebar from "./Sidebar.jsx";
-import { MenuIcon } from "../icons.jsx";
+import { PanelIcon } from "../icons.jsx";
 
-const RAIL = 40;
-const MIN = 240;
-const DEFAULT = 264;
-const MAX = 480;
-const SNAP = (RAIL + MIN) / 2;
-const maxWidth = () => Math.max(MIN, Math.min(MAX, window.innerWidth - 400));
+const WIDTH = 264;
+const PEEK_OPEN_MS = 120; // tránh mở nhầm khi chuột lướt qua
+const PEEK_CLOSE_MS = 240; // cho phép chuột đi chéo từ nút sang bảng
 
+// Máy tính: nút cạnh logo thu gọn sidebar; khi thu gọn chỉ còn một nút nổi ở góc trên trái.
+// Khi thu gọn: rê chuột lên nút mở thì sidebar trượt ra phủ lên nội dung (peek);
+// bấm nút thì mở cố định. Bàn phím: Enter/Space mở cố định, Esc đóng peek.
 export default function DesktopSidebar({ hidden, ...sidebarProps }) {
-  const [preferredWidth, setPreferredWidth] = useState(DEFAULT);
   const [collapsed, setCollapsed] = useState(false);
-  const [limit, setLimit] = useState(maxWidth);
-  const [resizing, setResizing] = useState(false);
-  const drag = useRef(null);
-  const resizer = useRef(null);
-  const width = collapsed ? RAIL : Math.min(preferredWidth, limit);
+  const [peek, setPeek] = useState(false);
+  const root = useRef(null);
+  const panel = useRef(null);
+  const expandBtn = useRef(null);
+  const timer = useRef(0);
+
+  const clearTimer = () => clearTimeout(timer.current);
+  useEffect(() => clearTimer, []);
 
   useEffect(() => {
-    const update = () => setLimit(maxWidth());
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+    if (hidden || !collapsed) setPeek(false);
+  }, [hidden, collapsed]);
 
+  // Đang peek: bấm ra ngoài hoặc Esc thì đóng
   useEffect(() => {
-    if (!resizing) return;
-    document.documentElement.classList.add("sidebar-resizing");
-    return () => document.documentElement.classList.remove("sidebar-resizing");
-  }, [resizing]);
+    if (!peek) return;
+    const onDown = (e) => {
+      if (!root.current?.contains(e.target) && !e.target.closest?.("[role=menu], [role=dialog]")) setPeek(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape" || panel.current?.querySelector("[aria-expanded=true]")) return;
+      setPeek(false);
+      if (panel.current?.contains(document.activeElement)) expandBtn.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [peek]);
 
-  useEffect(() => {
-    if (hidden) {
-      drag.current = null;
-      setResizing(false);
-    }
-  }, [hidden]);
-
-  function resizeTo(next) {
-    if (next < SNAP) {
-      setCollapsed(true);
-    } else {
-      setCollapsed(false);
-      setPreferredWidth(Math.round(Math.max(MIN, Math.min(limit, next))));
-    }
+  function schedulePeek(open, delay) {
+    clearTimer();
+    timer.current = setTimeout(() => setPeek(open), delay);
   }
 
-  function startDrag(event) {
-    if (event.button !== 0 || !event.isPrimary) return;
-    event.preventDefault();
-    event.currentTarget.focus();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, width, preferredWidth, collapsed, pointerId: event.pointerId };
-    setResizing(true);
+  function collapse() {
+    clearTimer();
+    setPeek(false);
+    setCollapsed(true);
+    requestAnimationFrame(() => expandBtn.current?.focus({ preventScroll: true }));
   }
 
-  function finishDrag(event, cancel = false) {
-    const session = drag.current;
-    if (!session || session.pointerId !== event.pointerId) return;
-    if (cancel) {
-      setPreferredWidth(session.preferredWidth);
-      setCollapsed(session.collapsed);
-    }
-    drag.current = null;
-    setResizing(false);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  }
-
-  function onKeyDown(event) {
-    const step = event.shiftKey ? 40 : 16;
-    switch (event.key) {
-      case "ArrowLeft":
-        if (width <= MIN) setCollapsed(true);
-        else resizeTo(Math.max(MIN, width - step));
-        break;
-      case "ArrowRight": resizeTo(collapsed ? MIN : width + step); break;
-      case "Home": setCollapsed(true); break;
-      case "End": resizeTo(limit); break;
-      case "Enter": setCollapsed(value => !value); break;
-      case "Escape":
-        if (!drag.current) return;
-        finishDrag({ currentTarget: event.currentTarget, pointerId: drag.current.pointerId }, true);
-        break;
-      default: return;
-    }
-    event.preventDefault();
+  function expand() {
+    clearTimer();
+    setPeek(false);
+    setCollapsed(false);
+    requestAnimationFrame(() => panel.current?.querySelector(".sidebar-collapse")?.focus({ preventScroll: true }));
   }
 
   return (
     <div
+      ref={root}
       hidden={hidden}
       className="desktop-sidebar bg-frame text-on-frame"
       data-collapsed={collapsed}
-      data-resizing={resizing}
-      style={{ flexBasis: width }}
+      data-peek={peek}
+      style={{ flexBasis: collapsed ? 0 : WIDTH }}
+      onPointerEnter={e => { if (e.pointerType === "mouse" && peek) clearTimer(); }}
+      onPointerLeave={e => {
+        if (e.pointerType !== "mouse" || !collapsed) return;
+        // Đang mở menu con (tùy chọn phiên, bộ lọc, cài đặt) thì giữ peek
+        if (panel.current?.querySelector("[aria-expanded=true]")) { clearTimer(); return; }
+        schedulePeek(false, PEEK_CLOSE_MS);
+      }}
     >
-      {collapsed && <button
-        type="button"
-        className="sidebar-toggle"
-        aria-label="Mở danh sách hội thoại"
-        title="Mở danh sách hội thoại"
-        aria-expanded={false}
-        aria-controls="desktop-conversations"
-        onClick={() => {
-          setCollapsed(false);
-          resizer.current?.focus({ preventScroll: true });
-        }}
-      >
-        <MenuIcon />
-      </button>}
-      <div id="desktop-conversations" hidden={collapsed} className="h-full">
-        <Sidebar {...sidebarProps} className="h-full w-full" />
-      </div>
+      {collapsed && (
+          <button
+            ref={expandBtn}
+            type="button"
+            className="sidebar-expand"
+            aria-label="Mở danh sách hội thoại"
+            title="Mở danh sách hội thoại"
+            aria-expanded={false}
+            aria-controls="desktop-conversations"
+            onClick={expand}
+            onPointerEnter={e => { if (e.pointerType === "mouse") schedulePeek(true, PEEK_OPEN_MS); }}
+          >
+            <PanelIcon />
+          </button>
+      )}
       <div
-        ref={resizer}
-        role="separator"
-        tabIndex={0}
-        aria-label="Chiều rộng danh sách hội thoại"
-        aria-orientation="vertical"
-        aria-controls="desktop-conversations"
-        aria-valuemin={RAIL}
-        aria-valuemax={limit}
-        aria-valuenow={width}
-        aria-valuetext={collapsed ? "Đã thu gọn" : `${width} pixel`}
-        aria-describedby="sidebar-resize-help"
-        title="Kéo để đổi chiều rộng; nhấp đúp để đặt lại"
-        className="sidebar-resizer"
-        onPointerDown={startDrag}
-        onPointerMove={event => {
-          if (drag.current?.pointerId === event.pointerId) {
-            resizeTo(drag.current.width + event.clientX - drag.current.x);
-          }
-        }}
-        onPointerUp={finishDrag}
-        onPointerCancel={event => finishDrag(event, true)}
-        onLostPointerCapture={finishDrag}
-        onKeyDown={onKeyDown}
-        onDoubleClick={() => { setPreferredWidth(DEFAULT); setCollapsed(false); }}
-      />
-      <span id="sidebar-resize-help" className="sr-only">
-        Dùng phím trái, phải để đổi chiều rộng. Home thu gọn, End mở rộng tối đa.
-        Enter đóng hoặc mở. Escape hủy thao tác kéo.
-      </span>
+        ref={panel}
+        id="desktop-conversations"
+        className="sidebar-panel"
+        inert={collapsed && !peek}
+      >
+        <Sidebar
+          {...sidebarProps}
+          onCollapse={collapsed ? expand : collapse}
+          collapseLabel={collapsed ? "Mở cố định danh sách hội thoại" : "Thu gọn danh sách hội thoại"}
+          className="h-full w-full"
+        />
+      </div>
     </div>
   );
 }
