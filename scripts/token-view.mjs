@@ -84,6 +84,8 @@ const shadowCss = (value, resolve) =>
       return `${l.inset ? "inset " : ""}${dim(l.offsetX)} ${dim(l.offsetY)} ${dim(l.blur)} ${dim(l.spread || 0)} ${c ? c.css : "transparent"}`;
     })
     .join(", ");
+// Kiểu chữ có thể trỏ từng trường về token khác ({font.size.15}): giải từng trường trước khi hiển thị
+const resolveFields = (v, resolve) => (v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolve(x).value ?? x])) : v);
 const SAMPLE = "Ước tính chi phí đo đạc địa chính cho 3 thửa đất";
 
 // Names in this view describe the layer; source paths and CSS names stay intact.
@@ -179,10 +181,15 @@ const tiered = (T) => {
           `<div class="tk-codes">${code(c.cls)}${code(`var(${c.css})`)}</div>`, description(c.desc)],
       )).join(""), 5)).join(""), "tk-table-component"), darkCount ? schemeSwitch("component") : "") : "";
 
-  const types = leaves(T.typography).map(([p, t]) => ({ key: p.at(-1), v: resolve(t.$value).value || {}, figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
+  const types = leaves(T.typography).map(([p, t]) => ({ key: p.at(-1), v: resolveFields(resolve(t.$value).value || {}, resolve), figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
   const unread = T.fontWeight?.unread;
+  // Tầng gốc kiểu chữ (font/family, font/size, font/weight): biến Figma bộ GeoAgent / Typography
+  const fonts = leaves(T.font || {}, ["font"]).map(([p, t]) => ({ figma: ext(t).figma || p.join("/"), css: ext(t).css || "--" + p.join("-"), v: t.$value, desc: t.$description || "" }));
+  const fontTable = fonts.length ? table("Biến kiểu chữ tầng gốc", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${fonts.map(f => row(
+    searchable(f.figma, f.css, String(f.v), f.desc), code(f.figma), [code(String(f.v)), code(`var(${f.css})`), description(f.desc)],
+  )).join("")}</tbody>`, "tk-table-detail") : "";
   const typography = types.length || unread ? section("typography", "Kiểu chữ", String(types.length + (unread ? 1 : 0)), "",
-    table("Biến kiểu chữ", ["Tên", "Giá trị / xem trước", "Dùng trong code", "Mô tả"], `<tbody>${types.map(t => row(
+    fontTable + table("Biến kiểu chữ", ["Tên", "Giá trị / xem trước", "Dùng trong code", "Mô tả"], `<tbody>${types.map(t => row(
       searchable("text-" + t.key, t.figma, t.desc, t.v.fontFamily), code(t.figma),
       [`<span class="tk-resolved">${esc(typeMeta(t.v))}</span><p class="tk-sample" style="${typeStyle(t.v)}">${SAMPLE}</p>`, code((t.key === "wordmark" ? "font-heading " : "") + "text-" + t.key), description(t.desc)],
     )).join("")}${unread ? row(searchable("font-unread", "tên chưa đọc", unread.$value), code("Label/List title unread"),
@@ -232,7 +239,7 @@ const generic = (T) => {
   const globals = colorTokens.filter(t => !t.alias && !isComponent(t)), aliases = colorTokens.filter(t => t.alias && !isComponent(t));
   const types = all.filter(t => t.type === "typography" && t.value && typeof t.value === "object");
   const typeHtml = types.length ? section("g-typography", "Kiểu chữ", String(types.length), "",
-    table("Biến kiểu chữ", ["Tên biến", "Giá trị / xem trước", "Tham chiếu", "Mô tả"], `<tbody>${types.map(t => row(searchable(t.path, label(t), t.desc), code(label(t)),
+    table("Biến kiểu chữ", ["Tên biến", "Giá trị / xem trước", "Tham chiếu", "Mô tả"], `<tbody>${types.map(t => ({ ...t, value: resolveFields(t.value, resolve) })).map(t => row(searchable(t.path, label(t), t.desc), code(label(t)),
       [`<span class="tk-resolved">${esc(typeMeta(t.value))}</span><p class="tk-sample" style="${typeStyle(t.value)}">${SAMPLE}</p>`, reference(t) ? code(reference(t)) : "—", description(t.desc)],
     )).join("")}</tbody>`, "tk-table-type")) : "";
   const shadows = all.filter(t => t.type === "shadow" && t.value);

@@ -220,6 +220,12 @@ async function main() {
 
   // ---------- Token: màu gốc, màu vai trò mới, mode Dark (tạo sớm để component gắn vào được ngay) ----------
   await prepareTokens(V, vars);
+  // Đổ bóng gắn màu biến shadow/* trước khi component lấy hiệu ứng từ Effect Style (hàm shadow())
+  await syncShadows();
+  for (const s of await figma.getLocalEffectStylesAsync()) FX[s.name] = s;
+  // Kiểu chữ gắn biến font/* (họ font, cỡ, độ đậm) trước khi component lấy thuộc tính từ Text Style (hàm TX())
+  await syncTypography();
+  for (const s of await figma.getLocalTextStylesAsync()) TS[s.name] = s;
 
   // ---------- Icon mới trong bộ icon (lọc, chưa đọc, đổi tên, xóa, đăng xuất): tạo component nếu chưa có ----------
   {
@@ -1295,7 +1301,7 @@ async function exportTokens() {
   const color = (c) => (c.a == null || c.a >= 0.9995 ? hex(c) : { colorSpace: "srgb", components: [r4(Math.round(c.r * 255) / 255), r4(Math.round(c.g * 255) / 255), r4(Math.round(c.b * 255) / 255)], alpha: r3(c.a), hex: hex(c) });
   const set = (obj, path, val) => { const k = path.split("/"); let o = obj; for (const p of k.slice(0, -1)) o = o[p] = o[p] || {}; o[k[k.length - 1]] = val; };
   const css = (v) => { const m = (v.codeSyntax.WEB || "").match(/var\((--[^)]+)\)/); return m ? m[1] : null; };
-  const T = { $description: "GeoAgent design tokens (chuẩn W3C DTCG), 3 tầng: global (mã màu) → alias (vai trò, có bản sáng/tối ở $extensions.geoagent.dark) → component (bộ phận của component, trỏ về alias). Sửa file này hoặc xuất lại từ plugin Figma, rồi chạy `npm run tokens`.", global: {}, alias: {}, component: {}, radius: {}, typography: {}, fontWeight: {}, shadow: {} };
+  const T = { $description: "GeoAgent design tokens (chuẩn W3C DTCG), 3 tầng: global (mã màu) → alias (vai trò, có bản sáng/tối ở $extensions.geoagent.dark) → component (bộ phận của component, trỏ về alias). Sửa file này hoặc xuất lại từ plugin Figma, rồi chạy `npm run tokens`.", global: {}, alias: {}, component: {}, radius: {}, font: {}, typography: {}, fontWeight: {}, shadow: {} };
   for (const id of prim ? prim.variableIds : []) {
     const v = byId[id];
     set(T.global, v.name, { $type: "color", $value: color(Object.values(v.valuesByMode)[0]), $extensions: { geoagent: { css: css(v) || "--" + v.name.replace("/", "-"), figma: v.name } } });
@@ -1331,14 +1337,29 @@ async function exportTokens() {
   const radii = {};
   for (const id of size ? size.variableIds : []) { const v = byId[id]; if (v.name.indexOf("radius/") === 0) radii[v.name.split("/")[1]] = Object.values(v.valuesByMode)[0]; }
   for (const k of RADIUS_ORDER) if (radii[k] != null) T.radius[k] = { $type: "dimension", $value: radii[k] + "px", $description: RADIUS_DESC[k], $extensions: { geoagent: { tailwind: "rounded-" + k, figma: "radius/" + k } } };
+  // Kiểu chữ tầng gốc: bộ GeoAgent / Typography (biến font/*)
+  const typoCol = cols.find((c) => c.name === TYPO_COL) || size;
+  const fontTok = {}, fontMeta = Object.fromEntries((TOKEN_DATA.font || []).map((f) => ["font/" + f.name, f]));
+  for (const id of typoCol ? typoCol.variableIds : []) {
+    const v = byId[id];
+    if (v.name.indexOf("font/") !== 0) continue;
+    const raw = Object.values(v.valuesByMode)[0], kind = v.name.split("/")[1], meta = fontMeta[v.name] || {};
+    const tok = { $type: kind === "family" ? "fontFamily" : kind === "weight" ? "fontWeight" : "dimension", $value: kind === "size" ? raw + "px" : raw };
+    if (v.description) tok.$description = v.description;
+    tok.$extensions = { geoagent: Object.assign({ css: css(v) || "--" + v.name.split("/").join("-"), figma: v.name }, kind === "family" && meta.stack ? { stack: meta.stack } : {}, meta.figmaStyle ? { figmaStyle: meta.figmaStyle } : {}) };
+    set(fontTok, v.name.slice(5), tok);
+  }
+  if (Object.keys(fontTok).length) Object.assign(T.font, { $description: "Tầng gốc của kiểu chữ: họ font, cỡ chữ, độ đậm. Kiểu chữ (typography) trỏ về đây; line-height và letter-spacing nằm riêng trong từng kiểu chữ." }, fontTok); else delete T.font;
+  const fontRef = (s, field, raw) => { const b = s.boundVariables && s.boundVariables[field]; const v = b && byId[b.id]; return v && v.name.indexOf("font/") === 0 ? "{" + v.name.split("/").join(".") + "}" : raw; };
   const WEIGHT = { Regular: 400, Medium: 500, "Semi Bold": 600, SemiBold: 600, Bold: 700 };
   const styles = await figma.getLocalTextStylesAsync();
   for (const [figmaName, key] of Object.entries(TEXT_KEY)) {
     const s = styles.find((x) => x.name === figmaName); if (!s) continue;
     const lh = s.lineHeight.unit === "PIXELS" ? s.lineHeight.value + "px" : s.lineHeight.unit === "PERCENT" ? r4(s.lineHeight.value / 100) : "normal";
-    const value = { fontFamily: s.fontName.family, fontWeight: WEIGHT[s.fontName.style] || 400, fontSize: s.fontSize + "px", lineHeight: lh };
+    const weight = WEIGHT[s.fontName.style] || 400;
+    const value = { fontFamily: fontRef(s, "fontFamily", s.fontName.family), fontWeight: fontRef(s, "fontWeight", weight), fontSize: fontRef(s, "fontSize", s.fontSize + "px"), lineHeight: lh };
     if (s.letterSpacing && s.letterSpacing.value) value.letterSpacing = (s.letterSpacing.unit === "PERCENT" ? r4(s.letterSpacing.value / 100) + "em" : s.letterSpacing.value + "px");
-    T.typography[key] = { $type: "typography", $value: value, $description: (s.description || "").split(" · Code:")[0], $extensions: { geoagent: { tailwind: "text-" + key, figma: figmaName, weightInTailwind: value.fontWeight !== 400 } } };
+    T.typography[key] = { $type: "typography", $value: value, $description: (s.description || "").split(" · Code:")[0], $extensions: { geoagent: { tailwind: "text-" + key, figma: figmaName, weightInTailwind: weight !== 400 } } };
   }
   T.fontWeight.unread = { $type: "fontWeight", $value: 650, $description: "Tên hội thoại chưa đọc (Inter biến thiên; Figma dùng Semi Bold 600 vì không có 650)", $extensions: { geoagent: { tailwind: "font-unread", figma: "Label/List title unread" } } };
   const effects = await figma.getLocalEffectStylesAsync();
@@ -1346,7 +1367,7 @@ async function exportTokens() {
     const s = effects.find((x) => x.name === figmaName); if (!s) continue;
     T.shadow[key] = {
       $type: "shadow",
-      $value: s.effects.filter((e) => e.type === "DROP_SHADOW").map((e) => ({ color: color(e.color), offsetX: e.offset.x + "px", offsetY: e.offset.y + "px", blur: e.radius + "px", spread: (e.spread || 0) + "px" })),
+      $value: s.effects.filter((e) => e.type === "DROP_SHADOW").map((e) => ({ color: e.boundVariables?.color?.id && byId[e.boundVariables.color.id] ? "{alias." + byId[e.boundVariables.color.id].name.replace("/", ".") + "}" : color(e.color), offsetX: e.offset.x + "px", offsetY: e.offset.y + "px", blur: e.radius + "px", spread: (e.spread || 0) + "px" })),
       $description: (s.description || "").split(" · Code:")[0],
       $extensions: { geoagent: { tailwind: "shadow-" + key, figma: figmaName } },
     };
@@ -1358,7 +1379,7 @@ async function exportTokens() {
 // Đổi màu cho dự án khác: chỉ sửa giá trị trong "GeoAgent / Global". Alias và Component tự theo.
 // Mã màu lấy đúng từ src/index.css và code component; không màu nào trên màn hình bị đổi.
 // <token-data> SINH TỰ ĐỘNG bởi npm run tokens từ tokens/geoagent.tokens.json. Không sửa tay.
-const TOKEN_DATA = {"primitives":[["base/white","#ffffff"],["red/50","#f8e3e1"],["red/100","#f8e2da"],["red/150","#f6dcd6"],["red/200","#f5d6d0"],["red/250","#f2cfc6"],["red/400","#e39a90"],["red/600","#ae2f33"],["red/650","#d9251d"],["red/700","#a3141a"],["red/750","#8a1c22"],["red/800","#8a1218"],["red/850","#85101a"],["red/900","#741015"],["ember/200","#f2bcb7"],["ember/920","#4a2224"],["coral/300","#ff8a80"],["coral/350","#ff8478"],["coral/400","#ff6a5c"],["coral/500","#f2574a"],["coral/900","#4a2420"],["rose/700","#7a4b47"],["warm/25","#fff7f0"],["warm/50","#fcf8f7"],["warm/100","#f6f1ee"],["warm/150","#f5f1ee"],["warm/200","#f0e9e6"],["warm/250","#eee6e2"],["warm/300","#e7dfdb"],["warm/350","#e7ddd8"],["warm/400","#d9cdc8"],["warm/500","#9a8f8c"],["warm/550","#958884"],["warm/700","#6b5f5c"],["warm/950","#1d1416"],["dusk/50","#fbf3ec"],["dusk/300","#c9b8af"],["dusk/500","#8c756c"],["dusk/700","#4a3530"],["dusk/750","#44302b"],["dusk/800","#3d2925"],["dusk/850","#35221e"],["dusk/900","#2a1a17"],["dusk/950","#1c1210"],["gold/100","#f6ecd6"],["gold/200","#f0d595"],["gold/300","#ffd21f"],["gold/400","#e9b84a"],["gold/800","#6e4a08"],["gold/900","#45361b"],["gold/950","#3d1205"],["blue/400","#6aa9ff"],["blue/600","#1a5fd6"],["teal/50","#e3eef0"],["teal/200","#aadbe3"],["teal/800","#1f5560"],["teal/900","#1d3a40"],["violet/50","#ece6f3"],["violet/200","#d2c4ec"],["violet/800","#4e3a6e"],["violet/900","#362b49"],["alpha/warm-25-a15","#fff7f0",0.15],["alpha/warm-25-a16","#fff7f0",0.16],["alpha/warm-950-a40","#1d1416",0.4],["alpha/warm-950-a35","#1d1416",0.35],["alpha/warm-25-a35","#fff7f0",0.35],["alpha/warm-25-a50","#fff7f0",0.5],["alpha/black-a55","#000000",0.55]],"semantic":[{"name":"brand/brand","light":"red/700","dark":"coral/400","css":"--brand","desc":"Màu thương hiệu: nút chính, nút gửi, chấm danh sách"},{"name":"brand/brand-hover","light":"red/800","dark":"coral/350","css":"--brand-hover","desc":"Nút chính khi rê chuột"},{"name":"brand/brand-pressed","light":"red/900","dark":"coral/500","css":"--brand-pressed","desc":"Nút chính khi nhấn"},{"name":"brand/brand-soft","light":"red/200","dark":"coral/900","css":"--brand-soft","desc":"Bong bóng tin của người dùng"},{"name":"brand/brand-mark","light":"red/650","dark":"red/650","css":"--brand-mark","desc":"Nền dấu hiệu thương hiệu (avatar GeoAgent): Đỏ Thuế, giống nhau ở cả hai giao diện"},{"name":"brand/mark-glyph","light":"gold/300","dark":"gold/300","css":"--brand-mark-glyph","desc":"Dấu hiệu vàng trên nền brand-mark (avatar GeoAgent): giống nhau ở cả hai giao diện"},{"name":"brand/gold","light":"gold/400","dark":"gold/300","css":"--gold","desc":"Vàng nhấn: tab đang chọn, chấm chưa đọc, icon trợ lý"},{"name":"brand/gold-ink","light":"gold/950","dark":"gold/950","css":"--gold-ink","desc":"Chữ trên nền vàng"},{"name":"sidebar/frame","light":"red/700","dark":"dusk/900","css":"--frame","desc":"Nền sidebar và màn đăng nhập"},{"name":"sidebar/frame-hover","light":"red/600","dark":"dusk/850","css":"--frame-hover","desc":"Mục sidebar khi rê chuột"},{"name":"sidebar/frame-active","light":"warm/25","dark":"coral/900","css":"--frame-active","desc":"Mục sidebar đang chọn (viên trắng ấm)"},{"name":"sidebar/frame-sunken","light":"red/850","dark":"dusk/950","css":"--frame-sunken","desc":"Ô tìm kiếm trên nền đỏ"},{"name":"sidebar/frame-edge","light":"red/400","dark":"dusk/500","css":"--frame-edge","desc":"Viền ô tìm kiếm, vạch kéo sidebar"},{"name":"sidebar/on-frame","light":"warm/25","dark":"dusk/50","css":"--on-frame","desc":"Chữ chính trên nền đỏ"},{"name":"sidebar/on-frame-muted","light":"red/250","dark":"dusk/300","css":"--on-frame-muted","desc":"Chữ phụ trên nền đỏ"},{"name":"sidebar/on-frame-muted-strong","light":"red/100","dark":"dusk/50","css":"--on-frame-muted-strong","desc":"Chữ phụ khi rê chuột"},{"name":"sidebar/on-frame-active-muted","light":"rose/700","dark":"dusk/300","css":"--on-frame-active-muted","desc":"Chữ phụ trong mục đang chọn"},{"name":"sidebar/divider","light":"alpha/warm-25-a15","dark":"alpha/warm-25-a15","css":"--divider","desc":"Đường kẻ trên nền đỏ"},{"name":"sidebar/on-frame-active","light":"red/700","dark":"coral/400","css":"--on-frame-active","desc":"Chữ trên viên sáng của mục đang chọn (tên, chữ cái avatar)"},{"name":"sidebar/scrollbar","light":"alpha/warm-25-a50","dark":"alpha/warm-25-a50","css":"--scrollbar-frame","desc":"Thanh cuộn trên sidebar đỏ"},{"name":"surface/surface","light":"base/white","dark":"dusk/900","css":"--surface","desc":"Nền trắng: header, thẻ, ô soạn tin, bóng bot"},{"name":"surface/surface-2","light":"warm/150","dark":"dusk/850","css":"--surface-2","desc":"Nền nút trung tính khi rê chuột"},{"name":"surface/raised","light":"base/white","dark":"dusk/800","css":"--surface-raised","desc":"Nền nổi trên thẻ (nút nổi cạnh đoạn đang chọn): trắng khi sáng, sáng hơn thẻ khi tối"},{"name":"surface/raised-hover","light":"warm/150","dark":"dusk/700","css":"--surface-raised-hover","desc":"Mục trên nền nổi (menu) khi rê chuột: sáng hơn nền nổi ở giao diện tối"},{"name":"surface/canvas","light":"warm/50","dark":"dusk/950","css":"--canvas","desc":"Nền vùng hội thoại"},{"name":"surface/panel","light":"warm/100","dark":"dusk/850","css":"--panel","desc":"Nút tròn trong ô soạn tin khi rê chuột"},{"name":"surface/panel-hover","light":"warm/250","dark":"dusk/800","css":"--panel-hover","desc":"Panel khi rê chuột"},{"name":"surface/panel-active","light":"warm/350","dark":"dusk/700","css":"--panel-active","desc":"Panel khi nhấn"},{"name":"surface/scrim","light":"alpha/warm-950-a40","dark":"alpha/black-a55","css":"--scrim","desc":"Lớp phủ sau ngăn kéo trên điện thoại"},{"name":"surface/scrollbar","light":"alpha/warm-950-a35","dark":"alpha/warm-25-a35","css":"--scrollbar","desc":"Thanh cuộn trên nền sáng/tối"},{"name":"text/ink","light":"warm/950","dark":"dusk/50","css":"--ink","desc":"Chữ chính"},{"name":"text/ink-2","light":"warm/700","dark":"dusk/300","css":"--ink-2","desc":"Chữ phụ, icon trung tính, giờ gửi"},{"name":"text/link","light":"red/700","dark":"coral/400","css":"--link","desc":"Chữ link trong tin nhắn (luôn kèm gạch chân)"},{"name":"text/on-brand","light":"base/white","dark":"dusk/950","css":"--on-brand","desc":"Chữ và icon trên nền thương hiệu (nút chính, nút gửi)"},{"name":"text/danger","light":"red/700","dark":"coral/300","css":"--danger","desc":"Chữ báo lỗi (gửi thất bại, đăng nhập thất bại, mất mạng)"},{"name":"border/line","light":"warm/300","dark":"dusk/750","css":"--line","desc":"Viền nhạt: nút cuộn, đầu bảng"},{"name":"border/rule","light":"warm/200","dark":"dusk/850","css":"--rule","desc":"Đường kẻ: header, hàng bảng, phân cách"},{"name":"border/line-strong","light":"warm/550","dark":"dusk/500","css":"--line-strong","desc":"Viền điều khiển (ô soạn tin), 3,42:1 trên trắng"},{"name":"border/bubble-edge","light":"warm/400","dark":"dusk/750","css":"--bubble-edge","desc":"Viền bóng tin của bot"},{"name":"state/focus","light":"blue/600","dark":"blue/400","css":"--focus","desc":"Viền focus bàn phím"},{"name":"state/offline","light":"warm/500","dark":"dusk/500","css":"--status-offline","desc":"Chấm trạng thái trên avatar"},{"name":"avatar/red-bg","light":"red/50","dark":"ember/920","css":"--avatar-red-bg","desc":"Avatar sắc 1 (nền)"},{"name":"avatar/red-fg","light":"red/750","dark":"ember/200","css":"--avatar-red-fg","desc":"Avatar sắc 1 (chữ)"},{"name":"avatar/amber-bg","light":"gold/100","dark":"gold/900","css":"--avatar-amber-bg","desc":"Avatar sắc 2 (nền)"},{"name":"avatar/amber-fg","light":"gold/800","dark":"gold/200","css":"--avatar-amber-fg","desc":"Avatar sắc 2 (chữ)"},{"name":"avatar/teal-bg","light":"teal/50","dark":"teal/900","css":"--avatar-teal-bg","desc":"Avatar sắc 3 (nền)"},{"name":"avatar/teal-fg","light":"teal/800","dark":"teal/200","css":"--avatar-teal-fg","desc":"Avatar sắc 3 (chữ)"},{"name":"avatar/violet-bg","light":"violet/50","dark":"violet/900","css":"--avatar-violet-bg","desc":"Avatar sắc 4 (nền)"},{"name":"avatar/violet-fg","light":"violet/800","dark":"violet/200","css":"--avatar-violet-fg","desc":"Avatar sắc 4 (chữ)"},{"name":"avatar/selected-bg","light":"red/150","dark":"dusk/950","css":"--avatar-selected-bg","desc":"Avatar trong mục sidebar đang chọn"},{"name":"avatar/frame-bg","light":"alpha/warm-25-a16","dark":"alpha/warm-25-a16","css":"--avatar-frame-bg","desc":"Avatar trên sidebar đỏ: trắng ấm 16%"}],"component":[{"name":"focus/ring","alias":"state/focus","css":"--focus-ring","desc":"Viền focus bàn phím trên nền sáng"},{"name":"app/bg","alias":"surface/surface","css":"--app-bg","desc":"Nền ứng dụng"},{"name":"app/text","alias":"text/ink","css":"--app-text","desc":"Chữ mặc định của ứng dụng"},{"name":"sidebar/bg","alias":"sidebar/frame","css":"--sidebar-bg","desc":"Nền sidebar"},{"name":"sidebar/text","alias":"sidebar/on-frame","css":"--sidebar-text","desc":"Chữ chính trên sidebar"},{"name":"sidebar/text-muted","alias":"sidebar/on-frame-muted","css":"--sidebar-text-muted","desc":"Chữ phụ trên sidebar"},{"name":"sidebar/icon","alias":"sidebar/on-frame-muted","css":"--sidebar-icon","desc":"Icon trên sidebar"},{"name":"sidebar/item-bg-hover","alias":"sidebar/frame-hover","css":"--sidebar-item-bg-hover","desc":"Nền mục khi rê chuột"},{"name":"sidebar/item-bg-selected","alias":"sidebar/frame-active","css":"--sidebar-item-bg-selected","desc":"Nền mục đang chọn"},{"name":"sidebar/item-text","alias":"sidebar/on-frame","css":"--sidebar-item-text","desc":"Chữ tên phiên chat (đã đọc); sáng hơn nhãn bộ lọc"},{"name":"sidebar/item-text-selected","alias":"sidebar/on-frame-active","css":"--sidebar-item-text-selected","desc":"Chữ mục đang chọn"},{"name":"sidebar/divider","alias":"sidebar/divider","css":"--sidebar-divider","desc":"Đường kẻ trên sidebar"},{"name":"sidebar/focus-ring","alias":"sidebar/on-frame","css":"--sidebar-focus-ring","desc":"Viền focus trên sidebar"},{"name":"sidebar/unread-dot","alias":"brand/gold","css":"--sidebar-unread-dot","desc":"Chấm chưa đọc"},{"name":"sidebar/item-action-icon","alias":"sidebar/on-frame-muted","css":"--sidebar-item-action-icon","desc":"Icon nút tùy chọn (⋮) của phiên chat"},{"name":"sidebar/item-action-icon-selected","alias":"sidebar/on-frame-active-muted","css":"--sidebar-item-action-icon-selected","desc":"Icon nút tùy chọn trên phiên đang chọn"},{"name":"sidebar/item-action-bg-hover-selected","alias":"avatar/selected-bg","css":"--sidebar-item-action-bg-hover-selected","desc":"Nền nút tùy chọn khi rê chuột, trên phiên đang chọn"},{"name":"search/bg","alias":"sidebar/frame-sunken","css":"--search-bg","desc":"Nền ô tìm kiếm"},{"name":"search/border","alias":"sidebar/frame-edge","css":"--search-border","desc":"Viền ô tìm kiếm"},{"name":"search/border-focus","alias":"sidebar/on-frame","css":"--search-border-focus","desc":"Viền khi đang gõ"},{"name":"search/text","alias":"sidebar/on-frame","css":"--search-text","desc":"Chữ đang gõ"},{"name":"search/placeholder","alias":"sidebar/on-frame-muted","css":"--search-placeholder","desc":"Chữ gợi ý"},{"name":"chat/bg","alias":"surface/canvas","css":"--chat-bg","desc":"Nền vùng hội thoại và header kính mờ"},{"name":"chat/typing-dot","alias":"text/ink-2","css":"--chat-typing-dot","desc":"Chấm “đang trả lời”"},{"name":"chat/header-fade","alias":"surface/canvas","css":"--chat-header-fade","desc":"Dải mờ dần phía trên: tin nhắn cuộn lên nhạt dần rồi biến mất"},{"name":"chat/notice-text","alias":"text/ink-2","css":"--chat-notice-text","desc":"Dòng báo mất kết nối phía trên ô soạn tin"},{"name":"chat/notice-icon","alias":"text/danger","css":"--chat-notice-icon","desc":"Icon cảnh báo của dòng báo mất kết nối"},{"name":"chat/welcome-title","alias":"text/ink","css":"--chat-welcome-title","desc":"Lời chào ở màn chat mới (chưa có tin nhắn)"},{"name":"chat/welcome-text","alias":"text/ink-2","css":"--chat-welcome-text","desc":"Dòng phụ dưới lời chào ở màn chat mới"},{"name":"tooltip/bg","alias":"text/ink","css":"--tooltip-bg","desc":"Nền bong bóng gợi ý khi rê chuột/focus vào nút icon (đảo màu so với nền)"},{"name":"tooltip/text","alias":"surface/canvas","css":"--tooltip-text","desc":"Chữ trong bong bóng gợi ý"},{"name":"message-user/bg","alias":"brand/brand-soft","css":"--message-user-bg","desc":"Bong bóng tin người dùng"},{"name":"message-user/meta","alias":"text/ink-2","css":"--message-user-meta","desc":"Giờ gửi"},{"name":"message-user/error","alias":"text/danger","css":"--message-user-error","desc":"Tin chưa gửi được"},{"name":"message-bot/bg","alias":"surface/surface","css":"--message-bot-bg","desc":"Thẻ tin của bot"},{"name":"message-bot/border","alias":"border/bubble-edge","css":"--message-bot-border","desc":"Viền thẻ tin bot"},{"name":"message-bot/sender","alias":"text/ink","css":"--message-bot-sender","desc":"Tên người gửi"},{"name":"message-bot/meta","alias":"text/ink-2","css":"--message-bot-meta","desc":"Giờ gửi"},{"name":"content/text","alias":"text/ink","css":"--content-text","desc":"Chữ câu trả lời"},{"name":"content/strong","alias":"text/ink","css":"--content-strong","desc":"Chữ đậm"},{"name":"content/link","alias":"text/link","css":"--content-link","desc":"Link (luôn gạch chân)"},{"name":"content/bullet","alias":"brand/brand","css":"--content-bullet","desc":"Chấm đầu dòng"},{"name":"content/divider","alias":"border/rule","css":"--content-divider","desc":"Đường phân cách giữa các mục"},{"name":"table/head-text","alias":"text/ink-2","css":"--table-head-text","desc":"Đầu cột"},{"name":"table/head-border","alias":"border/line","css":"--table-head-border","desc":"Kẻ dưới đầu cột"},{"name":"table/row-border","alias":"border/rule","css":"--table-row-border","desc":"Kẻ giữa các hàng"},{"name":"table/cell-text","alias":"text/ink","css":"--table-cell-text","desc":"Ô dữ liệu"},{"name":"composer/bg","alias":"surface/surface","css":"--composer-bg","desc":"Nền ô soạn tin"},{"name":"composer/border","alias":"border/line-strong","css":"--composer-border","desc":"Viền ô soạn tin"},{"name":"composer/placeholder","alias":"text/ink-2","css":"--composer-placeholder","desc":"Chữ gợi ý"},{"name":"composer/icon","alias":"text/ink-2","css":"--composer-icon","desc":"Icon đính kèm, micro"},{"name":"composer/icon-hover","alias":"text/ink","css":"--composer-icon-hover","desc":"Icon khi rê chuột"},{"name":"composer/icon-bg-hover","alias":"surface/panel","css":"--composer-icon-bg-hover","desc":"Nền nút tròn khi rê chuột"},{"name":"composer/fade","alias":"surface/canvas","css":"--composer-fade","desc":"Dải mờ phía sau ô soạn tin"},{"name":"composer/send-bg","alias":"brand/brand","css":"--composer-send-bg","desc":"Nút gửi"},{"name":"composer/send-bg-hover","alias":"brand/brand-hover","css":"--composer-send-bg-hover","desc":"Nút gửi khi rê chuột"},{"name":"composer/send-icon","alias":"text/on-brand","css":"--composer-send-icon","desc":"Icon nút gửi"},{"name":"button-primary/bg","alias":"brand/brand","css":"--button-primary-bg","desc":"Nút chính"},{"name":"button-primary/bg-hover","alias":"brand/brand-hover","css":"--button-primary-bg-hover","desc":"Khi rê chuột"},{"name":"button-primary/bg-pressed","alias":"brand/brand-pressed","css":"--button-primary-bg-pressed","desc":"Khi nhấn"},{"name":"button-primary/label","alias":"text/on-brand","css":"--button-primary-label","desc":"Chữ và icon"},{"name":"button-secondary/border","alias":"border/line-strong","css":"--button-secondary-border","desc":"Viền nút phụ"},{"name":"button-secondary/text","alias":"text/ink","css":"--button-secondary-text","desc":"Chữ nút phụ"},{"name":"button-secondary/bg-hover","alias":"surface/surface-2","css":"--button-secondary-bg-hover","desc":"Nền khi rê chuột"},{"name":"icon-button/icon","alias":"text/ink-2","css":"--icon-button-icon","desc":"Icon"},{"name":"icon-button/icon-hover","alias":"text/ink","css":"--icon-button-icon-hover","desc":"Icon khi rê chuột"},{"name":"icon-button/bg-hover","alias":"surface/surface-2","css":"--icon-button-bg-hover","desc":"Nền khi rê chuột"},{"name":"scroll-button/bg","alias":"surface/surface","css":"--scroll-button-bg","desc":"Nền nút cuộn"},{"name":"scroll-button/border","alias":"border/line","css":"--scroll-button-border","desc":"Viền"},{"name":"scroll-button/icon","alias":"text/ink-2","css":"--scroll-button-icon","desc":"Icon"},{"name":"scroll-button/icon-hover","alias":"text/ink","css":"--scroll-button-icon-hover","desc":"Icon khi rê chuột"},{"name":"menu/bg","alias":"surface/raised","css":"--menu-bg","desc":"Nền menu nổi (Cài đặt, menu ⋮, menu lọc, hộp thoại): nổi hơn nền phía dưới, kể cả sidebar ở giao diện tối"},{"name":"menu/border","alias":"border/line","css":"--menu-border","desc":"Viền"},{"name":"menu/text","alias":"text/ink","css":"--menu-text","desc":"Chữ"},{"name":"menu/text-muted","alias":"text/ink-2","css":"--menu-text-muted","desc":"Chữ phụ, tiêu đề nhóm"},{"name":"menu/item-bg-hover","alias":"surface/raised-hover","css":"--menu-item-bg-hover","desc":"Mục khi rê chuột"},{"name":"menu/accent","alias":"brand/brand","css":"--menu-accent","desc":"Ô chọn (radio)"},{"name":"login-card/bg","alias":"surface/surface","css":"--login-card-bg","desc":"Thẻ đăng nhập"},{"name":"login-card/text","alias":"text/ink","css":"--login-card-text","desc":"Chữ"},{"name":"login-card/text-muted","alias":"text/ink-2","css":"--login-card-text-muted","desc":"Chữ phụ"},{"name":"login-card/divider","alias":"border/rule","css":"--login-card-divider","desc":"Đường kẻ chân thẻ"},{"name":"login-card/error","alias":"text/danger","css":"--login-card-error","desc":"Thông báo đăng nhập thất bại"},{"name":"avatar/status","alias":"state/offline","css":"--avatar-status","desc":"Chấm trạng thái"},{"name":"avatar/status-ring","alias":"surface/surface","css":"--avatar-status-ring","desc":"Viền quanh chấm trạng thái"},{"name":"bot-avatar/bg","alias":"brand/brand-mark","css":"--bot-avatar-bg","desc":"Nền avatar trợ lý"},{"name":"bot-avatar/icon","alias":"brand/mark-glyph","css":"--bot-avatar-icon","desc":"Icon trợ lý (vàng, như nhau ở hai giao diện)"},{"name":"web-pane/bg","alias":"surface/surface","css":"--web-pane-bg","desc":"Khung web (máy tính)"},{"name":"web-pane/frame-bg","alias":"surface/surface-2","css":"--web-pane-frame-bg","desc":"Nền vùng trang nhúng"},{"name":"web-pane/border","alias":"border/rule","css":"--web-pane-border","desc":"Đường kẻ ngăn"},{"name":"web-pane/text","alias":"text/ink","css":"--web-pane-text","desc":"Chữ"},{"name":"web-pane/text-muted","alias":"text/ink-2","css":"--web-pane-text-muted","desc":"Chữ phụ"},{"name":"web-pane/card-bg","alias":"surface/surface","css":"--web-pane-card-bg","desc":"Thẻ tóm tắt"},{"name":"web-pane/card-border","alias":"border/line","css":"--web-pane-card-border","desc":"Viền thẻ tóm tắt"},{"name":"overlay/scrim","alias":"surface/scrim","css":"--overlay-scrim","desc":"Lớp phủ sau ngăn kéo"},{"name":"answer/meta","alias":"text/ink-2","css":"--answer-meta","desc":"Chân câu trả lời: lưu ý kiểm tra"},{"name":"answer/error","alias":"text/danger","css":"--answer-error","desc":"Chân câu trả lời: báo thao tác không thành công (sao chép lỗi)"},{"name":"reply-action/bg","alias":"surface/raised","css":"--reply-action-bg","desc":"Nút Hỏi GeoAgent cạnh đoạn đang chọn"},{"name":"reply-action/bg-hover","alias":"surface/panel-active","css":"--reply-action-bg-hover","desc":"Nền khi rê chuột"},{"name":"reply-action/border","alias":"border/line-strong","css":"--reply-action-border","desc":"Viền (đủ 3:1 để tách khỏi chữ phía sau ở cả hai giao diện)"},{"name":"reply-action/text","alias":"text/ink","css":"--reply-action-text","desc":"Chữ"},{"name":"reply-action/icon","alias":"text/ink-2","css":"--reply-action-icon","desc":"Icon"},{"name":"quote/bar","alias":"text/link","css":"--quote-bar","desc":"Vạch trái của đoạn trích (đỏ, sáng hơn ở giao diện tối để đạt 3:1)"},{"name":"quote/bg","alias":"surface/surface-2","css":"--quote-bg","desc":"Nền đoạn trích trong ô soạn tin"},{"name":"quote/text","alias":"text/ink-2","css":"--quote-text","desc":"Chữ đoạn trích"},{"name":"quote/icon","alias":"text/ink-2","css":"--quote-icon","desc":"Icon trả lời / nút bỏ trích dẫn"},{"name":"quote/close-bg-hover","alias":"surface/panel-hover","css":"--quote-close-bg-hover","desc":"Nền nút bỏ trích dẫn khi rê chuột"},{"name":"attachment/bg","alias":"surface/surface-2","css":"--attachment-bg","desc":"Nền thẻ tệp/ảnh đính kèm (ô soạn tin và tin đã gửi)"},{"name":"attachment/border","alias":"border/line","css":"--attachment-border","desc":"Viền thẻ tệp/ảnh đính kèm"},{"name":"attachment/text","alias":"text/ink","css":"--attachment-text","desc":"Tên tệp đính kèm"},{"name":"attachment/meta","alias":"text/ink-2","css":"--attachment-meta","desc":"Loại/dung lượng tệp và icon tệp"},{"name":"attachment/remove-bg-hover","alias":"surface/panel-hover","css":"--attachment-remove-bg-hover","desc":"Nền nút bỏ tệp khi rê chuột"},{"name":"reply-swipe/bg","alias":"brand/brand-soft","css":"--reply-swipe-bg","desc":"Vòng tròn icon hiện ra khi vuốt tin để trả lời (hồng nhạt như bong bóng người dùng)"},{"name":"reply-swipe/icon","alias":"text/ink-2","css":"--reply-swipe-icon","desc":"Icon trả lời khi vuốt"}]};
+const TOKEN_DATA = {"primitives":[["base/white","#ffffff"],["red/50","#f8e3e1"],["red/100","#f8e2da"],["red/150","#f6dcd6"],["red/200","#f5d6d0"],["red/250","#f2cfc6"],["red/400","#e39a90"],["red/600","#ae2f33"],["red/650","#d9251d"],["red/700","#a3141a"],["red/750","#8a1c22"],["red/800","#8a1218"],["red/850","#85101a"],["red/900","#741015"],["ember/200","#f2bcb7"],["ember/920","#4a2224"],["coral/300","#ff8a80"],["coral/350","#ff8478"],["coral/400","#ff6a5c"],["coral/500","#f2574a"],["coral/900","#4a2420"],["rose/700","#7a4b47"],["warm/25","#fff7f0"],["warm/50","#fcf8f7"],["warm/100","#f6f1ee"],["warm/150","#f5f1ee"],["warm/200","#f0e9e6"],["warm/250","#eee6e2"],["warm/300","#e7dfdb"],["warm/350","#e7ddd8"],["warm/400","#d9cdc8"],["warm/500","#9a8f8c"],["warm/550","#958884"],["warm/700","#6b5f5c"],["warm/950","#1d1416"],["dusk/50","#fbf3ec"],["dusk/300","#c9b8af"],["dusk/500","#8c756c"],["dusk/700","#4a3530"],["dusk/750","#44302b"],["dusk/800","#3d2925"],["dusk/850","#35221e"],["dusk/900","#2a1a17"],["dusk/950","#1c1210"],["gold/100","#f6ecd6"],["gold/200","#f0d595"],["gold/300","#ffd21f"],["gold/400","#e9b84a"],["gold/800","#6e4a08"],["gold/900","#45361b"],["gold/950","#3d1205"],["blue/400","#6aa9ff"],["blue/600","#1a5fd6"],["teal/50","#e3eef0"],["teal/200","#aadbe3"],["teal/800","#1f5560"],["teal/900","#1d3a40"],["violet/50","#ece6f3"],["violet/200","#d2c4ec"],["violet/800","#4e3a6e"],["violet/900","#362b49"],["alpha/warm-25-a15","#fff7f0",0.15],["alpha/warm-25-a16","#fff7f0",0.16],["alpha/warm-950-a40","#1d1416",0.4],["alpha/warm-950-a35","#1d1416",0.35],["alpha/warm-25-a35","#fff7f0",0.35],["alpha/warm-25-a50","#fff7f0",0.5],["alpha/black-a55","#000000",0.55],["alpha/warm-950-a05","#1d1416",0.05],["alpha/warm-950-a08","#1d1416",0.08],["alpha/warm-950-a18","#1d1416",0.18],["alpha/red-990-a35","#280406",0.35],["alpha/black-a28","#000000",0.28],["alpha/black-a36","#000000",0.36]],"semantic":[{"name":"brand/brand","light":"red/700","dark":"coral/400","css":"--brand","desc":"Màu thương hiệu: nút chính, nút gửi, chấm danh sách"},{"name":"brand/brand-hover","light":"red/800","dark":"coral/350","css":"--brand-hover","desc":"Nút chính khi rê chuột"},{"name":"brand/brand-pressed","light":"red/900","dark":"coral/500","css":"--brand-pressed","desc":"Nút chính khi nhấn"},{"name":"brand/brand-soft","light":"red/200","dark":"coral/900","css":"--brand-soft","desc":"Bong bóng tin của người dùng"},{"name":"brand/brand-mark","light":"red/650","dark":"red/650","css":"--brand-mark","desc":"Nền dấu hiệu thương hiệu (avatar GeoAgent): Đỏ Thuế, giống nhau ở cả hai giao diện"},{"name":"brand/mark-glyph","light":"gold/300","dark":"gold/300","css":"--brand-mark-glyph","desc":"Dấu hiệu vàng trên nền brand-mark (avatar GeoAgent): giống nhau ở cả hai giao diện"},{"name":"brand/gold","light":"gold/400","dark":"gold/300","css":"--gold","desc":"Vàng nhấn: tab đang chọn, chấm chưa đọc, icon trợ lý"},{"name":"brand/gold-ink","light":"gold/950","dark":"gold/950","css":"--gold-ink","desc":"Chữ trên nền vàng"},{"name":"sidebar/frame","light":"red/700","dark":"dusk/900","css":"--frame","desc":"Nền sidebar và màn đăng nhập"},{"name":"sidebar/frame-hover","light":"red/600","dark":"dusk/850","css":"--frame-hover","desc":"Mục sidebar khi rê chuột"},{"name":"sidebar/frame-active","light":"warm/25","dark":"coral/900","css":"--frame-active","desc":"Mục sidebar đang chọn (viên trắng ấm)"},{"name":"sidebar/frame-sunken","light":"red/850","dark":"dusk/950","css":"--frame-sunken","desc":"Ô tìm kiếm trên nền đỏ"},{"name":"sidebar/frame-edge","light":"red/400","dark":"dusk/500","css":"--frame-edge","desc":"Viền ô tìm kiếm, vạch kéo sidebar"},{"name":"sidebar/on-frame","light":"warm/25","dark":"dusk/50","css":"--on-frame","desc":"Chữ chính trên nền đỏ"},{"name":"sidebar/on-frame-muted","light":"red/250","dark":"dusk/300","css":"--on-frame-muted","desc":"Chữ phụ trên nền đỏ"},{"name":"sidebar/on-frame-muted-strong","light":"red/100","dark":"dusk/50","css":"--on-frame-muted-strong","desc":"Chữ phụ khi rê chuột"},{"name":"sidebar/on-frame-active-muted","light":"rose/700","dark":"dusk/300","css":"--on-frame-active-muted","desc":"Chữ phụ trong mục đang chọn"},{"name":"sidebar/divider","light":"alpha/warm-25-a15","dark":"alpha/warm-25-a15","css":"--divider","desc":"Đường kẻ trên nền đỏ"},{"name":"sidebar/on-frame-active","light":"red/700","dark":"coral/400","css":"--on-frame-active","desc":"Chữ trên viên sáng của mục đang chọn (tên, chữ cái avatar)"},{"name":"sidebar/scrollbar","light":"alpha/warm-25-a50","dark":"alpha/warm-25-a50","css":"--scrollbar-frame","desc":"Thanh cuộn trên sidebar đỏ"},{"name":"surface/surface","light":"base/white","dark":"dusk/900","css":"--surface","desc":"Nền trắng: header, thẻ, ô soạn tin, bóng bot"},{"name":"surface/surface-2","light":"warm/150","dark":"dusk/850","css":"--surface-2","desc":"Nền nút trung tính khi rê chuột"},{"name":"surface/raised","light":"base/white","dark":"dusk/800","css":"--surface-raised","desc":"Nền nổi trên thẻ (nút nổi cạnh đoạn đang chọn): trắng khi sáng, sáng hơn thẻ khi tối"},{"name":"surface/raised-hover","light":"warm/150","dark":"dusk/700","css":"--surface-raised-hover","desc":"Mục trên nền nổi (menu) khi rê chuột: sáng hơn nền nổi ở giao diện tối"},{"name":"surface/canvas","light":"warm/50","dark":"dusk/950","css":"--canvas","desc":"Nền vùng hội thoại"},{"name":"surface/panel","light":"warm/100","dark":"dusk/850","css":"--panel","desc":"Nút tròn trong ô soạn tin khi rê chuột"},{"name":"surface/panel-hover","light":"warm/250","dark":"dusk/800","css":"--panel-hover","desc":"Panel khi rê chuột"},{"name":"surface/panel-active","light":"warm/350","dark":"dusk/700","css":"--panel-active","desc":"Panel khi nhấn"},{"name":"surface/scrim","light":"alpha/warm-950-a40","dark":"alpha/black-a55","css":"--scrim","desc":"Lớp phủ sau ngăn kéo trên điện thoại"},{"name":"surface/scrollbar","light":"alpha/warm-950-a35","dark":"alpha/warm-25-a35","css":"--scrollbar","desc":"Thanh cuộn trên nền sáng/tối"},{"name":"text/ink","light":"warm/950","dark":"dusk/50","css":"--ink","desc":"Chữ chính"},{"name":"text/ink-2","light":"warm/700","dark":"dusk/300","css":"--ink-2","desc":"Chữ phụ, icon trung tính, giờ gửi"},{"name":"text/link","light":"red/700","dark":"coral/400","css":"--link","desc":"Chữ link trong tin nhắn (luôn kèm gạch chân)"},{"name":"text/on-brand","light":"base/white","dark":"dusk/950","css":"--on-brand","desc":"Chữ và icon trên nền thương hiệu (nút chính, nút gửi)"},{"name":"text/danger","light":"red/700","dark":"coral/300","css":"--danger","desc":"Chữ báo lỗi (gửi thất bại, đăng nhập thất bại, mất mạng)"},{"name":"border/line","light":"warm/300","dark":"dusk/750","css":"--line","desc":"Viền nhạt: nút cuộn, đầu bảng"},{"name":"border/rule","light":"warm/200","dark":"dusk/850","css":"--rule","desc":"Đường kẻ: header, hàng bảng, phân cách"},{"name":"border/line-strong","light":"warm/550","dark":"dusk/500","css":"--line-strong","desc":"Viền điều khiển (ô soạn tin), 3,42:1 trên trắng"},{"name":"border/bubble-edge","light":"warm/400","dark":"dusk/750","css":"--bubble-edge","desc":"Viền bóng tin của bot"},{"name":"state/focus","light":"blue/600","dark":"blue/400","css":"--focus","desc":"Viền focus bàn phím"},{"name":"state/offline","light":"warm/500","dark":"dusk/500","css":"--status-offline","desc":"Chấm trạng thái trên avatar"},{"name":"avatar/red-bg","light":"red/50","dark":"ember/920","css":"--avatar-red-bg","desc":"Avatar sắc 1 (nền)"},{"name":"avatar/red-fg","light":"red/750","dark":"ember/200","css":"--avatar-red-fg","desc":"Avatar sắc 1 (chữ)"},{"name":"avatar/amber-bg","light":"gold/100","dark":"gold/900","css":"--avatar-amber-bg","desc":"Avatar sắc 2 (nền)"},{"name":"avatar/amber-fg","light":"gold/800","dark":"gold/200","css":"--avatar-amber-fg","desc":"Avatar sắc 2 (chữ)"},{"name":"avatar/teal-bg","light":"teal/50","dark":"teal/900","css":"--avatar-teal-bg","desc":"Avatar sắc 3 (nền)"},{"name":"avatar/teal-fg","light":"teal/800","dark":"teal/200","css":"--avatar-teal-fg","desc":"Avatar sắc 3 (chữ)"},{"name":"avatar/violet-bg","light":"violet/50","dark":"violet/900","css":"--avatar-violet-bg","desc":"Avatar sắc 4 (nền)"},{"name":"avatar/violet-fg","light":"violet/800","dark":"violet/200","css":"--avatar-violet-fg","desc":"Avatar sắc 4 (chữ)"},{"name":"avatar/selected-bg","light":"red/150","dark":"dusk/950","css":"--avatar-selected-bg","desc":"Avatar trong mục sidebar đang chọn"},{"name":"avatar/frame-bg","light":"alpha/warm-25-a16","dark":"alpha/warm-25-a16","css":"--avatar-frame-bg","desc":"Avatar trên sidebar đỏ: trắng ấm 16%"},{"name":"shadow/soft","light":"alpha/warm-950-a05","dark":"alpha/black-a28","css":"--shadow-color-soft","desc":"Màu bóng nhẹ (bóng tin bot). Giao diện tối dùng đen đậm hơn để bóng còn thấy được trên nền tối"},{"name":"shadow/medium","light":"alpha/warm-950-a08","dark":"alpha/black-a36","css":"--shadow-color-medium","desc":"Màu bóng vừa (ô soạn tin, nút nổi, menu)"},{"name":"shadow/strong","light":"alpha/warm-950-a18","dark":"alpha/black-a55","css":"--shadow-color-strong","desc":"Màu bóng đậm (ngăn kéo trên điện thoại)"},{"name":"shadow/card","light":"alpha/red-990-a35","dark":"alpha/black-a55","css":"--shadow-color-card","desc":"Màu bóng thẻ đăng nhập trên nền đỏ"}],"component":[{"name":"focus/ring","alias":"state/focus","css":"--focus-ring","desc":"Viền focus bàn phím trên nền sáng"},{"name":"app/bg","alias":"surface/surface","css":"--app-bg","desc":"Nền ứng dụng"},{"name":"app/text","alias":"text/ink","css":"--app-text","desc":"Chữ mặc định của ứng dụng"},{"name":"sidebar/bg","alias":"sidebar/frame","css":"--sidebar-bg","desc":"Nền sidebar"},{"name":"sidebar/text","alias":"sidebar/on-frame","css":"--sidebar-text","desc":"Chữ chính trên sidebar"},{"name":"sidebar/text-muted","alias":"sidebar/on-frame-muted","css":"--sidebar-text-muted","desc":"Chữ phụ trên sidebar"},{"name":"sidebar/icon","alias":"sidebar/on-frame-muted","css":"--sidebar-icon","desc":"Icon trên sidebar"},{"name":"sidebar/item-bg-hover","alias":"sidebar/frame-hover","css":"--sidebar-item-bg-hover","desc":"Nền mục khi rê chuột"},{"name":"sidebar/item-bg-selected","alias":"sidebar/frame-active","css":"--sidebar-item-bg-selected","desc":"Nền mục đang chọn"},{"name":"sidebar/item-text","alias":"sidebar/on-frame","css":"--sidebar-item-text","desc":"Chữ tên phiên chat (đã đọc); sáng hơn nhãn bộ lọc"},{"name":"sidebar/item-text-selected","alias":"sidebar/on-frame-active","css":"--sidebar-item-text-selected","desc":"Chữ mục đang chọn"},{"name":"sidebar/divider","alias":"sidebar/divider","css":"--sidebar-divider","desc":"Đường kẻ trên sidebar"},{"name":"sidebar/focus-ring","alias":"sidebar/on-frame","css":"--sidebar-focus-ring","desc":"Viền focus trên sidebar"},{"name":"sidebar/unread-dot","alias":"brand/gold","css":"--sidebar-unread-dot","desc":"Chấm chưa đọc"},{"name":"sidebar/item-action-icon","alias":"sidebar/on-frame-muted","css":"--sidebar-item-action-icon","desc":"Icon nút tùy chọn (⋮) của phiên chat"},{"name":"sidebar/item-action-icon-selected","alias":"sidebar/on-frame-active-muted","css":"--sidebar-item-action-icon-selected","desc":"Icon nút tùy chọn trên phiên đang chọn"},{"name":"sidebar/item-action-bg-hover-selected","alias":"avatar/selected-bg","css":"--sidebar-item-action-bg-hover-selected","desc":"Nền nút tùy chọn khi rê chuột, trên phiên đang chọn"},{"name":"search/bg","alias":"sidebar/frame-sunken","css":"--search-bg","desc":"Nền ô tìm kiếm"},{"name":"search/border","alias":"sidebar/frame-edge","css":"--search-border","desc":"Viền ô tìm kiếm"},{"name":"search/border-focus","alias":"sidebar/on-frame","css":"--search-border-focus","desc":"Viền khi đang gõ"},{"name":"search/text","alias":"sidebar/on-frame","css":"--search-text","desc":"Chữ đang gõ"},{"name":"search/placeholder","alias":"sidebar/on-frame-muted","css":"--search-placeholder","desc":"Chữ gợi ý"},{"name":"chat/bg","alias":"surface/canvas","css":"--chat-bg","desc":"Nền vùng hội thoại và header kính mờ"},{"name":"chat/typing-dot","alias":"text/ink-2","css":"--chat-typing-dot","desc":"Chấm “đang trả lời”"},{"name":"chat/header-fade","alias":"surface/canvas","css":"--chat-header-fade","desc":"Dải mờ dần phía trên: tin nhắn cuộn lên nhạt dần rồi biến mất"},{"name":"chat/notice-text","alias":"text/ink-2","css":"--chat-notice-text","desc":"Dòng báo mất kết nối phía trên ô soạn tin"},{"name":"chat/notice-icon","alias":"text/danger","css":"--chat-notice-icon","desc":"Icon cảnh báo của dòng báo mất kết nối"},{"name":"chat/welcome-title","alias":"text/ink","css":"--chat-welcome-title","desc":"Lời chào ở màn chat mới (chưa có tin nhắn)"},{"name":"chat/welcome-text","alias":"text/ink-2","css":"--chat-welcome-text","desc":"Dòng phụ dưới lời chào ở màn chat mới"},{"name":"tooltip/bg","alias":"text/ink","css":"--tooltip-bg","desc":"Nền bong bóng gợi ý khi rê chuột/focus vào nút icon (đảo màu so với nền)"},{"name":"tooltip/text","alias":"surface/canvas","css":"--tooltip-text","desc":"Chữ trong bong bóng gợi ý"},{"name":"message-user/bg","alias":"brand/brand-soft","css":"--message-user-bg","desc":"Bong bóng tin người dùng"},{"name":"message-user/meta","alias":"text/ink-2","css":"--message-user-meta","desc":"Giờ gửi"},{"name":"message-user/error","alias":"text/danger","css":"--message-user-error","desc":"Tin chưa gửi được"},{"name":"message-bot/bg","alias":"surface/surface","css":"--message-bot-bg","desc":"Thẻ tin của bot"},{"name":"message-bot/border","alias":"border/bubble-edge","css":"--message-bot-border","desc":"Viền thẻ tin bot"},{"name":"message-bot/sender","alias":"text/ink","css":"--message-bot-sender","desc":"Tên người gửi"},{"name":"message-bot/meta","alias":"text/ink-2","css":"--message-bot-meta","desc":"Giờ gửi"},{"name":"content/text","alias":"text/ink","css":"--content-text","desc":"Chữ câu trả lời"},{"name":"content/strong","alias":"text/ink","css":"--content-strong","desc":"Chữ đậm"},{"name":"content/link","alias":"text/link","css":"--content-link","desc":"Link (luôn gạch chân)"},{"name":"content/bullet","alias":"brand/brand","css":"--content-bullet","desc":"Chấm đầu dòng"},{"name":"content/divider","alias":"border/rule","css":"--content-divider","desc":"Đường phân cách giữa các mục"},{"name":"table/head-text","alias":"text/ink-2","css":"--table-head-text","desc":"Đầu cột"},{"name":"table/head-border","alias":"border/line","css":"--table-head-border","desc":"Kẻ dưới đầu cột"},{"name":"table/row-border","alias":"border/rule","css":"--table-row-border","desc":"Kẻ giữa các hàng"},{"name":"table/cell-text","alias":"text/ink","css":"--table-cell-text","desc":"Ô dữ liệu"},{"name":"composer/bg","alias":"surface/surface","css":"--composer-bg","desc":"Nền ô soạn tin"},{"name":"composer/border","alias":"border/line-strong","css":"--composer-border","desc":"Viền ô soạn tin"},{"name":"composer/placeholder","alias":"text/ink-2","css":"--composer-placeholder","desc":"Chữ gợi ý"},{"name":"composer/icon","alias":"text/ink-2","css":"--composer-icon","desc":"Icon đính kèm, micro"},{"name":"composer/icon-hover","alias":"text/ink","css":"--composer-icon-hover","desc":"Icon khi rê chuột"},{"name":"composer/icon-bg-hover","alias":"surface/panel","css":"--composer-icon-bg-hover","desc":"Nền nút tròn khi rê chuột"},{"name":"composer/fade","alias":"surface/canvas","css":"--composer-fade","desc":"Dải mờ phía sau ô soạn tin"},{"name":"composer/send-bg","alias":"brand/brand","css":"--composer-send-bg","desc":"Nút gửi"},{"name":"composer/send-bg-hover","alias":"brand/brand-hover","css":"--composer-send-bg-hover","desc":"Nút gửi khi rê chuột"},{"name":"composer/send-icon","alias":"text/on-brand","css":"--composer-send-icon","desc":"Icon nút gửi"},{"name":"button-primary/bg","alias":"brand/brand","css":"--button-primary-bg","desc":"Nút chính"},{"name":"button-primary/bg-hover","alias":"brand/brand-hover","css":"--button-primary-bg-hover","desc":"Khi rê chuột"},{"name":"button-primary/bg-pressed","alias":"brand/brand-pressed","css":"--button-primary-bg-pressed","desc":"Khi nhấn"},{"name":"button-primary/label","alias":"text/on-brand","css":"--button-primary-label","desc":"Chữ và icon"},{"name":"button-secondary/border","alias":"border/line-strong","css":"--button-secondary-border","desc":"Viền nút phụ"},{"name":"button-secondary/text","alias":"text/ink","css":"--button-secondary-text","desc":"Chữ nút phụ"},{"name":"button-secondary/bg-hover","alias":"surface/surface-2","css":"--button-secondary-bg-hover","desc":"Nền khi rê chuột"},{"name":"icon-button/icon","alias":"text/ink-2","css":"--icon-button-icon","desc":"Icon"},{"name":"icon-button/icon-hover","alias":"text/ink","css":"--icon-button-icon-hover","desc":"Icon khi rê chuột"},{"name":"icon-button/bg-hover","alias":"surface/surface-2","css":"--icon-button-bg-hover","desc":"Nền khi rê chuột"},{"name":"scroll-button/bg","alias":"surface/surface","css":"--scroll-button-bg","desc":"Nền nút cuộn"},{"name":"scroll-button/border","alias":"border/line","css":"--scroll-button-border","desc":"Viền"},{"name":"scroll-button/icon","alias":"text/ink-2","css":"--scroll-button-icon","desc":"Icon"},{"name":"scroll-button/icon-hover","alias":"text/ink","css":"--scroll-button-icon-hover","desc":"Icon khi rê chuột"},{"name":"menu/bg","alias":"surface/raised","css":"--menu-bg","desc":"Nền menu nổi (Cài đặt, menu ⋮, menu lọc, hộp thoại): nổi hơn nền phía dưới, kể cả sidebar ở giao diện tối"},{"name":"menu/border","alias":"border/line","css":"--menu-border","desc":"Viền"},{"name":"menu/text","alias":"text/ink","css":"--menu-text","desc":"Chữ"},{"name":"menu/text-muted","alias":"text/ink-2","css":"--menu-text-muted","desc":"Chữ phụ, tiêu đề nhóm"},{"name":"menu/item-bg-hover","alias":"surface/raised-hover","css":"--menu-item-bg-hover","desc":"Mục khi rê chuột"},{"name":"menu/accent","alias":"brand/brand","css":"--menu-accent","desc":"Ô chọn (radio)"},{"name":"login-card/bg","alias":"surface/surface","css":"--login-card-bg","desc":"Thẻ đăng nhập"},{"name":"login-card/text","alias":"text/ink","css":"--login-card-text","desc":"Chữ"},{"name":"login-card/text-muted","alias":"text/ink-2","css":"--login-card-text-muted","desc":"Chữ phụ"},{"name":"login-card/divider","alias":"border/rule","css":"--login-card-divider","desc":"Đường kẻ chân thẻ"},{"name":"login-card/error","alias":"text/danger","css":"--login-card-error","desc":"Thông báo đăng nhập thất bại"},{"name":"avatar/status","alias":"state/offline","css":"--avatar-status","desc":"Chấm trạng thái"},{"name":"avatar/status-ring","alias":"surface/surface","css":"--avatar-status-ring","desc":"Viền quanh chấm trạng thái"},{"name":"bot-avatar/bg","alias":"brand/brand-mark","css":"--bot-avatar-bg","desc":"Nền avatar trợ lý"},{"name":"bot-avatar/icon","alias":"brand/mark-glyph","css":"--bot-avatar-icon","desc":"Icon trợ lý (vàng, như nhau ở hai giao diện)"},{"name":"web-pane/bg","alias":"surface/surface","css":"--web-pane-bg","desc":"Khung web (máy tính)"},{"name":"web-pane/frame-bg","alias":"surface/surface-2","css":"--web-pane-frame-bg","desc":"Nền vùng trang nhúng"},{"name":"web-pane/border","alias":"border/rule","css":"--web-pane-border","desc":"Đường kẻ ngăn"},{"name":"web-pane/text","alias":"text/ink","css":"--web-pane-text","desc":"Chữ"},{"name":"web-pane/text-muted","alias":"text/ink-2","css":"--web-pane-text-muted","desc":"Chữ phụ"},{"name":"web-pane/card-bg","alias":"surface/surface","css":"--web-pane-card-bg","desc":"Thẻ tóm tắt"},{"name":"web-pane/card-border","alias":"border/line","css":"--web-pane-card-border","desc":"Viền thẻ tóm tắt"},{"name":"overlay/scrim","alias":"surface/scrim","css":"--overlay-scrim","desc":"Lớp phủ sau ngăn kéo"},{"name":"answer/meta","alias":"text/ink-2","css":"--answer-meta","desc":"Chân câu trả lời: lưu ý kiểm tra"},{"name":"answer/error","alias":"text/danger","css":"--answer-error","desc":"Chân câu trả lời: báo thao tác không thành công (sao chép lỗi)"},{"name":"reply-action/bg","alias":"surface/raised","css":"--reply-action-bg","desc":"Nút Hỏi GeoAgent cạnh đoạn đang chọn"},{"name":"reply-action/bg-hover","alias":"surface/panel-active","css":"--reply-action-bg-hover","desc":"Nền khi rê chuột"},{"name":"reply-action/border","alias":"border/line-strong","css":"--reply-action-border","desc":"Viền (đủ 3:1 để tách khỏi chữ phía sau ở cả hai giao diện)"},{"name":"reply-action/text","alias":"text/ink","css":"--reply-action-text","desc":"Chữ"},{"name":"reply-action/icon","alias":"text/ink-2","css":"--reply-action-icon","desc":"Icon"},{"name":"quote/bar","alias":"text/link","css":"--quote-bar","desc":"Vạch trái của đoạn trích (đỏ, sáng hơn ở giao diện tối để đạt 3:1)"},{"name":"quote/bg","alias":"surface/surface-2","css":"--quote-bg","desc":"Nền đoạn trích trong ô soạn tin"},{"name":"quote/text","alias":"text/ink-2","css":"--quote-text","desc":"Chữ đoạn trích"},{"name":"quote/icon","alias":"text/ink-2","css":"--quote-icon","desc":"Icon trả lời / nút bỏ trích dẫn"},{"name":"quote/close-bg-hover","alias":"surface/panel-hover","css":"--quote-close-bg-hover","desc":"Nền nút bỏ trích dẫn khi rê chuột"},{"name":"attachment/bg","alias":"surface/surface-2","css":"--attachment-bg","desc":"Nền thẻ tệp/ảnh đính kèm (ô soạn tin và tin đã gửi)"},{"name":"attachment/border","alias":"border/line","css":"--attachment-border","desc":"Viền thẻ tệp/ảnh đính kèm"},{"name":"attachment/text","alias":"text/ink","css":"--attachment-text","desc":"Tên tệp đính kèm"},{"name":"attachment/meta","alias":"text/ink-2","css":"--attachment-meta","desc":"Loại/dung lượng tệp và icon tệp"},{"name":"attachment/remove-bg-hover","alias":"surface/panel-hover","css":"--attachment-remove-bg-hover","desc":"Nền nút bỏ tệp khi rê chuột"},{"name":"reply-swipe/bg","alias":"brand/brand-soft","css":"--reply-swipe-bg","desc":"Vòng tròn icon hiện ra khi vuốt tin để trả lời (hồng nhạt như bong bóng người dùng)"},{"name":"reply-swipe/icon","alias":"text/ink-2","css":"--reply-swipe-icon","desc":"Icon trả lời khi vuốt"}],"font":[{"name":"family/body","type":"STRING","value":"Inter","css":"--font-family-body","desc":"Font nội dung"},{"name":"family/heading","type":"STRING","value":"Plus Jakarta Sans","css":"--font-family-heading","desc":"Font tiêu đề, tên sản phẩm"},{"name":"size/13","type":"FLOAT","value":13,"css":"--font-size-13","desc":""},{"name":"size/15","type":"FLOAT","value":15,"css":"--font-size-15","desc":""},{"name":"size/16","type":"FLOAT","value":16,"css":"--font-size-16","desc":""},{"name":"size/22","type":"FLOAT","value":22,"css":"--font-size-22","desc":""},{"name":"weight/regular","type":"FLOAT","value":400,"css":"--font-weight-regular","desc":"Chữ thường","figmaStyle":"Regular"},{"name":"weight/semibold","type":"FLOAT","value":600,"css":"--font-weight-semibold","desc":"Tiêu đề, nút","figmaStyle":"Semi Bold"}],"text":[{"figma":"Display/Welcome title","key":"display","family":"family/body","size":"size/22","weight":"weight/semibold","lineHeight":1.25,"letterSpacing":null,"desc":"Tiêu đề thẻ đăng nhập"},{"figma":"Heading/Brand","key":"wordmark","family":"family/heading","size":"size/16","weight":"weight/semibold","lineHeight":"20px","letterSpacing":"-0.01em","desc":"Tên sản phẩm trên sidebar (kèm font-heading)"},{"figma":"Heading/Chat title","key":"title","family":"family/body","size":"size/16","weight":"weight/semibold","lineHeight":1.25,"letterSpacing":null,"desc":"Tên hội thoại trên header"},{"figma":"Heading/Message heading","key":"message-heading","family":"family/body","size":"size/15","weight":"weight/semibold","lineHeight":1.375,"letterSpacing":null,"desc":"Tiêu đề trong câu trả lời"},{"figma":"Body/Message","key":"message","family":"family/body","size":"size/15","weight":"weight/regular","lineHeight":1.6,"letterSpacing":null,"desc":"Nội dung câu trả lời của bot"},{"figma":"Body/Bubble","key":"bubble","family":"family/body","size":"size/15","weight":"weight/regular","lineHeight":1.5,"letterSpacing":null,"desc":"Bong bóng tin của người dùng"},{"figma":"Body/Input","key":"input","family":"family/body","size":"size/15","weight":"weight/regular","lineHeight":1.45,"letterSpacing":null,"desc":"Ô soạn tin"},{"figma":"Label/Button","key":"button","family":"family/body","size":"size/15","weight":"weight/semibold","lineHeight":"20px","letterSpacing":null,"desc":"Chữ nút chính"},{"figma":"Body/Small","key":"small","family":"family/body","size":"size/13","weight":"weight/regular","lineHeight":"18px","letterSpacing":null,"desc":"Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi"},{"figma":"Body/Sidebar touch","key":"sidebar-touch","family":"family/body","size":"size/15","weight":"weight/regular","lineHeight":"20px","letterSpacing":null,"desc":"Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse)"}],"shadows":[{"figma":"Shadow/Composer","desc":"Ô soạn tin","layers":[{"x":0,"y":4,"blur":16,"spread":0,"alias":"shadow/medium"}]},{"figma":"Shadow/Bot bubble","desc":"Bóng tin của bot","layers":[{"x":0,"y":1,"blur":2,"spread":0,"alias":"shadow/soft"},{"x":0,"y":6,"blur":16,"spread":0,"alias":"shadow/soft"}]},{"figma":"Shadow/Floating button","desc":"Nút cuộn lên/xuống","layers":[{"x":0,"y":2,"blur":8,"spread":0,"alias":"shadow/medium"}]},{"figma":"Shadow/Login card","desc":"Thẻ đăng nhập trên nền đỏ","layers":[{"x":0,"y":24,"blur":60,"spread":0,"alias":"shadow/card"}]},{"figma":"Shadow/Drawer","desc":"Ngăn kéo danh sách trên điện thoại","layers":[{"x":8,"y":0,"blur":32,"spread":0,"alias":"shadow/strong"}]}]};
 // </token-data>
 // Bảng token sinh từ tokens/geoagent.tokens.json (npm run tokens). Bản tối: SEMANTIC_DARK.
 const PRIMITIVES = TOKEN_DATA.primitives; // [tên, hex, alpha?]
@@ -1433,7 +1454,7 @@ async function prepareTokens(V, vars) {
   for (const info of TOKEN_DATA.semantic) {
     if (V[info.name]) continue;
     const v = figma.variables.createVariable(info.name, sem, "COLOR");
-    v.scopes = /on-frame-active$|(^text\/)|-fg$|ink/.test(info.name) ? ["TEXT_FILL"] : ["FRAME_FILL", "SHAPE_FILL"];
+    v.scopes = info.name.indexOf("shadow/") === 0 ? ["EFFECT_COLOR"] : /on-frame-active$|(^text\/)|-fg$|ink/.test(info.name) ? ["TEXT_FILL"] : ["FRAME_FILL", "SHAPE_FILL"];
     v.description = info.desc;
     v.setVariableCodeSyntax("WEB", "var(" + info.css + ")");
     v.setValueForMode(sm, { type: "VARIABLE_ALIAS", id: P[info.light].id });
@@ -1468,6 +1489,170 @@ async function prepareTokens(V, vars) {
   if (stale.length) log.push("- " + stale.length + " biến Component cũ (" + stale.join(", ") + ")");
 }
 const COMP_VARS = {};
+
+// ---------- Đổ bóng: Effect Style gắn màu vào biến alias shadow/* ----------
+// Figma không có biến "shadow" trọn gói: offset/blur nằm trong Effect Style, riêng màu gắn biến (scope EFFECT_COLOR)
+// để có bản sáng/tối như code (--shadow-color-*). Tự tạo màu gốc, biến alias và Effect Style còn thiếu, nên chạy
+// được riêng (lệnh "Đồng bộ màu bóng") mà không cần dựng lại cả design system.
+const SHADOW_ALIASES = TOKEN_DATA.semantic.filter((s) => s.name.indexOf("shadow/") === 0);
+async function syncShadows() {
+  const cols = await figma.variables.getLocalVariableCollectionsAsync();
+  const all = await figma.variables.getLocalVariablesAsync();
+  const inCol = (c) => (c ? Object.fromEntries(all.filter((v) => v.variableCollectionId === c.id).map((v) => [v.name, v])) : {});
+  const prim = findCol(cols, "global"), sem = findCol(cols, "alias");
+  if (!prim || !sem) throw new Error('Thiếu bộ biến "GeoAgent / Global" hoặc "GeoAgent / Alias": chạy "Dựng design system" trước');
+  const P = inCol(prim), A = inCol(sem);
+  const pm = prim.modes[0].modeId, lm = sem.modes[0].modeId;
+  const darkMode = sem.modes.find((m) => m.name === "Dark");
+  const ensurePrim = (name) => {
+    if (P[name]) return P[name];
+    const row = PRIMITIVES.find((r) => r[0] === name);
+    if (!row) throw new Error("Token thiếu màu gốc " + name);
+    const v = figma.variables.createVariable(name, prim, "COLOR");
+    v.setValueForMode(pm, rgbOf(row[1], row[2])); v.scopes = [];
+    v.description = "Tầng 1 (primitive): chỉ sửa ở đây khi đổi màu cho dự án khác.";
+    v.setVariableCodeSyntax("WEB", "var(--" + name.replace("/", "-") + ")");
+    log.push("+ màu gốc " + name);
+    return (P[name] = v);
+  };
+  // Biến alias shadow/*: bản sáng ở mode đầu, bản tối ở mode Dark (nếu gói Figma cho) và ở bộ Alias Dark (nếu có)
+  const darkCol = cols.find((c) => c.name === DARK_COL.alias);
+  const AD = inCol(darkCol);
+  for (const info of SHADOW_ALIASES) {
+    let v = A[info.name];
+    if (!v) { v = figma.variables.createVariable(info.name, sem, "COLOR"); A[info.name] = v; log.push("+ biến " + info.name); }
+    v.scopes = ["EFFECT_COLOR"]; v.description = info.desc;
+    v.setVariableCodeSyntax("WEB", "var(" + info.css + ")");
+    v.setValueForMode(lm, { type: "VARIABLE_ALIAS", id: ensurePrim(info.light).id });
+    if (darkMode) v.setValueForMode(darkMode.modeId, { type: "VARIABLE_ALIAS", id: ensurePrim(info.dark).id });
+    if (darkCol) {
+      let d = AD[info.name];
+      if (!d) { d = figma.variables.createVariable(info.name, darkCol, "COLOR"); AD[info.name] = d; }
+      d.setValueForMode(darkCol.modes[0].modeId, { type: "VARIABLE_ALIAS", id: ensurePrim(info.dark).id });
+      d.scopes = ["EFFECT_COLOR"];
+      d.description = info.desc + " · bản tối → " + info.dark + ". Dùng cho khung " + DARK_FRAME + ".";
+      d.setVariableCodeSyntax("WEB", "var(" + info.css + ")");
+    }
+  }
+  // Effect Style: dựng lại lớp bóng theo token, màu gắn biến. Giữ style cũ (cùng tên) để node đang dùng không đứt liên kết.
+  const FX = {};
+  for (const s of await figma.getLocalEffectStylesAsync()) FX[s.name] = s;
+  const colorOf = (name) => { const r = PRIMITIVES.find((x) => x[0] === name); return r ? rgbOf(r[1], r[2]) : { r: 0, g: 0, b: 0, a: 0.1 }; };
+  let n = 0;
+  for (const sh of TOKEN_DATA.shadows || []) {
+    let s = FX[sh.figma];
+    if (!s) { s = figma.createEffectStyle(); s.name = sh.figma; log.push("+ đổ bóng " + sh.figma); }
+    s.effects = sh.layers.map((l) => {
+      const info = l.alias && SEMANTIC_INFO[l.alias];
+      const base = { type: "DROP_SHADOW", color: info ? colorOf(info.light) : rgbOf(l.hex, l.a), offset: { x: l.x, y: l.y }, radius: l.blur, spread: l.spread, visible: true, blendMode: "NORMAL", showShadowBehindNode: false };
+      return info && A[l.alias] ? figma.variables.setBoundVariableForEffect(base, "color", A[l.alias]) : base;
+    });
+    const code = EFFECT_CODE[sh.figma];
+    s.description = sh.desc + (code ? " · Code: shadow-" + code : "");
+    n++;
+  }
+  log.push("~ " + n + " đổ bóng gắn màu vào biến shadow/*");
+  // Khung bản tối đã dựng: đổi màu bóng sang biến bản tối (node dùng Effect Style vừa cập nhật vẫn trỏ biến sáng)
+  const dsPage = figma.root.children.find((p) => p.name === "GeoAgent Design System");
+  if (dsPage) await dsPage.loadAsync();
+  const darkFrame = dsPage && dsPage.findChild((x) => x.name === DARK_FRAME);
+  if (darkFrame && darkCol) {
+    const swap = {};
+    for (const info of SHADOW_ALIASES) if (A[info.name] && AD[info.name]) swap[A[info.name].id] = { v: AD[info.name], c: colorOf(info.dark) };
+    let k = 0;
+    for (const x of [darkFrame, ...darkFrame.findAll((y) => "effects" in y && y.effects.length > 0)]) if (darkenEffects(x, swap)) k++;
+    log.push("~ " + DARK_FRAME + ": " + k + " node đổ bóng → màu bóng tối");
+  }
+  return n;
+}
+// ---------- Kiểu chữ: Text Style gắn họ font, cỡ chữ, độ đậm vào biến font/* ----------
+// Bộ biến "GeoAgent / Typography" (1 mode) giữ tầng gốc như --font-family-*, --font-size-*, --font-weight-* trong code.
+// Line-height và letter-spacing để trong Text Style: biến line-height của Figma tính bằng px, còn code dùng tỉ lệ (1.6…).
+// Giá trị Text Style lấy từ file token (nguồn), rồi gắn biến; style khác dùng cùng họ font chỉ gắn họ font.
+const TYPO_COL = "GeoAgent / Typography";
+async function syncTypography() {
+  const cols = await figma.variables.getLocalVariableCollectionsAsync();
+  const all = await figma.variables.getLocalVariablesAsync();
+  let col = cols.find((c) => c.name === TYPO_COL);
+  if (!col) {
+    try { col = figma.variables.createVariableCollection(TYPO_COL); col.renameMode(col.modes[0].modeId, "Value"); log.push("+ bộ " + TYPO_COL); }
+    catch (e) { col = cols.find((c) => c.name === "GeoAgent / Size"); if (!col) throw e; log.push("! Không tạo được bộ " + TYPO_COL + ", dùng GeoAgent / Size"); }
+  }
+  const mode = col.modes[0].modeId;
+  const F = Object.fromEntries(all.filter((v) => v.variableCollectionId === col.id).map((v) => [v.name, v]));
+  const SCOPE = { family: "FONT_FAMILY", size: "FONT_SIZE", weight: "FONT_WEIGHT" };
+  for (const info of TOKEN_DATA.font || []) {
+    const name = "font/" + info.name;
+    let v = F[name];
+    if (v && v.resolvedType !== info.type) { v.remove(); v = null; }
+    if (!v) { v = figma.variables.createVariable(name, col, info.type); F[name] = v; log.push("+ biến " + name); }
+    v.setValueForMode(mode, info.value);
+    v.scopes = [SCOPE[info.name.split("/")[0]] || "ALL_SCOPES"];
+    v.description = info.desc || "";
+    v.setVariableCodeSyntax("WEB", "var(" + info.css + ")");
+  }
+  const fontInfo = Object.fromEntries((TOKEN_DATA.font || []).map((f) => ["font/" + f.name, f]));
+  // Tên kiểu (style) của độ đậm theo từng họ font: Inter "Semi Bold", Plus Jakarta Sans "SemiBold"
+  const loadFont = async (family, weightName) => {
+    const base = (fontInfo[weightName] && fontInfo[weightName].figmaStyle) || "Regular";
+    for (const style of [base, base.replace(" ", ""), base.replace(/([a-z])([A-Z])/, "$1 $2")]) {
+      try { await figma.loadFontAsync({ family, style }); return { family, style }; } catch (e) {}
+    }
+    throw new Error("Chưa có font " + family + " " + base);
+  };
+  const lh = (x) => (typeof x === "number" ? { unit: "PERCENT", value: Math.round(x * 10000) / 100 } : /px$/.test(String(x)) ? { unit: "PIXELS", value: parseFloat(x) } : { unit: "AUTO" });
+  const ls = (x) => (!x ? { unit: "PERCENT", value: 0 } : /em$/.test(x) ? { unit: "PERCENT", value: Math.round(parseFloat(x) * 10000) / 100 } : { unit: "PIXELS", value: parseFloat(x) });
+  const TSx = {};
+  for (const s of await figma.getLocalTextStylesAsync()) TSx[s.name] = s;
+  let n = 0;
+  for (const t of TOKEN_DATA.text || []) {
+    const fam = fontInfo["font/" + t.family], size = fontInfo["font/" + t.size];
+    if (!fam || !size) { log.push("! " + t.figma + ": thiếu biến font"); continue; }
+    let s = TSx[t.figma];
+    if (s) await figma.loadFontAsync(s.fontName);
+    else { s = figma.createTextStyle(); s.name = t.figma; TSx[t.figma] = s; log.push("+ kiểu chữ " + t.figma); }
+    s.fontName = await loadFont(fam.value, "font/" + t.weight);
+    s.fontSize = size.value;
+    s.lineHeight = lh(t.lineHeight);
+    s.letterSpacing = ls(t.letterSpacing);
+    s.setBoundVariable("fontFamily", F["font/" + t.family]);
+    s.setBoundVariable("fontSize", F["font/" + t.size]);
+    if (F["font/" + t.weight]) s.setBoundVariable("fontWeight", F["font/" + t.weight]);
+    s.description = t.desc + (TEXT_CODE[t.figma] ? " · Code: " + TEXT_CODE[t.figma] : "");
+    n++;
+  }
+  // Style còn lại (Body/Default, Caption/…): chỉ gắn họ font, cỡ chữ của chúng chưa có trong token
+  const famVars = (TOKEN_DATA.font || []).filter((f) => f.name.indexOf("family/") === 0);
+  let m = 0;
+  const own = new Set((TOKEN_DATA.text || []).map((t) => t.figma));
+  for (const s of Object.values(TSx)) {
+    if (own.has(s.name)) continue;
+    const f = famVars.find((x) => x.value === s.fontName.family);
+    if (!f) continue;
+    await figma.loadFontAsync(s.fontName);
+    s.setBoundVariable("fontFamily", F["font/" + f.name]);
+    m++;
+  }
+  log.push("~ " + n + " kiểu chữ gắn biến font/* (họ font, cỡ, độ đậm)" + (m ? ", " + m + " kiểu chữ khác gắn họ font" : ""));
+  return n;
+}
+
+// Đổi màu các lớp bóng gắn biến sáng sang biến tối cùng tên. Gán effects trên node bỏ liên kết Effect Style ở node đó
+// (chỉ dùng cho khung bản tối, vốn là bản sao).
+function darkenEffects(n, swap) {
+  if (!("effects" in n) || !Array.isArray(n.effects) || !n.effects.length) return false;
+  let changed = false;
+  const out = n.effects.map((e) => {
+    const s = e.boundVariables?.color?.id && swap[e.boundVariables.color.id];
+    if (!s) return e;
+    changed = true;
+    const base = Object.assign({}, e, { color: s.c || e.color });
+    delete base.boundVariables;
+    return figma.variables.setBoundVariableForEffect(base, "color", s.v);
+  });
+  if (changed) n.effects = out;
+  return changed;
+}
 
 async function tiers(root, V, vars, paint, T) {
   const cols = await figma.variables.getLocalVariableCollectionsAsync();
@@ -1577,7 +1762,7 @@ async function buildDarkCopy(page, root) {
     v.description = info.desc + " · bản tối → " + info.dark + ". Dùng cho khung " + DARK_FRAME + ".";
     v.setVariableCodeSyntax("WEB", "var(" + info.css + ")");
     const row = PRIMITIVES.find((r) => r[0] === info.dark);
-    if (row) darkColor[info.name] = rgbOf(row[1]);
+    if (row) darkColor[info.name] = rgbOf(row[1], row[2]);
   }
   for (const info of TOKEN_DATA.component || []) {
     const target = AD[info.alias];
@@ -1690,12 +1875,40 @@ async function buildDarkCopy(page, root) {
       const f = darken(n.fills); if (f) n.fills = f;
     }
     if ("strokes" in n) { const s = darken(n.strokes); if (s) n.strokes = s; }
+    if (darkenEffects(n, swap)) rebound++;
   }
   // Nền khung ngoài cùng là nền trang tối (#1C1210), kể cả khi khung gốc dùng màu chưa gắn biến
   const canvas = AD["surface/canvas"];
   if (canvas) {
     const c = darkColor["surface/canvas"] || { r: 0, g: 0, b: 0 };
     copy.fills = [figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: c.r, g: c.g, b: c.b } }, "color", canvas)];
+  }
+  // Nhóm Surface ("Nền", mục 01 Color) ở bản tối. Chỉ sửa nhóm này, không đụng component hay nhóm khác.
+  const surfaceGroup = copy.findOne((n) => n.name === "Group surface" && "fills" in n);
+  if (surfaceGroup) {
+    // 1. Nền khung nhóm không gắn biến nên hiện xám #444 mặc định: lấy đúng nền của nhóm bên cạnh (đã đổi sang tối)
+    const sibling = surfaceGroup.parent && surfaceGroup.parent.children.find((n) => n !== surfaceGroup && /^Group /.test(n.name) && "fills" in n);
+    surfaceGroup.fills = sibling && Array.isArray(sibling.fills) ? sibling.fills : [];
+    // 2. Thẻ màu ghi mã của bản sáng (chữ dựng sẵn, không gắn biến): ghi lại theo màu bản tối của token
+    const hexA = (name) => { const r = PRIMITIVES.find((x) => x[0] === name); return r ? { hex: r[1].toUpperCase(), a: r[2] } : null; };
+    let fixedText = 0;
+    for (const meta of surfaceGroup.findAll((n) => n.name === "Meta")) {
+      const tx = meta.findAll((n) => n.type === "TEXT");
+      if (!tx[0]) continue;
+      const info = TOKEN_DATA.semantic.find((s) => s.name === "surface/" + tx[0].characters.trim());
+      const d = info && hexA(info.dark);
+      if (!d) continue;
+      const alpha = d.a != null && d.a < 1;
+      const rgb = "rgb(" + [1, 3, 5].map((i) => parseInt(d.hex.slice(i, i + 2), 16)).join(" ") + " / " + d.a + ")";
+      for (const t of tx.slice(1)) {
+        if (t.getRangeAllFontNames(0, t.characters.length).some((f) => missingFonts.has(f.family + "|" + f.style))) continue;
+        let s = t.characters;
+        s = s.replace(/#[0-9A-Fa-f]{6}( \d+%)?/, d.hex + (alpha ? " " + Math.round(d.a * 100) + "%" : ""));
+        if (alpha) s = s.replace(/rgb\([^)]*\)/, rgb);
+        if (s !== t.characters) { t.characters = s; fixedText++; }
+      }
+    }
+    log.push("~ " + DARK_FRAME + " › Group surface: nền theo nhóm bên cạnh, " + fixedText + " dòng mã màu → bản tối");
   }
   // Màu chưa gắn biến (dựng tay/MCP từ trước) không tự đổi sang tối được: đếm để biết còn bao nhiêu chỗ cần gắn biến
   let raw = 0;
@@ -1953,6 +2166,359 @@ const showReport = (text, tokens) => {
   figma.ui.onmessage = (m) => { if (m === "close") figma.closePlugin(); };
 };
 
-main()
+// ---------- Bản sáng cho các màn (lệnh menu "Tạo bản sáng cho các màn") ----------
+// Trang "Mobile" có section "Dark mode" (nằm trong section "Setting theme") chứa toàn bộ màn ở giao diện tối.
+// Lệnh này sao chép nguyên section đó ra một section mới đặt bên phải các section hiện có, rồi đổi màu sang bản sáng.
+// Bản tối không bị sửa. Section "Light mode" dựng tay sẵn có trên trang cũng không bị đụng tới:
+// khi chạy lại, plugin chỉ xóa section do chính nó tạo (đánh dấu bằng pluginData).
+const DARK_SECTION_ID = "145:11398"; // section "Dark mode" trong file GeoAgent, trang Mobile (47:561)
+const DARK_SECTION_NAME = "Dark mode";
+const LIGHT_SECTION = "Light mode (từ Dark mode)";
+const LIGHT_MARK = "geoagent-light-copy";
+
+async function buildLightScreens() {
+  // 1. Section nguồn: đang chọn một khung/section thì lấy nó; không thì tìm section "Dark mode"
+  let src = figma.currentPage.selection.length === 1 ? figma.currentPage.selection[0] : null;
+  if (!src || !("clone" in src)) src = await figma.getNodeByIdAsync(DARK_SECTION_ID).catch(() => null);
+  if (!src || src.removed) {
+    for (const p of figma.root.children) {
+      await p.loadAsync();
+      src = p.findOne((n) => n.type === "SECTION" && n.name === DARK_SECTION_NAME);
+      if (src) break;
+    }
+  }
+  if (!src) throw new Error('Không thấy section "' + DARK_SECTION_NAME + '". Chọn section/khung bản tối rồi chạy lại.');
+  let page = src;
+  while (page.type !== "PAGE") page = page.parent;
+  await figma.setCurrentPageAsync(page);
+  for (const old of page.children.filter((n) => n.getPluginData(LIGHT_MARK) === "1")) old.remove();
+  const sources = [src];
+
+  // 2. Bảng tra màu
+  const cols = await figma.variables.getLocalVariableCollectionsAsync();
+  const all = await figma.variables.getLocalVariablesAsync();
+  const inCol = (c) => (c ? Object.fromEntries(all.filter((v) => v.variableCollectionId === c.id).map((v) => [v.name, v])) : {});
+  const aliasCol = findCol(cols, "alias"), compCol = findCol(cols, "component"), globalCol = findCol(cols, "global");
+  const A = inCol(aliasCol), C = inCol(compCol);
+  const darkCols = cols.filter((c) => Object.values(DARK_COL).includes(c.name));
+  const darkColIds = new Set(darkCols.map((c) => c.id));
+  const globalById = new Map(all.filter((v) => globalCol && v.variableCollectionId === globalCol.id).map((v) => [v.id, v.name]));
+  const prim = Object.fromEntries(PRIMITIVES.map(([name, hex, a]) => [name, { hex: hex.toLowerCase(), a: a == null ? null : a }]));
+  const semInfo = Object.fromEntries(TOKEN_DATA.semantic.map((s) => [s.name, s]));
+  const compAlias = Object.fromEntries((TOKEN_DATA.component || []).map((c) => [c.name, c.alias]));
+  const lightOf = (aliasName) => { const s = semInfo[aliasName]; return s ? prim[s.light] : null; };
+  // Biến bản tối (id) → biến bản sáng cùng tên ở bộ Alias / Component
+  const swap = {};
+  for (const v of all) {
+    if (!darkColIds.has(v.variableCollectionId)) continue;
+    const isComp = darkCols.find((c) => c.id === v.variableCollectionId).name === DARK_COL.component;
+    const target = isComp ? C[v.name] : A[v.name];
+    if (target) swap[v.id] = { v: target, c: lightOf(isComp ? compAlias[v.name] : v.name) };
+  }
+  // Màu gốc của bản tối (hex + alpha) → các vai trò dùng màu đó ở bản tối
+  const key = (hex, a) => hex.toLowerCase() + "|" + (a == null || a >= 0.995 ? 1 : Math.round(a * 100));
+  const byDark = {};
+  for (const s of TOKEN_DATA.semantic) {
+    const p = prim[s.dark];
+    if (!p || !A[s.name]) continue;
+    (byDark[key(p.hex, p.a)] = byDark[key(p.hex, p.a)] || []).push(s.name);
+  }
+  const toHex = (c) => "#" + [c.r, c.g, c.b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+
+  // Một màu tối có thể ứng với nhiều vai trò (vd. dusk/900 vừa là nền sidebar vừa là nền thẻ). Chọn theo loại nét
+  // (chữ/icon, viền, nền) và theo vùng chứa node (sidebar/đăng nhập hay vùng nội dung).
+  const INK = /^(text\/|sidebar\/on-frame|avatar\/.*-fg$|brand\/gold-ink$|state\/focus$)/;
+  const LINE = /^(border\/|sidebar\/frame-edge$|sidebar\/divider$|state\/focus$)/;
+  const SURF_RE = /card|thẻ|menu|popup|dialog|hộp thoại|sheet|composer|message|bubble|tin nhắn|header|web|table|bảng|tooltip|quote/i;
+  const FRAME_RE = /sidebar|drawer|ngăn kéo|danh sách hội thoại|conversation|search|tìm|login|đăng nhập|brand|rail|filter|user/i;
+  // Tên cả màn ("Sidebar Screen …") không tính là vùng: màn đó có cả ngăn kéo lẫn vùng chat phía sau.
+  // Riêng màn đăng nhập thì cả nền là màu khung (đỏ ở bản sáng).
+  // Màn đăng nhập: cả màn là nền khung (đỏ ở bản sáng), kể cả thanh trạng thái và thanh home; chỉ thẻ chào mừng là vùng nội dung.
+  const LOGIN_RE = /login|loading|đăng nhập/i; // màn tải nằm chung lớp nền đỏ với màn đăng nhập (Root.jsx, bg-frame)
+  const zoneOf = (n) => {
+    let screen = null;
+    for (let p = n; p && p.type !== "PAGE"; p = p.parent) if (/screen|màn/i.test(p.name)) { screen = p; break; }
+    const login = screen && LOGIN_RE.test(screen.name);
+    for (let p = n; p && p.type !== "PAGE"; p = p.parent) {
+      if (/screen|màn/i.test(p.name) && !LOGIN_RE.test(p.name)) continue;
+      if (login && /header|bottom ?nav|status/i.test(p.name)) return "frame";
+      if (SURF_RE.test(p.name)) return "surface";
+      if (FRAME_RE.test(p.name)) return "frame";
+    }
+    return "surface";
+  };
+  const isIcon = (n) => { for (let p = n; p && p.type !== "PAGE"; p = p.parent) if (/^icon|\bicon\b/i.test(p.name)) return true; return false; };
+  const kindOf = (n, prop) => {
+    if (n.type === "TEXT") return "ink";
+    if (["VECTOR", "BOOLEAN_OPERATION", "LINE", "STAR", "POLYGON"].includes(n.type) && isIcon(n)) return "ink";
+    return prop === "strokes" ? "line" : "fill";
+  };
+  const ORDER = ["surface/", "text/", "border/", "brand/", "state/", "avatar/", "sidebar/"];
+  const rank = (name) => { const i = ORDER.findIndex((p) => name.startsWith(p)); return i < 0 ? ORDER.length : i; };
+  const guessed = [];
+  const pick = (cands, n, prop) => {
+    const kind = kindOf(n, prop), zone = zoneOf(n);
+    const byKind = cands.filter((c) => (kind === "ink" ? INK.test(c) : kind === "line" ? LINE.test(c) : !INK.test(c) && !LINE.test(c)));
+    let list = byKind.length ? byKind : cands;
+    const byZone = list.filter((c) => (zone === "frame") === c.startsWith("sidebar/"));
+    if (byZone.length) list = byZone;
+    list = list.slice().sort((a, b) => rank(a) - rank(b));
+    const lights = new Set(list.map((c) => { const l = lightOf(c); return l ? key(l.hex, l.a) : c; }));
+    if (lights.size > 1) guessed.push(n);
+    return list[0];
+  };
+
+  // 3. Sao chép ra cấp trên cùng của trang, đặt bên phải mọi thứ đang có, ngang hàng với bản tối
+  const box = src.absoluteBoundingBox || { x: src.x, y: src.y };
+  const right = Math.max(...page.children.map((n) => (n.absoluteBoundingBox ? n.absoluteBoundingBox.x + n.absoluteBoundingBox.width : n.x + n.width)));
+  const copy = src.clone();
+  page.appendChild(copy);
+  copy.x = right + 400; copy.y = box.y;
+  copy.name = src.type === "SECTION" ? LIGHT_SECTION : src.name;
+  copy.setPluginData(LIGHT_MARK, "1");
+  // Nền section: nền trang sáng (section bản tối thường để nền tối hoặc chưa gắn biến)
+  const canvasLight = lightOf("surface/canvas");
+  if (copy.type === "SECTION" && A["surface/canvas"] && canvasLight) {
+    const c = rgbOf(canvasLight.hex);
+    copy.fills = [figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: c.r, g: c.g, b: c.b } }, "color", A["surface/canvas"])];
+  }
+  const copies = [copy];
+  const section = copy;
+
+  // 4. Bỏ mode Dark đặt riêng trên khung (bản tối dựng bằng mode của bộ Alias)
+  let modesCleared = 0;
+  const colById = new Map(cols.map((c) => [c.id, c]));
+  for (const root of copies) {
+    for (const n of [root, ...("findAll" in root ? root.findAll(() => true) : [])]) {
+      const modes = n.explicitVariableModes;
+      if (!modes) continue;
+      for (const [colId, modeId] of Object.entries(modes)) {
+        const col = colById.get(colId);
+        if (!col || darkColIds.has(colId) || modeId === col.modes[0].modeId) continue;
+        try { n.clearExplicitVariableModeForCollection(col); modesCleared++; } catch (e) { /* node trong instance không đổi được mode */ }
+      }
+    }
+  }
+
+  // 5. Đổi màu: biến tối → biến sáng cùng tên; màu cứng hoặc màu gốc của bản tối → biến vai trò bản sáng
+  const nodes = [];
+  for (const root of copies) nodes.push(root, ...("findAll" in root ? root.findAll(() => true) : []));
+  const fontKeys = new Set(), missingFonts = new Set();
+  for (const t of nodes) {
+    if (t.type !== "TEXT" || !t.characters.length) continue;
+    for (const f of t.getRangeAllFontNames(0, t.characters.length)) {
+      const k = f.family + "|" + f.style;
+      if (fontKeys.has(k)) continue;
+      fontKeys.add(k);
+      try { await figma.loadFontAsync(f); } catch (e) { missingFonts.add(k); }
+    }
+  }
+  const stat = { variable: 0, raw: 0, kept: 0, failed: 0, near: 0, white: 0 };
+  const pathOf = (n) => { const out = []; for (let p = n; p && p !== copy && p.type !== "PAGE"; p = p.parent) out.unshift(p.name); return out.join(" › "); };
+  // Màu cứng không khớp bảng màu tối: gom theo mã để báo cáo (ví dụ đầu tiên của mỗi mã)
+  const keptHex = new Map();
+  const noteKept = (hex, a, n) => {
+    const k = hex.toUpperCase() + (a != null && a < 0.995 ? " " + Math.round(a * 100) + "%" : "");
+    const e = keptHex.get(k) || { count: 0, sample: pathOf(n) };
+    e.count++; keptHex.set(k, e);
+  };
+  // Mã lệch nhẹ so với bảng màu tối (dựng tay, chọn màu bằng mắt): khớp màu gần nhất nếu cách ≤ 16/255 mỗi kênh tổng hợp
+  const darkKeys = Object.keys(byDark).map((k) => { const [h, a] = k.split("|"); return { k, h, a, rgb: [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) }; });
+  const nearest = (hex, a) => {
+    const ab = a == null || a >= 0.995 ? "1" : String(Math.round(a * 100));
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    let best = null, bd = 17;
+    for (const d of darkKeys) {
+      if (d.a !== ab && d.a !== "1") continue;
+      const dist = Math.hypot(rgb[0] - d.rgb[0], rgb[1] - d.rgb[1], rgb[2] - d.rgb[2]);
+      if (dist < bd) { bd = dist; best = d.k; }
+    }
+    return best ? byDark[best] : null;
+  };
+  // Một màu (biến hoặc mã) → { v: biến sáng, c: {hex, a} màu sáng, alphaFromToken } hoặc null nếu không thuộc bảng màu tối
+  const resolve = (vid, color, opacity, n, prop) => {
+    const s = vid && swap[vid];
+    if (s) return { v: s.v, c: s.c, fromVar: true };
+    let hex, a;
+    if (vid) {
+      const pn = globalById.get(vid);
+      if (!pn || !prim[pn]) return null; // biến sáng hoặc biến khác: giữ nguyên
+      hex = prim[pn].hex; a = prim[pn].a;
+    } else { hex = toHex(color); a = opacity; }
+    // Logo (màu thương hiệu giống nhau ở hai giao diện) và trang web nhúng (luôn hiển thị giao diện sáng): giữ nguyên
+    for (let p = n; p && p !== copy && p.type !== "PAGE"; p = p.parent) if (/logo|iframe|embedded page/i.test(p.name)) return null;
+    const exact = byDark[key(hex, a)];
+    let cands = exact || byDark[key(hex, 1)];
+    // Chữ / icon trắng trên nền tối (giờ, thanh trạng thái, icon): ở bản tối nghĩa là chữ chính (dusk/50) → bản sáng dùng chữ chính.
+    // Khối nền màu trắng thì giữ nguyên.
+    // Vai trò chọn thẳng, không đoán: vùng khung (sidebar, màn đăng nhập) → sidebar/on-frame, còn lại → text/ink.
+    // Thanh home của màn đăng nhập (khung trắng nhỏ trên nền đỏ) cũng tính vào đây.
+    let role = null;
+    if (!cands && !vid && hex === "#ffffff" && (a == null || a >= 0.995)
+      && (["TEXT", "VECTOR", "BOOLEAN_OPERATION", "LINE", "STAR", "POLYGON", "ELLIPSE"].includes(n.type)
+        || (isIcon(n) && n.width <= 48 && n.height <= 48) // khung icon nhỏ tô trắng (icon thanh trạng thái)
+        || (zoneOf(n) === "frame" && n.height <= 8))) { // thanh home trên nền khung
+      role = zoneOf(n) === "frame" ? "sidebar/on-frame" : "text/ink";
+      stat.white++;
+    }
+    if (!role) {
+      if (!cands && !vid) { cands = nearest(hex, a); if (cands) stat.near++; }
+      if (!cands) { if (!vid) noteKept(hex, a, n); return vid ? null : { kept: true }; }
+      role = pick(cands, n, prop);
+    }
+    const l = lightOf(role);
+    if (!l || !A[role]) return null;
+    // Màu tối có alpha riêng (vd. scrim đen 55%) thì lấy alpha của bản sáng; còn lại giữ độ mờ của lớp
+    return { v: A[role], c: l, alphaFromToken: !!exact && a != null && a < 0.995 };
+  };
+  const lighten = (paints, n, prop) => {
+    if (!Array.isArray(paints)) return null;
+    let changed = false;
+    const out = paints.map((p) => {
+      if (p.type === "SOLID") {
+        const r = resolve(p.boundVariables?.color?.id, p.color, p.opacity, n, prop);
+        if (!r) return p;
+        if (r.kept) { stat.kept++; return p; }
+        changed = true; r.fromVar ? stat.variable++ : stat.raw++;
+        const c = r.c ? rgbOf(r.c.hex) : p.color;
+        const opacity = r.c && r.c.a != null ? r.c.a : r.alphaFromToken ? 1 : (p.opacity == null ? 1 : p.opacity);
+        // Gắn biến có thể đặt lại độ mờ theo biến (thường 100%): gán lại độ mờ của lớp, không thì lớp phủ mờ thành lớp đặc
+        const bound = figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: c.r, g: c.g, b: c.b }, opacity, visible: p.visible !== false }, "color", r.v);
+        return Object.assign({}, bound, { opacity, blendMode: p.blendMode || "NORMAL" });
+      }
+      if (/^GRADIENT_/.test(p.type)) {
+        // Dải chuyển màu (vd. dải mờ dưới header chat): đổi từng điểm màu, giữ alpha của điểm
+        let any = false;
+        const stops = p.gradientStops.map((st) => {
+          const r = resolve(st.boundVariables?.color?.id, st.color, st.color.a, n, prop);
+          if (!r || r.kept || !r.c) return st;
+          any = true;
+          const c = rgbOf(r.c.hex);
+          return { position: st.position, color: { r: c.r, g: c.g, b: c.b, a: st.color.a }, boundVariables: { color: { type: "VARIABLE_ALIAS", id: r.v.id } } };
+        });
+        if (!any) return p;
+        changed = true; stat.raw++;
+        return Object.assign({}, p, { gradientStops: stops });
+      }
+      return p;
+    });
+    return changed ? out : null;
+  };
+  // Gán màu; điểm gradient không nhận biến thì gán lại chỉ bằng màu sáng
+  const plain = (ps) => ps.map((p) => (p.gradientStops ? Object.assign({}, p, { gradientStops: p.gradientStops.map((st) => ({ position: st.position, color: st.color })) }) : p));
+  const assign = (set, ps) => { try { set(ps); } catch (e) { try { set(plain(ps)); } catch (e2) { stat.failed++; } } };
+  for (const n of nodes) {
+    if (n.removed) continue;
+    if (n.type === "TEXT" && n.fills === figma.mixed) {
+      if (n.getRangeAllFontNames(0, n.characters.length).some((f) => missingFonts.has(f.family + "|" + f.style))) continue;
+      for (const seg of n.getStyledTextSegments(["fills"])) { const f = lighten(seg.fills, n, "fills"); if (f) assign((ps) => n.setRangeFills(seg.start, seg.end, ps), f); }
+    } else if ("fills" in n) {
+      const f = lighten(n.fills, n, "fills"); if (f) assign((ps) => { n.fills = ps; }, f);
+    }
+    if ("strokes" in n) { const s = lighten(n.strokes, n, "strokes"); if (s) assign((ps) => { n.strokes = ps; }, s); }
+  }
+
+  // 5b. Màn đăng nhập: đặt lại màu theo vai trò trong app (Root.jsx + Welcome.jsx), bất kể bản tối gắn biến nào.
+  // Ở bản tối nền thẻ và nền sidebar cùng một màu (#2A1A17) nên thẻ hay bị gắn nhầm biến sidebar → bản sáng thành thẻ đỏ.
+  //   Nền màn, Header, Body, BottomNav: sidebar/bg (đỏ) · chữ/icon/thanh home trên nền đó: sidebar/text
+  //   Welcome Card: login-card/bg · tiêu đề: login-card/text · chữ khác: login-card/text-muted · đường kẻ: login-card/divider
+  //   Giữ nguyên: nút Đăng nhập (instance), logo, ảnh, tai thỏ (đen)
+  const roleVar = (name) => C[name] || A[name] || null;
+  const roleColor = (name) => lightOf(compAlias[name] || name);
+  const solidOf = (name, opacity) => {
+    const v = roleVar(name), l = roleColor(name);
+    if (!v || !l) return null;
+    const c = rgbOf(l.hex);
+    const o = opacity == null ? 1 : opacity;
+    return Object.assign({}, figma.variables.setBoundVariableForPaint({ type: "SOLID", color: { r: c.r, g: c.g, b: c.b }, opacity: o }, "color", v), { opacity: o });
+  };
+  const recolor = (n, prop, name) => {
+    const ps = n[prop];
+    if (!Array.isArray(ps) || !ps.some((p) => p.type === "SOLID")) return false;
+    const out = ps.map((p) => (p.type === "SOLID" ? solidOf(name, p.opacity) || p : p));
+    assign((x) => { n[prop] = x; }, out);
+    return true;
+  };
+  const isBlack = (n) => Array.isArray(n.fills) && n.fills.some((p) => p.type === "SOLID" && !p.boundVariables?.color && toHex(p.color) === "#000000");
+  const keepLogin = (n) => { for (let p = n; p; p = p.parent) { if (p.type === "INSTANCE" || /logo|button|gotix|image|ảnh/i.test(p.name)) return true; if (/screen/i.test(p.name)) break; } return false; };
+  let loginFixed = 0;
+  const loginScreens = copy.findAll((n) => n.type === "FRAME" && /screen/i.test(n.name) && LOGIN_RE.test(n.name));
+  for (const scr of loginScreens) {
+    recolor(scr, "fills", "sidebar/bg");
+    const card = scr.findOne((n) => /welcome card|card/i.test(n.name));
+    for (const n of scr.findAll(() => true)) {
+      if (keepLogin(n) || isBlack(n)) continue;
+      let inCard = false;
+      for (let p = n; p && p !== scr; p = p.parent) if (p === card) { inCard = true; break; }
+      if (n === card) { recolor(n, "fills", "login-card/bg"); recolor(n, "strokes", "login-card/divider"); continue; }
+      if (inCard) {
+        if (n.type === "TEXT") {
+          const size = n.fontSize === figma.mixed ? 0 : n.fontSize;
+          const biggest = Math.max(...card.findAll((x) => x.type === "TEXT").map((x) => (x.fontSize === figma.mixed ? 0 : x.fontSize)));
+          recolor(n, "fills", size === biggest ? "login-card/text" : "login-card/text-muted");
+        } else {
+          if ("strokes" in n) recolor(n, "strokes", "login-card/divider");
+          if (n.type === "LINE" || (n.height <= 1 && n.width > 40)) recolor(n, "fills", "login-card/divider");
+          else if ("fills" in n && n.type === "FRAME" && n.width > 200 && n.height > 40) recolor(n, "fills", "login-card/bg");
+        }
+        continue;
+      }
+      // Ngoài thẻ: khung lớn là nền; chữ, icon, thanh home là chữ trên nền khung
+      const leaf = !("children" in n) || n.children.length === 0;
+      const ink = n.type === "TEXT" || ["VECTOR", "BOOLEAN_OPERATION", "LINE", "STAR", "POLYGON", "ELLIPSE"].includes(n.type) || (leaf && n.height <= 8); // thanh home
+      if (ink) { recolor(n, "fills", "sidebar/text"); if (n.type !== "FRAME") recolor(n, "strokes", "sidebar/text"); }
+      else if (n.type === "FRAME" && n.width >= 300) recolor(n, "fills", "sidebar/bg");
+    }
+    loginFixed++;
+  }
+
+  // 6. Tên khung và nhãn: (dark)/(tối) → (light)/(sáng). Chữ trong giao diện (instance) giữ nguyên.
+  const inInstance = (n) => { for (let p = n.parent; p && p.type !== "PAGE"; p = p.parent) if (p.type === "INSTANCE") return true; return false; };
+  const relabel = (s) => s.replace(/\(dark\)/gi, "(light)").replace(/\(tối\)/g, "(sáng)").replace(/\bDark\b/g, "Light").replace(/\bdark\b/g, "light").replace(/Giao diện tối/g, "Giao diện sáng");
+  let renamed = 0;
+  for (const n of nodes) {
+    if (n.removed || n === copy || inInstance(n)) continue;
+    const name = relabel(n.name);
+    if (name !== n.name) { n.name = name; renamed++; }
+    if (n.type === "TEXT" && /\((tối|dark)\)|Giao diện tối|dark mode/i.test(n.characters)
+      && !n.getRangeAllFontNames(0, n.characters.length).some((f) => missingFonts.has(f.family + "|" + f.style))) {
+      n.characters = relabel(n.characters).replace(/dark mode/gi, "light mode");
+    }
+  }
+
+  figma.viewport.scrollAndZoomIntoView([section]);
+  const path = (n) => { const out = []; for (let p = n; p && p !== section; p = p.parent) out.unshift(p.name); return out.join(" › "); };
+  const lines = [
+    "GeoAgent — bản sáng cho trang \"" + page.name + "\"",
+    "Đã sao chép \"" + src.name + "\" (" + (copy.findAll ? copy.findAll((n) => n.type === "FRAME" && n.parent === copy).length : 1) + " khung) thành \"" + copy.name + "\", đặt bên phải các section hiện có.",
+    "✓ " + stat.variable + " màu gắn biến tối → biến sáng cùng tên",
+    "✓ " + stat.raw + " màu cứng / màu gốc bản tối → biến vai trò bản sáng",
+    (modesCleared ? "✓ " : "• ") + modesCleared + " khung bỏ mode Dark đặt riêng",
+    "• " + renamed + " tên lớp đổi (dark/tối → light/sáng)",
+  ];
+  if (loginFixed) lines.push("✓ " + loginFixed + " màn đăng nhập/tải: đặt lại màu theo vai trò (nền đỏ sidebar/bg, thẻ trắng login-card/*)");
+  if (stat.failed) lines.push("✗ " + stat.failed + " lớp không đổi được màu (khóa trong instance)");
+  if (stat.white) lines.push("✓ " + stat.white + " chữ/icon trắng → chữ chính bản sáng (text/ink, trên sidebar là sidebar/on-frame)");
+  if (stat.near) lines.push("✓ " + stat.near + " màu cứng lệch nhẹ so với bảng màu tối → khớp màu gần nhất");
+  if (stat.kept) {
+    lines.push("• " + stat.kept + " màu cứng không thuộc bảng màu tối, giữ nguyên. Theo mã (số lần · ví dụ):");
+    for (const [k, e] of [...keptHex].sort((x, y) => y[1].count - x[1].count).slice(0, 25)) lines.push("   " + k + " · " + e.count + " · " + e.sample);
+  }
+  if (guessed.length) {
+    lines.push("• " + guessed.length + " chỗ một màu tối ứng với nhiều vai trò, đã chọn theo loại nét và vùng chứa; nên xem lại:");
+    const g = new Map();
+    for (const n of guessed) { const k = path(n); g.set(k, (g.get(k) || 0) + 1); }
+    for (const [k, c] of [...g].slice(0, 20)) lines.push("   - " + k + (c > 1 ? " (×" + c + ")" : ""));
+  }
+  if (missingFonts.size) lines.push("• Thiếu font: " + [...missingFonts].join(", ") + " (chữ nhiều màu dùng font này giữ nguyên)");
+  return lines.join("\n");
+}
+
+const run = figma.command === "light-screens"
+  ? buildLightScreens().then((report) => ({ report }))
+  : figma.command === "sync-styles"
+  ? syncShadows().then(syncTypography).then(async () => ({ report: "Đồng bộ đổ bóng và kiểu chữ xong.\n" + log.join("\n"), tokens: await exportTokens() }))
+  : main();
+run
   .then((r) => showReport(r.report, r.tokens))
   .catch((e) => showReport("Lỗi: " + (e && e.message ? e.message : e) + "\n\nĐã làm: " + (log.join(" · ") || "chưa có")));

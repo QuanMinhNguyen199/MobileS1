@@ -766,6 +766,120 @@
             "figma": "alpha/black-a55"
           }
         }
+      },
+      "warm-950-a05": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1137,
+            0.0784,
+            0.0863
+          ],
+          "alpha": 0.05,
+          "hex": "#1d1416"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-warm-950-a05",
+            "figma": "alpha/warm-950-a05"
+          }
+        }
+      },
+      "warm-950-a08": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1137,
+            0.0784,
+            0.0863
+          ],
+          "alpha": 0.08,
+          "hex": "#1d1416"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-warm-950-a08",
+            "figma": "alpha/warm-950-a08"
+          }
+        }
+      },
+      "warm-950-a18": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1137,
+            0.0784,
+            0.0863
+          ],
+          "alpha": 0.18,
+          "hex": "#1d1416"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-warm-950-a18",
+            "figma": "alpha/warm-950-a18"
+          }
+        }
+      },
+      "red-990-a35": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1569,
+            0.0157,
+            0.0235
+          ],
+          "alpha": 0.35,
+          "hex": "#280406"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-red-990-a35",
+            "figma": "alpha/red-990-a35"
+          }
+        }
+      },
+      "black-a28": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.28,
+          "hex": "#000000"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-black-a28",
+            "figma": "alpha/black-a28"
+          }
+        }
+      },
+      "black-a36": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.36,
+          "hex": "#000000"
+        },
+        "$extensions": {
+          "geoagent": {
+            "css": "--alpha-black-a36",
+            "figma": "alpha/black-a36"
+          }
+        }
       }
     }
   },
@@ -1392,6 +1506,56 @@
             "css": "--avatar-frame-bg",
             "figma": "avatar/frame-bg",
             "dark": "{global.alpha.warm-25-a16}"
+          }
+        }
+      }
+    },
+    "shadow": {
+      "soft": {
+        "$type": "color",
+        "$value": "{global.alpha.warm-950-a05}",
+        "$description": "Màu bóng nhẹ (bóng tin bot). Giao diện tối dùng đen đậm hơn để bóng còn thấy được trên nền tối",
+        "$extensions": {
+          "geoagent": {
+            "css": "--shadow-color-soft",
+            "figma": "shadow/soft",
+            "dark": "{global.alpha.black-a28}"
+          }
+        }
+      },
+      "medium": {
+        "$type": "color",
+        "$value": "{global.alpha.warm-950-a08}",
+        "$description": "Màu bóng vừa (ô soạn tin, nút nổi, menu)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--shadow-color-medium",
+            "figma": "shadow/medium",
+            "dark": "{global.alpha.black-a36}"
+          }
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{global.alpha.warm-950-a18}",
+        "$description": "Màu bóng đậm (ngăn kéo trên điện thoại)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--shadow-color-strong",
+            "figma": "shadow/strong",
+            "dark": "{global.alpha.black-a55}"
+          }
+        }
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{global.alpha.red-990-a35}",
+        "$description": "Màu bóng thẻ đăng nhập trên nền đỏ",
+        "$extensions": {
+          "geoagent": {
+            "css": "--shadow-color-card",
+            "figma": "shadow/card",
+            "dark": "{global.alpha.black-a55}"
           }
         }
       }
@@ -2762,13 +2926,110 @@
       }
     }
   },
+  "font": {
+    "$description": "Tầng gốc của kiểu chữ: họ font, cỡ chữ, độ đậm. Kiểu chữ (typography) trỏ về đây; line-height và letter-spacing nằm riêng trong từng kiểu chữ.",
+    "family": {
+      "body": {
+        "$type": "fontFamily",
+        "$value": "Inter",
+        "$description": "Font nội dung",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-family-body",
+            "figma": "font/family/body",
+            "stack": "Inter, Roboto, \"Segoe UI\", system-ui, sans-serif"
+          }
+        }
+      },
+      "heading": {
+        "$type": "fontFamily",
+        "$value": "Plus Jakarta Sans",
+        "$description": "Font tiêu đề, tên sản phẩm",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-family-heading",
+            "figma": "font/family/heading",
+            "stack": "\"Plus Jakarta Sans\", Inter, system-ui, sans-serif"
+          }
+        }
+      }
+    },
+    "size": {
+      "13": {
+        "$type": "dimension",
+        "$value": "13px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-13",
+            "figma": "font/size/13"
+          }
+        }
+      },
+      "15": {
+        "$type": "dimension",
+        "$value": "15px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-15",
+            "figma": "font/size/15"
+          }
+        }
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-16",
+            "figma": "font/size/16"
+          }
+        }
+      },
+      "22": {
+        "$type": "dimension",
+        "$value": "22px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-22",
+            "figma": "font/size/22"
+          }
+        }
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Chữ thường",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-weight-regular",
+            "figma": "font/weight/regular",
+            "figmaStyle": "Regular"
+          }
+        }
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Tiêu đề, nút",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-weight-semibold",
+            "figma": "font/weight/semibold",
+            "figmaStyle": "Semi Bold"
+          }
+        }
+      }
+    }
+  },
   "typography": {
     "display": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 600,
-        "fontSize": "22px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.22}",
         "lineHeight": 1.25
       },
       "$description": "Tiêu đề thẻ đăng nhập",
@@ -2783,9 +3044,9 @@
     "wordmark": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Plus Jakarta Sans",
-        "fontWeight": 600,
-        "fontSize": "16px",
+        "fontFamily": "{font.family.heading}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.16}",
         "lineHeight": "20px",
         "letterSpacing": "-0.01em"
       },
@@ -2801,9 +3062,9 @@
     "title": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 600,
-        "fontSize": "16px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.16}",
         "lineHeight": 1.25
       },
       "$description": "Tên hội thoại trên header",
@@ -2818,9 +3079,9 @@
     "message-heading": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 600,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.15}",
         "lineHeight": 1.375
       },
       "$description": "Tiêu đề trong câu trả lời",
@@ -2835,9 +3096,9 @@
     "message": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 400,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.15}",
         "lineHeight": 1.6
       },
       "$description": "Nội dung câu trả lời của bot",
@@ -2852,9 +3113,9 @@
     "bubble": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 400,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.15}",
         "lineHeight": 1.5
       },
       "$description": "Bong bóng tin của người dùng",
@@ -2869,9 +3130,9 @@
     "input": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 400,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.15}",
         "lineHeight": 1.45
       },
       "$description": "Ô soạn tin",
@@ -2886,9 +3147,9 @@
     "button": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 600,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.15}",
         "lineHeight": "20px"
       },
       "$description": "Chữ nút chính",
@@ -2903,9 +3164,9 @@
     "small": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 400,
-        "fontSize": "13px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.13}",
         "lineHeight": "18px"
       },
       "$description": "Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi",
@@ -2920,9 +3181,9 @@
     "sidebar-touch": {
       "$type": "typography",
       "$value": {
-        "fontFamily": "Inter",
-        "fontWeight": 400,
-        "fontSize": "15px",
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.15}",
         "lineHeight": "20px"
       },
       "$description": "Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse)",
@@ -2953,16 +3214,7 @@
       "$type": "shadow",
       "$value": [
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1137,
-              0.0784,
-              0.0863
-            ],
-            "alpha": 0.08,
-            "hex": "#1d1416"
-          },
+          "color": "{alias.shadow.medium}",
           "offsetX": "0px",
           "offsetY": "4px",
           "blur": "16px",
@@ -2981,32 +3233,14 @@
       "$type": "shadow",
       "$value": [
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1137,
-              0.0784,
-              0.0863
-            ],
-            "alpha": 0.05,
-            "hex": "#1d1416"
-          },
+          "color": "{alias.shadow.soft}",
           "offsetX": "0px",
           "offsetY": "1px",
           "blur": "2px",
           "spread": "0px"
         },
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1137,
-              0.0784,
-              0.0863
-            ],
-            "alpha": 0.05,
-            "hex": "#1d1416"
-          },
+          "color": "{alias.shadow.soft}",
           "offsetX": "0px",
           "offsetY": "6px",
           "blur": "16px",
@@ -3025,16 +3259,7 @@
       "$type": "shadow",
       "$value": [
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1137,
-              0.0784,
-              0.0863
-            ],
-            "alpha": 0.08,
-            "hex": "#1d1416"
-          },
+          "color": "{alias.shadow.medium}",
           "offsetX": "0px",
           "offsetY": "2px",
           "blur": "8px",
@@ -3053,16 +3278,7 @@
       "$type": "shadow",
       "$value": [
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1569,
-              0.0157,
-              0.0235
-            ],
-            "alpha": 0.35,
-            "hex": "#280406"
-          },
+          "color": "{alias.shadow.card}",
           "offsetX": "0px",
           "offsetY": "24px",
           "blur": "60px",
@@ -3081,16 +3297,7 @@
       "$type": "shadow",
       "$value": [
         {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.1137,
-              0.0784,
-              0.0863
-            ],
-            "alpha": 0.18,
-            "hex": "#1d1416"
-          },
+          "color": "{alias.shadow.strong}",
           "offsetX": "8px",
           "offsetY": "0px",
           "blur": "32px",

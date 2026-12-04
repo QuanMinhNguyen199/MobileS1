@@ -66,12 +66,41 @@ Class không đổi: `bg-brand` tự là đỏ sáng hơn khi tối. Component k
 |---|---|
 | Biến Component `button-primary/bg`, `composer/send-icon`… | `bg-button-primary-bg`, `text-composer-send-icon` (thay `/` bằng `-`) |
 | Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component) | `bg-brand`, `text-ink-2` (tên sau dấu `/`) |
+| Biến `font/family/body`, `font/family/heading` | `var(--font-family-body)`, `font-heading` (họ font) |
+| Biến `font/size/15`, `font/weight/semibold`… | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`) |
 | Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input` | `text-message`, `text-bubble`, `text-input` |
 | `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading` | `text-display`, `text-title`, `text-message-heading` |
 | `Heading/Brand`, `Label/Button`, `Body/Small` | `font-heading text-wordmark`, `text-button`, `text-small` |
 | `Body/Default`, `Caption/Default` | `text-sm`, `text-xs` (Tailwind sẵn có) |
 | Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer` | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer` |
 | Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer` | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer` |
+| Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color) | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)` |
+
+### Đổ bóng
+
+Offset, blur, spread nằm trong Effect Style (Figma) và `shadow` trong JSON. Riêng màu bóng là biến Alias `shadow/*`
+có bản sáng và bản tối (bóng tối dùng đen đậm hơn để còn thấy trên nền tối). Mỗi lớp bóng trong JSON trỏ màu về
+alias, ví dụ `"color": "{alias.shadow.medium}"`, và sinh ra `--shadow-composer: 0 4px 16px var(--shadow-color-medium)`.
+Biến `shadow/*` không sinh class màu (`bg-…`, `text-…`).
+
+Trong Figma, lệnh plugin **Đồng bộ đổ bóng và kiểu chữ** tạo biến `shadow/*` (và màu gốc alpha còn thiếu), gắn màu vào từng
+Effect Style, đổi màu bóng sang biến tối trong khung "GeoAgent DS · Dark" nếu có, rồi mở báo cáo kèm tokens.json.
+Lệnh **Dựng design system** cũng chạy bước này.
+### Kiểu chữ
+
+Hai tầng, giống màu:
+
+| Tầng | JSON | Figma | CSS |
+|---|---|---|---|
+| Gốc | `font.family.*`, `font.size.*`, `font.weight.*` | biến `font/*` trong bộ **GeoAgent / Typography** | `--font-family-body`, `--font-size-15`, `--font-weight-semibold` |
+| Kiểu chữ | `typography.message`: `"fontSize": "{font.size.15}"`… | Text Style `Body/Message`, gắn biến họ font, cỡ, độ đậm | `--text-message: var(--font-size-15)` → class `text-message` |
+
+- Line-height và letter-spacing nằm trong từng kiểu chữ, không thành biến: code dùng tỉ lệ (1.6, 1.375…), còn biến
+  line-height của Figma chỉ nhận px nên sẽ ra số lẻ (20.625px).
+- Đổi font cho dự án khác: sửa `font.family.*` (cả `$extensions.geoagent.stack` là chuỗi font dự phòng trong CSS).
+- Text Style khác (Body/Default, Caption/…) chưa có cỡ chữ trong token: plugin chỉ gắn họ font.
+- Lệnh plugin ghi Text Style theo file token (cỡ, line-height, letter-spacing), rồi gắn biến. Sửa trong Figma thì
+  xuất lại tokens.json như màu.
 
 Mô tả của từng component trong Figma ghi sẵn cách gọi component React và class cần dùng.
 

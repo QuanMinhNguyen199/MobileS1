@@ -53,6 +53,7 @@ for (const [p, tok] of prim) {
 out();
 out("  /* Tầng 2 · Alias: vai trò, luôn trỏ về global; có bản sáng và bản tối. */");
 const semNames = [];
+const shadowColorNames = new Set(); // alias shadow/*: chỉ dùng trong --shadow-*, không sinh class bg-/text-
 const darkPairs = []; // [tên biến, primitive sáng, primitive tối]
 const aliasOf = (value, where) => {
   const m = typeof value === "string" && value.match(/^\{(.+)\}$/);
@@ -65,6 +66,7 @@ for (const [p, tok] of sem) {
   const light = aliasOf(tok.$value, p.join("."));
   if (!light) continue;
   semNames.push(name);
+  if (p[1] === "shadow") shadowColorNames.add(name);
   out(`  ${name}: var(${light});${tok.$description ? " /* " + tok.$description + " */" : ""}`);
   const darkRef = tok.$extensions?.geoagent?.dark;
   if (darkRef) { const dark = aliasOf(darkRef, p.join(".") + " (bản tối)"); if (dark && dark !== light) darkPairs.push([name, light, dark]); }
@@ -98,32 +100,68 @@ for (const [p, tok] of comp) {
   compNames.push(name);
   out(`  ${name}: var(${aliasCss.get(m[1])});${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 }
+// Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm. Kiểu chữ (--text-*) trỏ về đây.
+const fontLeaves = leaves(T.font || {}, ["font"]);
+const fontCss = new Map();
+if (fontLeaves.length) { out(); out("  /* Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm (biến font/* trong Figma). */"); }
+for (const [p, tok] of fontLeaves) {
+  const name = cssName(tok, "--font-" + p.slice(1).join("-"));
+  const value = tok.$type === "fontFamily" ? tok.$extensions?.geoagent?.stack || JSON.stringify(tok.$value) : tok.$value;
+  fontCss.set(p.join("."), { name, value: tok.$value });
+  out(`  ${name}: ${value};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
+}
 out("}");
 out();
 
 // ---- Tailwind: class màu bg-*, text-*, border-* cho mọi biến alias và component
 out("@theme inline {");
-for (const name of [...semNames, ...compNames]) out(`  --color-${name.slice(2)}: var(${name});`);
+for (const name of [...semNames, ...compNames]) if (!shadowColorNames.has(name)) out(`  --color-${name.slice(2)}: var(${name});`);
 out("}");
 out();
+
+// ---- Tailwind: họ font (font-body, font-heading) trỏ về biến gốc
+const families = fontLeaves.filter(([p]) => p[1] === "family");
+if (families.length) {
+  out("@theme inline {");
+  for (const [p, tok] of families) out(`  --font-${p.at(-1)}: var(${cssName(tok, "--font-" + p.slice(1).join("-"))});`);
+  out("}");
+  out();
+}
 
 // ---- Tailwind: bo góc, kiểu chữ, độ đậm, đổ bóng
 out("@theme {");
 for (const [p, tok] of leaves(T.radius, ["radius"])) out(`  --radius-${p.at(-1)}: ${tok.$value};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 out();
+// Giá trị trong kiểu chữ: tham chiếu {font...} → var(--font-...), kèm giá trị thật để so (vd. độ đậm 400)
+const fontRef = (v, where) => {
+  const m = typeof v === "string" && v.match(/^\{(font\..+)\}$/);
+  if (!m) return { css: v, value: v };
+  const hit = fontCss.get(m[1]);
+  if (!hit) { errors.push(`${where}: không có ${m[1]}`); return { css: v, value: v }; }
+  return { css: `var(${hit.name})`, value: hit.value };
+};
 for (const [p, tok] of leaves(T.typography, ["typography"])) {
   const k = p.at(-1), v = tok.$value;
-  out(`  --text-${k}: ${v.fontSize};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
+  const size = fontRef(v.fontSize, p.join(".")), weight = fontRef(v.fontWeight, p.join("."));
+  fontRef(v.fontFamily, p.join(".")); // chỉ kiểm tra tham chiếu; họ font dùng qua class font-heading / font mặc định
+  out(`  --text-${k}: ${size.css};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
   out(`  --text-${k}--line-height: ${v.lineHeight};`);
-  if (v.fontWeight && v.fontWeight !== 400) out(`  --text-${k}--font-weight: ${v.fontWeight};`);
+  if (weight.value && weight.value !== 400) out(`  --text-${k}--font-weight: ${weight.css};`);
   if (v.letterSpacing) out(`  --text-${k}--letter-spacing: ${v.letterSpacing};`);
 }
 out();
 for (const [p, tok] of leaves(T.fontWeight || {}, ["fontWeight"])) out(`  --font-weight-${p.at(-1)}: ${tok.$value};`);
 out();
+// Màu bóng trỏ về alias shadow/* (có bản tối) → var(--shadow-color-*); mã màu trực tiếp vẫn nhận (file cũ).
+const shadowColor = (c, where) => {
+  const m = typeof c === "string" && c.match(/^\{(alias\..+)\}$/);
+  if (!m) return colorCss(c, where);
+  if (!aliasCss.has(m[1])) { errors.push(`${where}: không có alias ${m[1]}`); return "transparent"; }
+  return `var(${aliasCss.get(m[1])})`;
+};
 for (const [p, tok] of leaves(T.shadow, ["shadow"])) {
   const layers = (Array.isArray(tok.$value) ? tok.$value : [tok.$value]).map((l) =>
-    [px(l.offsetX), px(l.offsetY), px(l.blur), l.spread && l.spread !== "0px" ? l.spread : null, colorCss(l.color, p.join("."))].filter(Boolean).join(" ")
+    [px(l.offsetX), px(l.offsetY), px(l.blur), l.spread && l.spread !== "0px" ? l.spread : null, shadowColor(l.color, p.join("."))].filter(Boolean).join(" ")
   );
   out(`  --shadow-${p.at(-1)}: ${layers.join(", ")};`);
 }
@@ -160,6 +198,25 @@ const pluginData = {
     desc: tok.$description || "",
   })),
   component: comp.map(([p, tok]) => ({ name: p.slice(1).join("/"), alias: refName(tok.$value, "alias"), css: cssName(tok, "--" + p.slice(1).join("-")), desc: tok.$description || "" })),
+  // Biến kiểu chữ (bộ GeoAgent / Typography) và Text Style gắn vào chúng
+  font: fontLeaves.map(([p, tok]) => ({ name: p.slice(1).join("/"), type: tok.$type === "fontFamily" ? "STRING" : "FLOAT", value: tok.$type === "dimension" ? parseFloat(tok.$value) : tok.$value, css: cssName(tok, "--font-" + p.slice(1).join("-")), desc: tok.$description || "", figmaStyle: tok.$extensions?.geoagent?.figmaStyle })),
+  text: leaves(T.typography, ["typography"]).map(([p, tok]) => {
+    const v = tok.$value, ref = (x) => { const m = typeof x === "string" && x.match(/^\{font\.(.+)\}$/); return m ? m[1].replace(/\./g, "/") : null; };
+    return { figma: tok.$extensions?.geoagent?.figma || p.at(-1), key: p.at(-1), family: ref(v.fontFamily), size: ref(v.fontSize), weight: ref(v.fontWeight), lineHeight: v.lineHeight, letterSpacing: v.letterSpacing || null, desc: tok.$description || "" };
+  }),
+  // Effect Style: mỗi lớp bóng gắn màu vào biến alias shadow/* (bản tối qua mode Dark / bộ Alias Dark)
+  shadows: leaves(T.shadow, ["shadow"]).map(([p, tok]) => ({
+    figma: tok.$extensions?.geoagent?.figma || p.at(-1),
+    desc: tok.$description || "",
+    layers: (Array.isArray(tok.$value) ? tok.$value : [tok.$value]).map((l) => {
+      const n = (d) => parseFloat(d) || 0;
+      const row = { x: n(l.offsetX), y: n(l.offsetY), blur: n(l.blur), spread: n(l.spread) };
+      const alias = refName(l.color, "alias");
+      if (alias) row.alias = alias;
+      else { const c = typeof l.color === "string" ? { hex: l.color } : l.color; row.hex = c.hex.toLowerCase(); row.a = c.alpha ?? 1; }
+      return row;
+    }),
+  })),
 };
 const pluginBlock = `// <token-data> SINH TỰ ĐỘNG bởi npm run tokens từ tokens/geoagent.tokens.json. Không sửa tay.\nconst TOKEN_DATA = ${JSON.stringify(pluginData)};\n// </token-data>`;
 const pluginSrc = fs.existsSync(PLUGIN) ? fs.readFileSync(PLUGIN, "utf8") : null;

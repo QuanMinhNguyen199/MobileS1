@@ -70,6 +70,12 @@
   --alpha-warm-25-a35: rgb(255 247 240 / 0.35);
   --alpha-warm-25-a50: rgb(255 247 240 / 0.5);
   --alpha-black-a55: rgb(0 0 0 / 0.55);
+  --alpha-warm-950-a05: rgb(29 20 22 / 0.05);
+  --alpha-warm-950-a08: rgb(29 20 22 / 0.08);
+  --alpha-warm-950-a18: rgb(29 20 22 / 0.18);
+  --alpha-red-990-a35: rgb(40 4 6 / 0.35);
+  --alpha-black-a28: rgb(0 0 0 / 0.28);
+  --alpha-black-a36: rgb(0 0 0 / 0.36);
 
   /* Tầng 2 · Alias: vai trò, luôn trỏ về global; có bản sáng và bản tối. */
   --brand: var(--red-700); /* Màu thương hiệu: nút chính, nút gửi, chấm danh sách */
@@ -123,6 +129,10 @@
   --avatar-violet-fg: var(--violet-800); /* Avatar sắc 4 (chữ) */
   --avatar-selected-bg: var(--red-150); /* Avatar trong mục sidebar đang chọn */
   --avatar-frame-bg: var(--alpha-warm-25-a16); /* Avatar trên sidebar đỏ: trắng ấm 16% */
+  --shadow-color-soft: var(--alpha-warm-950-a05); /* Màu bóng nhẹ (bóng tin bot). Giao diện tối dùng đen đậm hơn để bóng còn thấy được trên nền tối */
+  --shadow-color-medium: var(--alpha-warm-950-a08); /* Màu bóng vừa (ô soạn tin, nút nổi, menu) */
+  --shadow-color-strong: var(--alpha-warm-950-a18); /* Màu bóng đậm (ngăn kéo trên điện thoại) */
+  --shadow-color-card: var(--alpha-red-990-a35); /* Màu bóng thẻ đăng nhập trên nền đỏ */
 
   /* Giao diện tối. Trình duyệt cũ (chưa có light-dark()): theo cài đặt sáng/tối của máy. */
   @media (prefers-color-scheme: dark) {
@@ -171,6 +181,10 @@
     --avatar-violet-bg: var(--violet-900);
     --avatar-violet-fg: var(--violet-200);
     --avatar-selected-bg: var(--dusk-950);
+    --shadow-color-soft: var(--alpha-black-a28);
+    --shadow-color-medium: var(--alpha-black-a36);
+    --shadow-color-strong: var(--alpha-black-a55);
+    --shadow-color-card: var(--alpha-black-a55);
   }
   /* Trình duyệt mới: light-dark() theo color-scheme của trang, nên lựa chọn Sáng/Tối trong Cài đặt của app có tác dụng. */
   @supports (color: light-dark(white, black)) {
@@ -219,6 +233,10 @@
     --avatar-violet-bg: light-dark(var(--violet-50), var(--violet-900));
     --avatar-violet-fg: light-dark(var(--violet-800), var(--violet-200));
     --avatar-selected-bg: light-dark(var(--red-150), var(--dusk-950));
+    --shadow-color-soft: light-dark(var(--alpha-warm-950-a05), var(--alpha-black-a28));
+    --shadow-color-medium: light-dark(var(--alpha-warm-950-a08), var(--alpha-black-a36));
+    --shadow-color-strong: light-dark(var(--alpha-warm-950-a18), var(--alpha-black-a55));
+    --shadow-color-card: light-dark(var(--alpha-red-990-a35), var(--alpha-black-a55));
   }
   /* Lựa chọn thủ công luôn thắng màu theo hệ thống, kể cả khi chưa hỗ trợ light-dark(). */
   &:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -267,6 +285,10 @@
     --avatar-violet-bg: var(--violet-50);
     --avatar-violet-fg: var(--violet-800);
     --avatar-selected-bg: var(--red-150);
+    --shadow-color-soft: var(--alpha-warm-950-a05);
+    --shadow-color-medium: var(--alpha-warm-950-a08);
+    --shadow-color-strong: var(--alpha-warm-950-a18);
+    --shadow-color-card: var(--alpha-red-990-a35);
   }
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     --brand: var(--coral-400);
@@ -314,6 +336,10 @@
     --avatar-violet-bg: var(--violet-900);
     --avatar-violet-fg: var(--violet-200);
     --avatar-selected-bg: var(--dusk-950);
+    --shadow-color-soft: var(--alpha-black-a28);
+    --shadow-color-medium: var(--alpha-black-a36);
+    --shadow-color-strong: var(--alpha-black-a55);
+    --shadow-color-card: var(--alpha-black-a55);
   }
 
   /* Tầng 3 · Component: bộ phận của từng component, trỏ về alias. Code component dùng tầng này. */
@@ -430,6 +456,16 @@
   --attachment-remove-bg-hover: var(--panel-hover); /* Nền nút bỏ tệp khi rê chuột */
   --reply-swipe-bg: var(--brand-soft); /* Vòng tròn icon hiện ra khi vuốt tin để trả lời (hồng nhạt như bong bóng người dùng) */
   --reply-swipe-icon: var(--ink-2); /* Icon trả lời khi vuốt */
+
+  /* Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm (biến font/* trong Figma). */
+  --font-family-body: Inter, Roboto, "Segoe UI", system-ui, sans-serif; /* Font nội dung */
+  --font-family-heading: "Plus Jakarta Sans", Inter, system-ui, sans-serif; /* Font tiêu đề, tên sản phẩm */
+  --font-size-13: 13px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-22: 22px;
+  --font-weight-regular: 400; /* Chữ thường */
+  --font-weight-semibold: 600; /* Tiêu đề, nút */
 }
 
 @theme inline {
@@ -599,6 +635,11 @@
   --color-reply-swipe-icon: var(--reply-swipe-icon);
 }
 
+@theme inline {
+  --font-body: var(--font-family-body);
+  --font-heading: var(--font-family-heading);
+}
+
 @theme {
   --radius-lg: 8px; /* rounded-lg: nút icon, chọn ngôn ngữ */
   --radius-xl: 12px; /* rounded-xl: nút chính */
@@ -607,38 +648,38 @@
   --radius-bubble-tip: 6px; /* Góc nhọn của bong bóng (phía người gửi) */
   --radius-composer: 28px; /* Ô soạn tin */
 
-  --text-display: 22px; /* Tiêu đề thẻ đăng nhập */
+  --text-display: var(--font-size-22); /* Tiêu đề thẻ đăng nhập */
   --text-display--line-height: 1.25;
-  --text-display--font-weight: 600;
-  --text-wordmark: 16px; /* Tên sản phẩm trên sidebar (kèm font-heading) */
+  --text-display--font-weight: var(--font-weight-semibold);
+  --text-wordmark: var(--font-size-16); /* Tên sản phẩm trên sidebar (kèm font-heading) */
   --text-wordmark--line-height: 20px;
-  --text-wordmark--font-weight: 600;
+  --text-wordmark--font-weight: var(--font-weight-semibold);
   --text-wordmark--letter-spacing: -0.01em;
-  --text-title: 16px; /* Tên hội thoại trên header */
+  --text-title: var(--font-size-16); /* Tên hội thoại trên header */
   --text-title--line-height: 1.25;
-  --text-title--font-weight: 600;
-  --text-message-heading: 15px; /* Tiêu đề trong câu trả lời */
+  --text-title--font-weight: var(--font-weight-semibold);
+  --text-message-heading: var(--font-size-15); /* Tiêu đề trong câu trả lời */
   --text-message-heading--line-height: 1.375;
-  --text-message-heading--font-weight: 600;
-  --text-message: 15px; /* Nội dung câu trả lời của bot */
+  --text-message-heading--font-weight: var(--font-weight-semibold);
+  --text-message: var(--font-size-15); /* Nội dung câu trả lời của bot */
   --text-message--line-height: 1.6;
-  --text-bubble: 15px; /* Bong bóng tin của người dùng */
+  --text-bubble: var(--font-size-15); /* Bong bóng tin của người dùng */
   --text-bubble--line-height: 1.5;
-  --text-input: 15px; /* Ô soạn tin */
+  --text-input: var(--font-size-15); /* Ô soạn tin */
   --text-input--line-height: 1.45;
-  --text-button: 15px; /* Chữ nút chính */
+  --text-button: var(--font-size-15); /* Chữ nút chính */
   --text-button--line-height: 20px;
-  --text-button--font-weight: 600;
-  --text-small: 13px; /* Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi */
+  --text-button--font-weight: var(--font-weight-semibold);
+  --text-small: var(--font-size-13); /* Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi */
   --text-small--line-height: 18px;
-  --text-sidebar-touch: 15px; /* Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse) */
+  --text-sidebar-touch: var(--font-size-15); /* Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse) */
   --text-sidebar-touch--line-height: 20px;
 
   --font-weight-unread: 650;
 
-  --shadow-composer: 0 4px 16px rgb(29 20 22 / 0.08);
-  --shadow-bubble: 0 1px 2px rgb(29 20 22 / 0.05), 0 6px 16px rgb(29 20 22 / 0.05);
-  --shadow-float: 0 2px 8px rgb(29 20 22 / 0.08);
-  --shadow-card: 0 24px 60px rgb(40 4 6 / 0.35);
-  --shadow-drawer: 8px 0 32px rgb(29 20 22 / 0.18);
+  --shadow-composer: 0 4px 16px var(--shadow-color-medium);
+  --shadow-bubble: 0 1px 2px var(--shadow-color-soft), 0 6px 16px var(--shadow-color-soft);
+  --shadow-float: 0 2px 8px var(--shadow-color-medium);
+  --shadow-card: 0 24px 60px var(--shadow-color-card);
+  --shadow-drawer: 8px 0 32px var(--shadow-color-strong);
 }

@@ -389,12 +389,12 @@
 }
 
 :root[data-variant="improved"] :is(h1, h2, h3) {
-  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; /* tiêu đề: Plus Jakarta Sans */
+  font-family: var(--font-family-heading); /* tiêu đề: Plus Jakarta Sans (token font/family/heading) */
   text-wrap: balance;
 }
 
 :root[data-variant="improved"] body {
-  font-family: Inter, Roboto, "Segoe UI", system-ui, sans-serif; /* nội dung: Inter */
+  font-family: var(--font-family-body); /* nội dung: Inter (token font/family/body) */
   font-size: 0.875rem;
   line-height: 1.43;
 }
@@ -412,10 +412,7 @@
 }
 
 
-@theme inline {
-  --font-heading: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-  /* Class màu của bản chính (bg-frame, text-on-frame...) sinh trong src/tokens.css */
-}
+/* Class màu, font-heading / font-body của bản chính sinh trong src/tokens.css */
 
 @theme inline {
   --font-geist: Geist, Inter, Arial, Helvetica, sans-serif;

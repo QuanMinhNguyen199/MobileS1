@@ -5,5 +5,10 @@
   "main": "code.js",
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
-  "networkAccess": { "allowedDomains": ["none"] }
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "Dựng design system", "command": "build" },
+    { "name": "Tạo bản sáng cho các màn", "command": "light-screens" },
+    { "name": "Đồng bộ đổ bóng và kiểu chữ", "command": "sync-styles" }
+  ]
 }
