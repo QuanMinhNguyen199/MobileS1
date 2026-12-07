@@ -1,11 +1,8 @@
 # Điều phối skill thiết kế frontend
 
-## Phiên bản giao diện
+## Giao diện
 
-- `src/improved/` là **bản chính**, app chỉ chạy bản này (`src/Shell.jsx`). Mọi thay đổi giao diện đưa vào đây.
-- `src/original/` là bản gốc cũ, không còn chạy; giữ lại để tham chiếu, không sửa.
-- CSS của bản chính viết dưới `:root[data-variant="improved"]` trong `src/index.css`
-  (`Shell.jsx` luôn gắn `data-variant="improved"`).
+- Mã giao diện nằm trong `src/` (vào từ `src/main.jsx` → `Root.jsx`). CSS chung ở `src/index.css`.
 - Token (màu, kiểu chữ, bo góc, đổ bóng) nằm ở `tokens/geoagent.tokens.json`, khớp Figma;
   `npm run tokens` sinh `src/tokens.css` (không sửa tay). Màu có 3 tầng Global → Alias → Component;
   component dùng class tầng Component (`bg-button-primary-bg`, `text-composer-send-icon`…) cùng `text-message`,
@@ -14,8 +11,18 @@
 - Có giao diện tối (theo máy, chọn được trong Cài đặt). Màu mới phải là màu vai trò có cả bản sáng
   và bản tối trong token; không dùng `dark:` hay mã màu cứng trong component.
 - Thanh cuộn: không hiện trên điện thoại; trên máy tính chỉ hiện khi người dùng
-  đang cuộn và ẩn sau khi dừng (`src/improved/scrollbars.js` + CSS trong `index.css`).
+  đang cuộn và ẩn sau khi dừng (`src/lib/scrollbars.js` + CSS trong `index.css`).
   Vùng cuộn mới không tự đặt lại kiểu thanh cuộn.
+
+## Cấu trúc mã (`src/`)
+
+- `components/<feature>/`: `auth`, `chat`, `sidebar`, `web`; `components/ui/` cho phần dùng chung
+  (`IconButton`, `Tooltip`, `PopupMenu`, `Avatar`, `TextLink`).
+- `hooks/`: state và logic không vẽ giao diện (`useConversations`, `useWebLinks`, `useScrollMemory`…).
+- `lib/`: hàm thuần và hằng số (`constants.js` giữ id phần tử, điểm ngắt; `focus.js` cho focus sau khi vẽ).
+- `data/`: dữ liệu mẫu và đường dẫn ảnh. `icons/`: bộ icon (nguồn của `npm run icons:export`).
+- Import dùng alias `@/…` (= `src/`).
+- Trước khi bàn giao chạy `npm run check` (lint, format, token, build).
 
 ## Nguyên tắc
 

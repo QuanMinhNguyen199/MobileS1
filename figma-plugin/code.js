@@ -1212,7 +1212,7 @@ async function main() {
 }
 
 // Icon thêm vào bộ icon sau lần dựng đầu (lấy từ public/geoagent-icons/*.svg). Plugin tạo component nếu file Figma chưa có.
-// Icon đã bỏ khỏi bộ icon (src/improved/icon-data.js): plugin xóa component tương ứng trong Figma
+// Icon đã bỏ khỏi bộ icon (src/icons/icon-data.js): plugin xóa component tương ứng trong Figma
 const ICON_REMOVED = ["phone"];
 // Bộ icon dạng variant (thuộc tính "Icon"). Tên cũ đặt tay trong Figma được đổi về tên này.
 const ICON_SET = "Icon";
@@ -1265,7 +1265,7 @@ const RADIUS_ORDER = ["lg", "xl", "2xl", "bubble", "bubble-tip", "composer"];
 const RADIUS_DESC = { lg: "rounded-lg: nút icon, chọn ngôn ngữ", xl: "rounded-xl: nút chính", "2xl": "rounded-2xl: thẻ đăng nhập, mục sidebar", bubble: "Bong bóng tin", "bubble-tip": "Góc nhọn của bong bóng (phía người gửi)", composer: "Ô soạn tin" };
 
 const REACT_DOC = {
-  "Icon Button": "React: <IconButton label=\"Mở danh sách hội thoại\" tone=\"sheet\"><MenuIcon /></IconButton> (src/improved/components/ui.jsx).\nTone=Sheet → tone=\"sheet\" (mặc định, trên nền trắng) · Tone=Frame → tone=\"frame\" (trên sidebar đỏ).\nState chỉ là trạng thái CSS (hover, focus-visible), không phải prop. Icon: đổi bằng component icon tương ứng trong icons.jsx.",
+  "Icon Button": "React: <IconButton label=\"Mở danh sách hội thoại\" tone=\"sheet\"><MenuIcon /></IconButton> (src/components/ui/IconButton.jsx).\nTone=Sheet → tone=\"sheet\" (mặc định, trên nền trắng) · Tone=Frame → tone=\"frame\" (trên sidebar đỏ).\nState chỉ là trạng thái CSS (hover, focus-visible), không phải prop. Icon: đổi bằng component icon tương ứng trong icons.jsx.",
   "Button / Primary": "Markup trong Welcome.jsx: <button data-login-button className=\"flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-button-primary-bg text-button text-button-primary-label hover:bg-button-primary-bg-hover active:bg-button-primary-bg-pressed\"><SignInIcon size={18} />Đăng nhập</button>",
   "Round Button": "Composer.jsx. Type=Send: size-10 rounded-full bg-composer-send-bg text-composer-send-icon hover:bg-composer-send-bg-hover. Type=Ghost: nút đính kèm và micro (size-10 rounded-full text-composer-icon hover:bg-composer-icon-bg-hover hover:text-composer-icon-hover).",
   "Scroll Button": "ChatPane.jsx › <ScrollButton label=\"Lên đầu hội thoại\" onClick={fn} disabled={atTop}><ChevronUp /></ScrollButton>. size-9 rounded-full border-scroll-button-border bg-scroll-button-bg shadow-float; ẩn khi disabled. Chỉ trên máy tính.",

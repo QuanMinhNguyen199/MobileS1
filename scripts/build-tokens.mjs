@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(root, "tokens/geoagent.tokens.json");
 const OUT = path.join(root, "src/tokens.css");
-const SCOPE = ':root[data-variant="improved"]';
+const SCOPE = ":root";
 
 const T = JSON.parse(fs.readFileSync(SRC, "utf8"));
 const errors = [];
@@ -38,7 +38,7 @@ const out = (s = "") => lines.push(s);
 out("/* SINH TỰ ĐỘNG bởi scripts/build-tokens.mjs từ tokens/geoagent.tokens.json. Không sửa tay: sửa token rồi chạy `npm run tokens`. */");
 out();
 
-// ---- 3 tầng: global (mã màu) → alias (vai trò, sáng/tối) → component (bộ phận). Chỉ áp dụng cho bản improved.
+// ---- 3 tầng: global (mã màu) → alias (vai trò, sáng/tối) → component (bộ phận).
 const prim = leaves(T.global, ["global"]);
 const sem = leaves(T.alias, ["alias"]);
 const comp = leaves(T.component || {}, ["component"]);

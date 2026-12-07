@@ -1,13 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
-import Shell from "./Shell.jsx";
+import Root from "./Root.jsx";
 import "./index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
-      <Shell />
+      <Root />
     </MotionConfig>
-  </StrictMode>
+  </StrictMode>,
 );

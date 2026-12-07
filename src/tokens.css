@@ -1,6 +1,6 @@
 /* SINH TỰ ĐỘNG bởi scripts/build-tokens.mjs từ tokens/geoagent.tokens.json. Không sửa tay: sửa token rồi chạy `npm run tokens`. */
 
-:root[data-variant="improved"] {
+:root {
   /* Tầng 1 · Global: mã màu gốc. Đổi màu cho dự án khác: sửa ở đây (qua token JSON). */
   --base-white: #ffffff;
   --red-50: #f8e3e1;

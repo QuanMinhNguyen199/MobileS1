@@ -1,0 +1,11 @@
+dist
+release
+work
+docs
+public
+figma-plugin
+node_modules
+package-lock.json
+# File sinh từ tokens/geoagent.tokens.json (npm run tokens)
+src/tokens.css
+.impeccable

@@ -9,6 +9,17 @@ npm ci
 npm run dev
 ```
 
+## Kiểm tra mã
+
+```sh
+npm run lint          # ESLint (luật React Hooks)
+npm run format        # Prettier, sắp xếp class Tailwind
+npm run check         # lint + format:check + tokens:check + build
+```
+
+Mã nguồn ở `src/`: `components/` chia theo chức năng (`auth`, `chat`, `sidebar`, `web`, `ui`),
+`hooks/`, `lib/`, `data/`, `icons/`. Import dùng alias `@/…` trỏ vào `src/`.
+
 ## Deploy GitHub Pages bằng GitHub Actions
 
 Workflow: `.github/workflows/deploy-pages.yml`.

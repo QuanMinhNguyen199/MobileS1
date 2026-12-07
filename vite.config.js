@@ -6,4 +6,10 @@ export default defineConfig({
   // Relative URLs work on GitHub project Pages and when serving dist elsewhere.
   base: "./",
   plugins: [react(), tailwindcss()],
+  resolve: {
+    // "@/…" trỏ vào src/. Khai báo cùng đường dẫn trong jsconfig.json cho editor.
+    // Dùng đường dẫn tính từ thư mục gốc dự án, không dùng đường dẫn tuyệt đối: trên Windows ổ đĩa có thể là
+    // "C:" hoặc "c:" tùy cách mở terminal, Vite coi là hai module khác nhau và đóng gói React hai lần.
+    alias: [{ find: /^@\//, replacement: "/src/" }],
+  },
 });
