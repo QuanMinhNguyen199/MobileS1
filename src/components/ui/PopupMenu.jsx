@@ -183,7 +183,7 @@ export default function PopupMenu({
         onPointerMove={(e) => {
           if (document.activeElement !== e.currentTarget) e.currentTarget.focus({ focusVisible: false });
         }}
-        className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium whitespace-nowrap outline-none focus:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring pointer-coarse:min-h-11 [&_svg]:size-4"
+        className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body font-medium whitespace-nowrap outline-none focus:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring pointer-coarse:min-h-11 [&_svg]:size-4"
       >
         <span aria-hidden="true" className="text-menu-text-muted">
           <Icon />

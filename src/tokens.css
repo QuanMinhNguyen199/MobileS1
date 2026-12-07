@@ -460,12 +460,16 @@
   /* Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm (biến font/* trong Figma). */
   --font-family-body: Inter, Roboto, "Segoe UI", system-ui, sans-serif; /* Font nội dung */
   --font-family-heading: "Plus Jakarta Sans", Inter, system-ui, sans-serif; /* Font tiêu đề, tên sản phẩm */
+  --font-size-12: 12px;
   --font-size-13: 13px;
+  --font-size-14: 14px;
   --font-size-15: 15px;
   --font-size-16: 16px;
   --font-size-22: 22px;
   --font-weight-regular: 400; /* Chữ thường */
+  --font-weight-medium: 500; /* Nhãn: mục menu, nút phụ, tên người gửi, tooltip */
   --font-weight-semibold: 600; /* Tiêu đề, nút */
+  --font-weight-bold: 700; /* Chữ nhấn mạnh trong câu trả lời (**đậm**) */
 }
 
 @theme inline {
@@ -648,33 +652,58 @@
   --radius-bubble-tip: 6px; /* Góc nhọn của bong bóng (phía người gửi) */
   --radius-composer: 28px; /* Ô soạn tin */
 
-  --text-display: var(--font-size-22); /* Tiêu đề thẻ đăng nhập */
-  --text-display--line-height: 1.25;
-  --text-display--font-weight: var(--font-weight-semibold);
-  --text-wordmark: var(--font-size-16); /* Tên sản phẩm trên sidebar (kèm font-heading) */
-  --text-wordmark--line-height: 20px;
-  --text-wordmark--font-weight: var(--font-weight-semibold);
-  --text-wordmark--letter-spacing: -0.01em;
-  --text-title: var(--font-size-16); /* Tên hội thoại trên header */
-  --text-title--line-height: 1.25;
-  --text-title--font-weight: var(--font-weight-semibold);
-  --text-message-heading: var(--font-size-15); /* Tiêu đề trong câu trả lời */
-  --text-message-heading--line-height: 1.375;
-  --text-message-heading--font-weight: var(--font-weight-semibold);
-  --text-message: var(--font-size-15); /* Nội dung câu trả lời của bot */
-  --text-message--line-height: 1.6;
-  --text-bubble: var(--font-size-15); /* Bong bóng tin của người dùng */
-  --text-bubble--line-height: 1.5;
-  --text-input: var(--font-size-15); /* Ô soạn tin */
-  --text-input--line-height: 1.45;
-  --text-button: var(--font-size-15); /* Chữ nút chính */
-  --text-button--line-height: 20px;
-  --text-button--font-weight: var(--font-weight-semibold);
-  --text-small: var(--font-size-13); /* Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi */
-  --text-small--line-height: 18px;
-  --text-sidebar-touch: var(--font-size-15); /* Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse) */
-  --text-sidebar-touch--line-height: 20px;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --text-display-welcome-title: var(--font-size-22); /* Tiêu đề thẻ đăng nhập */
+  --text-display-welcome-title--line-height: 1.25;
+  --text-display-welcome-title--font-weight: var(--font-weight-semibold);
+  --text-heading-brand: var(--font-size-16); /* Tên sản phẩm trên sidebar (kèm font-heading) */
+  --text-heading-brand--line-height: 20px;
+  --text-heading-brand--font-weight: var(--font-weight-semibold);
+  --text-heading-brand--letter-spacing: -0.01em;
+  --text-heading-chat-title: var(--font-size-16); /* Tên hội thoại trên header */
+  --text-heading-chat-title--line-height: 1.25;
+  --text-heading-chat-title--font-weight: var(--font-weight-semibold);
+  --text-heading-message-heading: var(--font-size-15); /* Tiêu đề trong câu trả lời */
+  --text-heading-message-heading--line-height: 1.375;
+  --text-heading-message-heading--font-weight: var(--font-weight-semibold);
+  --text-body-message: var(--font-size-15); /* Nội dung câu trả lời của bot */
+  --text-body-message--line-height: 1.6;
+  --text-body-bubble: var(--font-size-15); /* Bong bóng tin của người dùng */
+  --text-body-bubble--line-height: 1.5;
+  --text-body-input: var(--font-size-15); /* Ô soạn tin */
+  --text-body-input--line-height: 1.45;
+  --text-body-lead: var(--font-size-16); /* Lời chào dưới tiêu đề khi chưa có tin */
+  --text-body-lead--line-height: 1.5;
+  --text-body: var(--font-size-14); /* Chữ giao diện mặc định: nút phụ, menu, hộp thoại, bảng, mô tả thẻ đăng nhập */
+  --text-body--line-height: 1.43;
+  --text-body-small: var(--font-size-13); /* Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi */
+  --text-body-small--line-height: 18px;
+  --text-body-sidebar-touch: var(--font-size-15); /* Chữ trong sidebar trên màn hình cảm ứng (thay text-body-small khi pointer-coarse) */
+  --text-body-sidebar-touch--line-height: 20px;
+  --text-label-button: var(--font-size-15); /* Chữ nút chính */
+  --text-label-button--line-height: 20px;
+  --text-label-button--font-weight: var(--font-weight-semibold);
+  --text-label-list-title: var(--font-size-13); /* Tên hội thoại trong danh sách sidebar (đang chọn thêm font-medium; cảm ứng: text-body-sidebar-touch) */
+  --text-label-list-title--line-height: 18px;
+  --text-label-list-title-unread: var(--font-size-13); /* Tên hội thoại chưa đọc. Code dùng text-label-list-title font-unread (650); Figma dùng Semi Bold 600 vì không có 650 */
+  --text-label-list-title-unread--line-height: 18px;
+  --text-label-list-title-unread--font-weight: var(--font-weight-semibold);
+  --text-label-small: var(--font-size-13); /* Nhãn nhỏ: tên người gửi, mục sidebar, tên tệp đính kèm, tiêu đề trang web */
+  --text-label-small--line-height: 18px;
+  --text-label-small--font-weight: var(--font-weight-medium);
+  --text-caption: var(--font-size-12); /* Giờ gửi, chú thích, mô tả phụ, tooltip, chân trang web */
+  --text-caption--line-height: 16px;
+  --text-caption-table-head: var(--font-size-12); /* Tiêu đề cột bảng trong câu trả lời */
+  --text-caption-table-head--line-height: 16px;
+  --text-caption-table-head--font-weight: var(--font-weight-medium);
 
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --font-weight-unread: 650;
 
   --shadow-composer: 0 4px 16px var(--shadow-color-medium);

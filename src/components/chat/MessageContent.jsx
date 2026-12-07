@@ -49,14 +49,14 @@ function DataTable({ head, rows, label }) {
       aria-label={label ? `Bảng: ${label}` : "Bảng dữ liệu"}
       className="mb-4 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-focus-ring"
     >
-      <table className="border-collapse text-sm tabular-nums">
+      <table className="border-collapse text-body tabular-nums">
         <thead>
           <tr>
             {head.map((h, c) => (
               <th
                 key={h}
                 scope="col"
-                className={`border-b border-table-head-border px-3 pt-0.5 pb-1.5 text-xs font-medium whitespace-nowrap text-table-head-text first:pl-0 ${c === 0 ? "text-left" : "text-right"}`}
+                className={`border-b border-table-head-border px-3 pt-0.5 pb-1.5 text-caption-table-head whitespace-nowrap text-table-head-text first:pl-0 ${c === 0 ? "text-left" : "text-right"}`}
               >
                 {h}
               </th>
@@ -71,14 +71,14 @@ function DataTable({ head, rows, label }) {
                   <th
                     key={c}
                     scope="row"
-                    className="border-b border-table-row-border py-2 pr-6 text-left leading-5 font-normal whitespace-nowrap text-table-cell-text"
+                    className="border-b border-table-row-border py-2 pr-6 text-left font-regular whitespace-nowrap text-table-cell-text"
                   >
                     {cell}
                   </th>
                 ) : (
                   <td
                     key={c}
-                    className="border-b border-table-row-border px-3 py-2 text-right leading-5 whitespace-nowrap text-table-cell-text last:pr-0"
+                    className="border-b border-table-row-border px-3 py-2 text-right whitespace-nowrap text-table-cell-text last:pr-0"
                   >
                     {cell}
                   </td>
@@ -101,12 +101,12 @@ export default function MessageContent({ blocks, onOpenLink, linkPreviewMode = "
     headings.push(heading);
   }
   return (
-    <div className="text-message [overflow-wrap:anywhere] text-content-text [&>*:last-child]:mb-0">
+    <div className="text-body-message [overflow-wrap:anywhere] text-content-text [&>*:last-child]:mb-0">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "h":
             return (
-              <h3 key={i} className="mt-0 mb-2 text-message-heading text-content-text">
+              <h3 key={i} className="mt-0 mb-2 text-heading-message-heading text-content-text">
                 {b.text}
               </h3>
             );

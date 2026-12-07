@@ -40,7 +40,7 @@ export default function MobileWebPane({ link, onClose }) {
         <p
           ref={heading}
           tabIndex={-1}
-          className="m-0 min-w-0 flex-1 truncate pl-2 text-small font-medium outline-none"
+          className="m-0 min-w-0 flex-1 truncate pl-2 text-label-small outline-none"
           title={link.url}
         >
           {host}
@@ -69,7 +69,7 @@ export default function MobileWebPane({ link, onClose }) {
       </div>
       <div className="mobile-web-body">
         {blocked && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-small text-web-pane-text-muted">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-body-small text-web-pane-text-muted">
             <p className="m-0">Trang này không cho phép xem trong GeoAgent. Mở tab mới để sử dụng website.</p>
           </div>
         )}
@@ -89,7 +89,7 @@ export default function MobileWebPane({ link, onClose }) {
         {(!canEmbed || phase !== "settled") && (
           <p
             role="status"
-            className="m-0 shrink-0 border-t border-web-pane-border px-3 py-1 text-xs text-web-pane-text-muted"
+            className="m-0 shrink-0 border-t border-web-pane-border px-3 py-1 text-caption text-web-pane-text-muted"
           >
             {!valid
               ? "Liên kết không hợp lệ."

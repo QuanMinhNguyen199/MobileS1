@@ -68,10 +68,13 @@ Class không đổi: `bg-brand` tự là đỏ sáng hơn khi tối. Component k
 | Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component) | `bg-brand`, `text-ink-2` (tên sau dấu `/`) |
 | Biến `font/family/body`, `font/family/heading` | `var(--font-family-body)`, `font-heading` (họ font) |
 | Biến `font/size/15`, `font/weight/semibold`… | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`) |
-| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input` | `text-message`, `text-bubble`, `text-input` |
-| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading` | `text-display`, `text-title`, `text-message-heading` |
-| `Heading/Brand`, `Label/Button`, `Body/Small` | `font-heading text-wordmark`, `text-button`, `text-small` |
-| `Body/Default`, `Caption/Default` | `text-sm`, `text-xs` (Tailwind sẵn có) |
+| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input` | `text-body-message`, `text-body-bubble`, `text-body-input` |
+| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading` | `text-display-welcome-title`, `text-heading-chat-title`, `text-heading-message-heading` |
+| `Heading/Brand`, `Label/Button`, `Body/Small` | `font-heading text-heading-brand`, `text-label-button`, `text-body-small` |
+| `Body/Default`, `Body/Lead`, `Caption/Default` | `text-body`, `text-body-lead`, `text-caption` |
+| `Label/Small`, `Caption/Table head` | `text-label-small`, `text-caption-table-head` (đã gồm độ đậm 500) |
+| `Label/List title`, `Label/List title unread` | `text-label-list-title`; chưa đọc: `text-label-list-title font-unread` (650, Figma 600) |
+| Biến `font/weight/regular`, `medium`, `semibold`, `bold` | `font-regular`, `font-medium`, `font-semibold`, `font-bold` |
 | Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer` | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer` |
 | Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer` | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer` |
 | Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color) | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)` |
@@ -88,17 +91,29 @@ Effect Style, đổi màu bóng sang biến tối trong khung "GeoAgent DS · Da
 Lệnh **Dựng design system** cũng chạy bước này.
 ### Kiểu chữ
 
-Hai tầng, giống màu:
+Hai tầng, giống màu (Global → Alias):
 
 | Tầng | JSON | Figma | CSS |
 |---|---|---|---|
 | Gốc | `font.family.*`, `font.size.*`, `font.weight.*` | biến `font/*` trong bộ **GeoAgent / Typography** | `--font-family-body`, `--font-size-15`, `--font-weight-semibold` |
-| Kiểu chữ | `typography.message`: `"fontSize": "{font.size.15}"`… | Text Style `Body/Message`, gắn biến họ font, cỡ, độ đậm | `--text-message: var(--font-size-15)` → class `text-message` |
+| Kiểu chữ | `typography.body.message`: `"fontSize": "{font.size.15}"`… | Biến vai trò `Body/Message/size`, `Body/Message/weight` trỏ về `font/*`; Text Style `Body/Message` gắn vào chúng | `--text-body-message: var(--font-size-15)` → class `text-body-message` |
 
+- Trong Figma, biến `font/size/*` và `font/weight/*` ẩn khỏi bộ chọn (như màu Global): chọn cỡ, độ đậm qua biến vai trò
+  `<Text Style>/size`, `<Text Style>/weight` trong bộ GeoAgent / Typography. Họ font chưa có tầng vai trò.
+- Lệnh **Cập nhật variables** viết lại bảng kiểu chữ trên trang tài liệu từ token (thông số, mô tả, class), thêm thẻ còn thiếu
+  và xếp theo nhóm. Bảng được nhận diện theo nội dung: thẻ có tên style và dòng `Font Style · cỡ/line-height`.
+- Tên kiểu chữ theo Text Style Figma `Nhóm/Vai trò` (nhóm: Display, Heading, Body, Label, Caption):
+  `Body/Message` → JSON `typography.body.message` → class `text-body-message`. Vai trò `Default` không vào tên class:
+  `Body/Default` → `text-body`, `Caption/Default` → `text-caption`. Thêm kiểu chữ mới: đặt đúng nhóm, thêm tên vào
+  `TEXT_STYLES` trong `figma-plugin/code.js` để lệnh xuất tokens.json giữ được nó.
 - Line-height và letter-spacing nằm trong từng kiểu chữ, không thành biến: code dùng tỉ lệ (1.6, 1.375…), còn biến
   line-height của Figma chỉ nhận px nên sẽ ra số lẻ (20.625px).
 - Đổi font cho dự án khác: sửa `font.family.*` (cả `$extensions.geoagent.stack` là chuỗi font dự phòng trong CSS).
-- Text Style khác (Body/Default, Caption/…) chưa có cỡ chữ trong token: plugin chỉ gắn họ font.
+- Thang chữ mặc định của Tailwind (`text-sm`, `text-xs`, `font-normal`, `leading-relaxed`…) đã bị tắt trong `src/tokens.css`:
+  chỉ còn class sinh từ token. Cần cỡ hay độ đậm mới thì thêm vào `font.*` / `typography` rồi `npm run tokens`.
+- Text Style chưa có trong token: plugin chỉ gắn họ font.
+- Figma xếp biến theo thứ tự tạo. Lệnh plugin tự tạo lại biến `font/*` theo thứ tự file token khi bị lệch (size tăng dần,
+  weight nhẹ → đậm) và chuyển liên kết Text Style sang biến mới. Nếu có lớp chữ gắn thẳng vào biến font, lệnh giữ nguyên và báo.
 - Lệnh plugin ghi Text Style theo file token (cỡ, line-height, letter-spacing), rồi gắn biến. Sửa trong Figma thì
   xuất lại tokens.json như màu.
 
@@ -110,6 +125,15 @@ Mô tả của từng component trong Figma ghi sẵn cách gọi component Reac
 2. Chạy plugin **GeoAgent DS Builder** → cửa sổ báo cáo → **Tải tokens.json**.
 3. Chép đè file vừa tải vào `tokens/geoagent.tokens.json`.
 4. `npm run tokens` (ghi `src/tokens.css`). Xem lại diff, chạy app kiểm tra.
+
+## Đồng bộ từ code sang Figma
+
+1. Sửa `tokens/geoagent.tokens.json`, chạy `npm run tokens` (ghi luôn bảng token vào `figma-plugin/code.js`).
+2. Trong Figma: Plugins → Development → **GeoAgent DS Builder** → **Cập nhật variables**.
+
+Lệnh này chỉ cập nhật biến: Global, Alias (Light, và Dark nếu file có mode), Component, hai bộ `Alias Dark` / `Component Dark`,
+màu bóng, biến `font/*` cùng Text Style. Biến đã bỏ khỏi file token sẽ bị xóa. Trang, component và khung bản tối không bị dựng lại,
+nhưng vẫn đổi màu theo vì chúng gắn biến. Thêm component hay đổi bố cục thì vẫn chạy **Dựng design system**.
 
 `npm run tokens:check` báo lỗi nếu `src/tokens.css` không khớp JSON (dùng được trong CI).
 Script cũng từ chối Alias không trỏ về Global và Component không trỏ về Alias, để không ai gõ mã màu thẳng vào tầng trên.

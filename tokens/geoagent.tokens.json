@@ -2955,6 +2955,16 @@
       }
     },
     "size": {
+      "12": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-12",
+            "figma": "font/size/12"
+          }
+        }
+      },
       "13": {
         "$type": "dimension",
         "$value": "13px",
@@ -2962,6 +2972,16 @@
           "geoagent": {
             "css": "--font-size-13",
             "figma": "font/size/13"
+          }
+        }
+      },
+      "14": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-size-14",
+            "figma": "font/size/14"
           }
         }
       },
@@ -3009,6 +3029,18 @@
           }
         }
       },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Nhãn: mục menu, nút phụ, tên người gửi, tooltip",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-weight-medium",
+            "figma": "font/weight/medium",
+            "figmaStyle": "Medium"
+          }
+        }
+      },
       "semibold": {
         "$type": "fontWeight",
         "$value": 600,
@@ -3020,178 +3052,319 @@
             "figmaStyle": "Semi Bold"
           }
         }
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Chữ nhấn mạnh trong câu trả lời (**đậm**)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--font-weight-bold",
+            "figma": "font/weight/bold",
+            "figmaStyle": "Bold"
+          }
+        }
       }
     }
   },
   "typography": {
     "display": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.semibold}",
-        "fontSize": "{font.size.22}",
-        "lineHeight": 1.25
-      },
-      "$description": "Tiêu đề thẻ đăng nhập",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-display",
-          "figma": "Display/Welcome title",
-          "weightInTailwind": true
+      "welcome-title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.22}",
+          "lineHeight": 1.25
+        },
+        "$description": "Tiêu đề thẻ đăng nhập",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-display-welcome-title",
+            "figma": "Display/Welcome title",
+            "weightInTailwind": true
+          }
         }
       }
     },
-    "wordmark": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.heading}",
-        "fontWeight": "{font.weight.semibold}",
-        "fontSize": "{font.size.16}",
-        "lineHeight": "20px",
-        "letterSpacing": "-0.01em"
+    "heading": {
+      "brand": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.heading}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.16}",
+          "lineHeight": "20px",
+          "letterSpacing": "-0.01em"
+        },
+        "$description": "Tên sản phẩm trên sidebar (kèm font-heading)",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "font-heading text-heading-brand",
+            "figma": "Heading/Brand",
+            "weightInTailwind": true
+          }
+        }
       },
-      "$description": "Tên sản phẩm trên sidebar (kèm font-heading)",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-wordmark",
-          "figma": "Heading/Brand",
-          "weightInTailwind": true
+      "chat-title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.16}",
+          "lineHeight": 1.25
+        },
+        "$description": "Tên hội thoại trên header",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-heading-chat-title",
+            "figma": "Heading/Chat title",
+            "weightInTailwind": true
+          }
+        }
+      },
+      "message-heading": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": 1.375
+        },
+        "$description": "Tiêu đề trong câu trả lời",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-heading-message-heading",
+            "figma": "Heading/Message heading",
+            "weightInTailwind": true
+          }
         }
       }
     },
-    "title": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.semibold}",
-        "fontSize": "{font.size.16}",
-        "lineHeight": 1.25
+    "body": {
+      "message": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": 1.6
+        },
+        "$description": "Nội dung câu trả lời của bot",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-message",
+            "figma": "Body/Message",
+            "weightInTailwind": false
+          }
+        }
       },
-      "$description": "Tên hội thoại trên header",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-title",
-          "figma": "Heading/Chat title",
-          "weightInTailwind": true
+      "bubble": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": 1.5
+        },
+        "$description": "Bong bóng tin của người dùng",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-bubble",
+            "figma": "Body/Bubble",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "input": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": 1.45
+        },
+        "$description": "Ô soạn tin",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-input",
+            "figma": "Body/Input",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "lead": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.16}",
+          "lineHeight": 1.5
+        },
+        "$description": "Lời chào dưới tiêu đề khi chưa có tin",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-lead",
+            "figma": "Body/Lead",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "default": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.14}",
+          "lineHeight": 1.43
+        },
+        "$description": "Chữ giao diện mặc định: nút phụ, menu, hộp thoại, bảng, mô tả thẻ đăng nhập",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body",
+            "figma": "Body/Default",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-small",
+            "figma": "Body/Small",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "sidebar-touch": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": "20px"
+        },
+        "$description": "Chữ trong sidebar trên màn hình cảm ứng (thay text-body-small khi pointer-coarse)",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-body-sidebar-touch",
+            "figma": "Body/Sidebar touch",
+            "weightInTailwind": false
+          }
         }
       }
     },
-    "message-heading": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.semibold}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": 1.375
+    "label": {
+      "button": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.15}",
+          "lineHeight": "20px"
+        },
+        "$description": "Chữ nút chính",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-label-button",
+            "figma": "Label/Button",
+            "weightInTailwind": true
+          }
+        }
       },
-      "$description": "Tiêu đề trong câu trả lời",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-message-heading",
-          "figma": "Heading/Message heading",
-          "weightInTailwind": true
+      "list-title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Tên hội thoại trong danh sách sidebar (đang chọn thêm font-medium; cảm ứng: text-body-sidebar-touch)",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-label-list-title",
+            "figma": "Label/List title",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "list-title-unread": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.semibold}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Tên hội thoại chưa đọc. Code dùng text-label-list-title font-unread (650); Figma dùng Semi Bold 600 vì không có 650",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-label-list-title font-unread",
+            "figma": "Label/List title unread",
+            "weightInTailwind": true
+          }
+        }
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.medium}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Nhãn nhỏ: tên người gửi, mục sidebar, tên tệp đính kèm, tiêu đề trang web",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-label-small",
+            "figma": "Label/Small",
+            "weightInTailwind": true
+          }
         }
       }
     },
-    "message": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.regular}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": 1.6
-      },
-      "$description": "Nội dung câu trả lời của bot",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-message",
-          "figma": "Body/Message",
-          "weightInTailwind": false
+    "caption": {
+      "default": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.12}",
+          "lineHeight": "16px"
+        },
+        "$description": "Giờ gửi, chú thích, mô tả phụ, tooltip, chân trang web",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-caption",
+            "figma": "Caption/Default",
+            "weightInTailwind": false
+          }
         }
-      }
-    },
-    "bubble": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.regular}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": 1.5
       },
-      "$description": "Bong bóng tin của người dùng",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-bubble",
-          "figma": "Body/Bubble",
-          "weightInTailwind": false
-        }
-      }
-    },
-    "input": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.regular}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": 1.45
-      },
-      "$description": "Ô soạn tin",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-input",
-          "figma": "Body/Input",
-          "weightInTailwind": false
-        }
-      }
-    },
-    "button": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.semibold}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": "20px"
-      },
-      "$description": "Chữ nút chính",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-button",
-          "figma": "Label/Button",
-          "weightInTailwind": true
-        }
-      }
-    },
-    "small": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.regular}",
-        "fontSize": "{font.size.13}",
-        "lineHeight": "18px"
-      },
-      "$description": "Xem trước tin, tab lọc, chân thẻ đăng nhập, tên người gửi",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-small",
-          "figma": "Body/Small",
-          "weightInTailwind": false
-        }
-      }
-    },
-    "sidebar-touch": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.family.body}",
-        "fontWeight": "{font.weight.regular}",
-        "fontSize": "{font.size.15}",
-        "lineHeight": "20px"
-      },
-      "$description": "Chữ trong sidebar trên màn hình cảm ứng (thay text-small khi pointer-coarse)",
-      "$extensions": {
-        "geoagent": {
-          "tailwind": "text-sidebar-touch",
-          "figma": "Body/Sidebar touch",
-          "weightInTailwind": false
+      "table-head": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.medium}",
+          "fontSize": "{font.size.12}",
+          "lineHeight": "16px"
+        },
+        "$description": "Tiêu đề cột bảng trong câu trả lời",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-caption-table-head",
+            "figma": "Caption/Table head",
+            "weightInTailwind": true
+          }
         }
       }
     }

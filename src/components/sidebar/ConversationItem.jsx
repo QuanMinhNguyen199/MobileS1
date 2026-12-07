@@ -55,7 +55,7 @@ export default function ConversationItem({
               e.currentTarget.blur();
             }
           }}
-          className="block h-9 w-full rounded-full border border-search-border-focus bg-search-bg px-3 text-small text-search-text outline-none pointer-coarse:h-11 pointer-coarse:text-sidebar-touch"
+          className="block h-9 w-full rounded-full border border-search-border-focus bg-search-bg px-3 text-body-small text-search-text outline-none pointer-coarse:h-11 pointer-coarse:text-body-sidebar-touch"
         />
       ) : (
         <>
@@ -66,7 +66,7 @@ export default function ConversationItem({
             aria-current={selected ? "true" : undefined}
             title={topic}
             onClick={() => onOpen(c.id)}
-            className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring pointer-coarse:min-h-11 pointer-coarse:pr-13 pointer-coarse:text-sidebar-touch pointer-fine:group-focus-within/item:pr-11 pointer-fine:group-hover/item:pr-11 pointer-fine:group-has-aria-expanded/item:pr-11 ${
+            className={`flex min-h-9 w-full items-center gap-2 rounded-full py-1.5 pr-3 pl-3 text-left text-label-list-title transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring pointer-coarse:min-h-11 pointer-coarse:pr-13 pointer-coarse:text-body-sidebar-touch pointer-fine:group-focus-within/item:pr-11 pointer-fine:group-hover/item:pr-11 pointer-fine:group-has-aria-expanded/item:pr-11 ${
               selected
                 ? "bg-sidebar-item-bg-selected font-medium text-sidebar-item-text-selected"
                 : unread

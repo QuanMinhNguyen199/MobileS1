@@ -16,6 +16,9 @@ const T = JSON.parse(fs.readFileSync(SRC, "utf8"));
 const errors = [];
 
 // Duyệt cây token: trả về [đường dẫn, token] cho mọi nút có $value
+// Tên class kiểu chữ theo đường dẫn: typography.body.message → text-body-message; vai trò "default" bỏ đi
+// (typography.body.default → text-body). Tên Text Style Figma "Body/Message" cùng quy tắc.
+const typeKey = (p) => p.slice(1).filter((x, i, a) => !(i === a.length - 1 && i > 0 && x === "default")).join("-");
 const leaves = (node, prefix = []) =>
   Object.entries(node).flatMap(([k, v]) => (k.startsWith("$") || typeof v !== "object" ? [] : "$value" in v ? [[[...prefix, k], v]] : leaves(v, [...prefix, k])));
 const lookup = (ref) => ref.split(".").reduce((o, k) => (o ? o[k] : undefined), T);
@@ -140,8 +143,13 @@ const fontRef = (v, where) => {
   if (!hit) { errors.push(`${where}: không có ${m[1]}`); return { css: v, value: v }; }
   return { css: `var(${hit.name})`, value: hit.value };
 };
+// Bỏ thang chữ mặc định của Tailwind (text-sm, font-medium, leading-relaxed…): chỉ còn class sinh từ token
+out("  --text-*: initial;");
+out("  --font-weight-*: initial;");
+out("  --leading-*: initial;");
+out("  --tracking-*: initial;");
 for (const [p, tok] of leaves(T.typography, ["typography"])) {
-  const k = p.at(-1), v = tok.$value;
+  const k = typeKey(p), v = tok.$value;
   const size = fontRef(v.fontSize, p.join(".")), weight = fontRef(v.fontWeight, p.join("."));
   fontRef(v.fontFamily, p.join(".")); // chỉ kiểm tra tham chiếu; họ font dùng qua class font-heading / font mặc định
   out(`  --text-${k}: ${size.css};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
@@ -150,6 +158,8 @@ for (const [p, tok] of leaves(T.typography, ["typography"])) {
   if (v.letterSpacing) out(`  --text-${k}--letter-spacing: ${v.letterSpacing};`);
 }
 out();
+// Class font-regular, font-medium… lấy từ font.weight (giá trị số, không var(): cùng tên biến với tầng gốc)
+for (const [p, tok] of fontLeaves.filter(([p]) => p[1] === "weight")) out(`  --font-weight-${p.at(-1)}: ${tok.$value};`);
 for (const [p, tok] of leaves(T.fontWeight || {}, ["fontWeight"])) out(`  --font-weight-${p.at(-1)}: ${tok.$value};`);
 out();
 // Màu bóng trỏ về alias shadow/* (có bản tối) → var(--shadow-color-*); mã màu trực tiếp vẫn nhận (file cũ).
@@ -202,7 +212,7 @@ const pluginData = {
   font: fontLeaves.map(([p, tok]) => ({ name: p.slice(1).join("/"), type: tok.$type === "fontFamily" ? "STRING" : "FLOAT", value: tok.$type === "dimension" ? parseFloat(tok.$value) : tok.$value, css: cssName(tok, "--font-" + p.slice(1).join("-")), desc: tok.$description || "", figmaStyle: tok.$extensions?.geoagent?.figmaStyle })),
   text: leaves(T.typography, ["typography"]).map(([p, tok]) => {
     const v = tok.$value, ref = (x) => { const m = typeof x === "string" && x.match(/^\{font\.(.+)\}$/); return m ? m[1].replace(/\./g, "/") : null; };
-    return { figma: tok.$extensions?.geoagent?.figma || p.at(-1), key: p.at(-1), family: ref(v.fontFamily), size: ref(v.fontSize), weight: ref(v.fontWeight), lineHeight: v.lineHeight, letterSpacing: v.letterSpacing || null, desc: tok.$description || "" };
+    return { figma: tok.$extensions?.geoagent?.figma || p.at(-1), key: typeKey(p), family: ref(v.fontFamily), size: ref(v.fontSize), weight: ref(v.fontWeight), lineHeight: v.lineHeight, letterSpacing: v.letterSpacing || null, desc: tok.$description || "" };
   }),
   // Effect Style: mỗi lớp bóng gắn màu vào biến alias shadow/* (bản tối qua mode Dark / bộ Alias Dark)
   shadows: leaves(T.shadow, ["shadow"]).map(([p, tok]) => ({

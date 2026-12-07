@@ -17,10 +17,10 @@ export default function EmptyChat({ temporary }) {
         <BotAvatar size={48} />
       )}
       <div className="flex flex-col gap-1.5">
-        <h2 id="empty-title" className="m-0 text-display text-balance text-chat-welcome-title">
+        <h2 id="empty-title" className="m-0 text-display-welcome-title text-balance text-chat-welcome-title">
           {temporary ? "Trò chuyện tạm thời" : `Chào ${CURRENT_USER.firstName}`}
         </h2>
-        <p className="m-0 max-w-md text-base text-pretty text-chat-welcome-text">
+        <p className="m-0 max-w-md text-body-lead text-pretty text-chat-welcome-text">
           {temporary
             ? "Cuộc trò chuyện này không lưu vào lịch sử và sẽ mất khi bạn rời đi."
             : "Hôm nay GeoAgent có thể giúp gì cho bạn?"}

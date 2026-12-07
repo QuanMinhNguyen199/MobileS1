@@ -40,7 +40,7 @@ export default function SigningIn({ flight }) {
       <motion.p
         role="status"
         {...fadeInLate}
-        className="absolute top-[calc(50%+96px)] text-[15px] font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0_/_0.35)]"
+        className="absolute top-[calc(50%+96px)] text-label-button text-white [text-shadow:0_1px_2px_rgb(0_0_0_/_0.35)]"
       >
         Đang đăng nhập…
       </motion.p>

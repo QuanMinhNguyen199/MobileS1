@@ -27,7 +27,7 @@ export default function Tooltip({ text, align = "end", children }) {
           aria-hidden="true"
           className={`absolute top-full z-30 pt-2 ${align === "end" ? "right-0" : "left-1/2 -translate-x-1/2"}`}
         >
-          <span className="tooltip-bubble block rounded-lg bg-tooltip-bg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-tooltip-text shadow-float">
+          <span className="tooltip-bubble block rounded-lg bg-tooltip-bg px-2.5 py-1.5 text-caption font-medium whitespace-nowrap text-tooltip-text shadow-float">
             {text}
           </span>
         </span>

@@ -181,7 +181,7 @@ const tiered = (T) => {
           `<div class="tk-codes">${code(c.cls)}${code(`var(${c.css})`)}</div>`, description(c.desc)],
       )).join(""), 5)).join(""), "tk-table-component"), darkCount ? schemeSwitch("component") : "") : "";
 
-  const types = leaves(T.typography).map(([p, t]) => ({ key: p.at(-1), v: resolveFields(resolve(t.$value).value || {}, resolve), figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
+  const types = leaves(T.typography).map(([p, t]) => ({ key: p.filter((x, i, a) => !(i === a.length - 1 && i > 0 && x === "default")).join("-"), v: resolveFields(resolve(t.$value).value || {}, resolve), figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
   const unread = T.fontWeight?.unread;
   // Tầng gốc kiểu chữ (font/family, font/size, font/weight): biến Figma bộ GeoAgent / Typography
   const fonts = leaves(T.font || {}, ["font"]).map(([p, t]) => ({ figma: ext(t).figma || p.join("/"), css: ext(t).css || "--" + p.join("-"), v: t.$value, desc: t.$description || "" }));
@@ -191,7 +191,7 @@ const tiered = (T) => {
   const typography = types.length || unread ? section("typography", "Kiểu chữ", String(types.length + (unread ? 1 : 0)), "",
     fontTable + table("Biến kiểu chữ", ["Tên", "Giá trị / xem trước", "Dùng trong code", "Mô tả"], `<tbody>${types.map(t => row(
       searchable("text-" + t.key, t.figma, t.desc, t.v.fontFamily), code(t.figma),
-      [`<span class="tk-resolved">${esc(typeMeta(t.v))}</span><p class="tk-sample" style="${typeStyle(t.v)}">${SAMPLE}</p>`, code((t.key === "wordmark" ? "font-heading " : "") + "text-" + t.key), description(t.desc)],
+      [`<span class="tk-resolved">${esc(typeMeta(t.v))}</span><p class="tk-sample" style="${typeStyle(t.v)}">${SAMPLE}</p>`, code((t.key === "heading-brand" ? "font-heading " : "") + "text-" + t.key), description(t.desc)],
     )).join("")}${unread ? row(searchable("font-unread", "tên chưa đọc", unread.$value), code("Label/List title unread"),
       [`<span class="tk-resolved">Inter ${esc(unread.$value)} · 14px / 20px</span><p class="tk-sample" style="font-size:14px;line-height:20px;font-weight:${esc(unread.$value)}">Phòng Kế toán</p>`, code("text-sm font-unread"), description(unread.$description)]) : ""}</tbody>`, "tk-table-type")) : "";
 

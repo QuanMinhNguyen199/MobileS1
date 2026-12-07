@@ -4,9 +4,9 @@ import { useEffect, useId, useRef } from "react";
 // Esc để hủy, đóng xong trả focus về nút đã mở). closedby="any": bấm ra ngoài cũng hủy; trình duyệt chưa hỗ trợ
 // thì dùng onClick bên dưới.
 const secondary =
-  "h-10 rounded-full border border-button-secondary-border px-4 text-sm font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "h-10 rounded-full border border-button-secondary-border px-4 text-body font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 const primary =
-  "h-10 rounded-full bg-button-primary-bg px-4 text-sm font-medium text-button-primary-label hover:bg-button-primary-bg-hover active:bg-button-primary-bg-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "h-10 rounded-full bg-button-primary-bg px-4 text-body font-medium text-button-primary-label hover:bg-button-primary-bg-hover active:bg-button-primary-bg-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 function useModal(target) {
   const ref = useRef(null);
@@ -62,10 +62,10 @@ export function DeleteDialog({ target, onConfirm, onDone }) {
         onDone();
       }}
     >
-      <h2 id={`${id}-title`} className="m-0 text-title">
+      <h2 id={`${id}-title`} className="m-0 text-heading-chat-title">
         Xóa phiên chat?
       </h2>
-      <p id={`${id}-desc`} className="mt-2 mb-0 text-sm text-pretty text-menu-text-muted">
+      <p id={`${id}-desc`} className="mt-2 mb-0 text-body text-pretty text-menu-text-muted">
         “{target?.topic}” và toàn bộ tin nhắn trong phiên sẽ bị xóa. Không thể hoàn tác.
       </p>
       <form method="dialog" className="mt-5 flex justify-end gap-2">
@@ -100,7 +100,7 @@ export function RenameDialog({ target, onSave, onDone }) {
         onDone();
       }}
     >
-      <h2 id={`${id}-title`} className="m-0 text-title">
+      <h2 id={`${id}-title`} className="m-0 text-heading-chat-title">
         Đổi tên phiên chat
       </h2>
       <form method="dialog" className="mt-4">
@@ -112,7 +112,7 @@ export function RenameDialog({ target, onSave, onDone }) {
           id={`${id}-input`}
           autoComplete="off"
           maxLength={120}
-          className="block h-11 w-full rounded-xl border border-composer-border bg-menu-bg px-3 text-sm text-menu-text outline-none focus-visible:border-focus-ring focus-visible:ring-1 focus-visible:ring-focus-ring"
+          className="block h-11 w-full rounded-xl border border-composer-border bg-menu-bg px-3 text-body text-menu-text outline-none focus-visible:border-focus-ring focus-visible:ring-1 focus-visible:ring-focus-ring"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) {
               e.preventDefault();

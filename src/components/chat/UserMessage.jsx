@@ -9,19 +9,19 @@ export default function UserMessage({ message: m, compact, online, onRetry }) {
       <span className="sr-only">Bạn: </span>
       {/* Cùng kiểu với khung trích trong ô soạn tin: vạch trái, nền nhạt, chỉ bo góc bên phải */}
       {m.quote && (
-        <blockquote className="m-0 mb-1.5 flex max-w-full items-start gap-1.5 rounded-r-lg border-l-2 border-quote-bar bg-quote-bg py-1.5 pr-3 pl-2.5 text-small text-quote-text">
+        <blockquote className="m-0 mb-1.5 flex max-w-full items-start gap-1.5 rounded-r-lg border-l-2 border-quote-bar bg-quote-bg py-1.5 pr-3 pl-2.5 text-body-small text-quote-text">
           <ReplyIcon size={14} className="mt-0.5 shrink-0 text-quote-icon" />
           <QuoteText quote={m.quote} />
         </blockquote>
       )}
       {m.attachments && <AttachmentList files={m.attachments} align="end" className={m.text ? "mb-1.5" : ""} />}
       {m.text && (
-        <div className="rounded-bubble rounded-br-bubble-tip bg-message-user-bg px-4 py-2.5 text-bubble [overflow-wrap:anywhere] whitespace-pre-wrap">
+        <div className="rounded-bubble rounded-br-bubble-tip bg-message-user-bg px-4 py-2.5 text-body-bubble [overflow-wrap:anywhere] whitespace-pre-wrap">
           {m.text}
         </div>
       )}
       {m.status === "failed" ? (
-        <p className="m-0 mt-1.5 flex flex-wrap items-center justify-end gap-x-2 text-xs text-message-user-error">
+        <p className="m-0 mt-1.5 flex flex-wrap items-center justify-end gap-x-2 text-caption text-message-user-error">
           <WarningIcon size={14} className="shrink-0" />
           <span>Chưa gửi được{online ? "." : ": mất kết nối mạng."}</span>
           <button
@@ -35,7 +35,7 @@ export default function UserMessage({ message: m, compact, online, onRetry }) {
           </button>
         </p>
       ) : (
-        <p className="m-0 mt-1.5 text-xs text-message-user-meta">
+        <p className="m-0 mt-1.5 text-caption text-message-user-meta">
           <time className="tabular-nums">{m.time}</time>
         </p>
       )}

@@ -14,10 +14,10 @@ export default function BotMessage({ message: m, title, mobile, onReply, onOpenL
     <article className="w-full">
       <div className="min-w-0">
         <SwipeReply enabled={mobile} onReply={() => onReply(toQuote(m.blocks), label)}>
-          <p className="m-0 mb-2 flex items-center gap-2 text-small">
+          <p className="m-0 mb-2 flex items-center gap-2 text-body-small">
             <BotAvatar size={28} />
-            <span className="font-medium text-message-bot-sender">{ASSISTANT_NAME}</span>
-            <time className="text-xs text-message-bot-meta tabular-nums">{m.time}</time>
+            <span className="text-label-small text-message-bot-sender">{ASSISTANT_NAME}</span>
+            <time className="text-caption text-message-bot-meta tabular-nums">{m.time}</time>
           </p>
           <div
             data-reply-source

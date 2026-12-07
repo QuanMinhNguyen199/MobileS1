@@ -208,7 +208,7 @@ export default function ChatPane({
             <span className="mobile-web-chat-grip" aria-hidden="true" />
             <span className="flex w-full items-center gap-3">
               <BotAvatar size={28} />
-              <span className="min-w-0 flex-1 truncate text-left text-small font-medium text-web-pane-text">
+              <span className="min-w-0 flex-1 truncate text-left text-label-small text-web-pane-text">
                 Mở lại cuộc trò chuyện
               </span>
               <ChevronUp />

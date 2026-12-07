@@ -59,7 +59,7 @@ export default function Settings({ name, onLogout }) {
         className="flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-focus-ring aria-expanded:bg-sidebar-item-bg-hover"
       >
         <Avatar name={name} size={28} tone="frame" />
-        <span className="min-w-0 flex-1 truncate text-small font-medium pointer-coarse:text-sidebar-touch">
+        <span className="min-w-0 flex-1 truncate text-label-small pointer-coarse:text-body-sidebar-touch">
           {name}
           {/* Chỉ hiện tên; trình đọc màn hình vẫn biết đây là nút mở tài khoản và cài đặt */}
           <span className="sr-only">, tài khoản và cài đặt</span>
@@ -72,11 +72,11 @@ export default function Settings({ name, onLogout }) {
           className="absolute inset-x-0 bottom-full z-30 mb-4 rounded-xl border border-menu-border bg-menu-bg p-1.5 text-menu-text shadow-float"
         >
           <fieldset className="m-0 border-0 p-0">
-            <legend className="px-2.5 pt-1.5 pb-1 text-xs font-medium text-menu-text-muted">Giao diện</legend>
+            <legend className="px-2.5 pt-1.5 pb-1 text-caption font-medium text-menu-text-muted">Giao diện</legend>
             {SCHEMES.map(([value, label]) => (
               <label
                 key={value}
-                className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm hover:bg-menu-item-bg-hover pointer-coarse:min-h-11"
+                className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-body hover:bg-menu-item-bg-hover pointer-coarse:min-h-11"
               >
                 <input
                   type="radio"
@@ -89,7 +89,7 @@ export default function Settings({ name, onLogout }) {
                 <span className="min-w-0 flex-1">
                   {label}
                   {value === "system" && (
-                    <span className="block text-xs text-menu-text-muted">
+                    <span className="block text-caption text-menu-text-muted">
                       Máy đang ở chế độ {systemDark ? "tối" : "sáng"}
                     </span>
                   )}
@@ -106,7 +106,7 @@ export default function Settings({ name, onLogout }) {
                   setOpen(false);
                   onLogout();
                 }}
-                className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring pointer-coarse:min-h-11 [&_svg]:size-4"
+                className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-body hover:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring pointer-coarse:min-h-11 [&_svg]:size-4"
               >
                 <SignOutIcon className="shrink-0 text-menu-text-muted" />
                 Đăng xuất

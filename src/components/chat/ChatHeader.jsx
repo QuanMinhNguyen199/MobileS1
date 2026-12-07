@@ -49,7 +49,7 @@ export default function ChatHeader({
           <button
             type="button"
             onClick={install.install}
-            className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-button-secondary-border bg-chat-bg px-3 text-sm font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&_svg]:size-4"
+            className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-button-secondary-border bg-chat-bg px-3 text-body font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&_svg]:size-4"
           >
             <DownloadIcon />
             Tải app

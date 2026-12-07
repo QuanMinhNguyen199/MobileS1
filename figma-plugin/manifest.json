@@ -8,6 +8,7 @@
   "networkAccess": { "allowedDomains": ["none"] },
   "menu": [
     { "name": "Dựng design system", "command": "build" },
+    { "name": "Cập nhật variables", "command": "variables" },
     { "name": "Tạo bản sáng cho các màn", "command": "light-screens" },
     { "name": "Đồng bộ đổ bóng và kiểu chữ", "command": "sync-styles" }
   ]

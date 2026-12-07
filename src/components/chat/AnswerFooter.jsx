@@ -53,7 +53,7 @@ export default function AnswerFooter({ blocks, title, onReply }) {
   return (
     <div className="mt-2 flex flex-col gap-1.5 px-1">
       {substantive && (
-        <div className="flex flex-col gap-1 text-xs text-answer-meta">
+        <div className="flex flex-col gap-1 text-caption text-answer-meta">
           <p className="m-0 flex items-start gap-1.5 text-pretty">
             <InfoIcon size={14} className="mt-px shrink-0" />
             GeoAgent có thể sai. Kiểm tra lại với văn bản gốc trước khi kê khai.
@@ -89,7 +89,7 @@ export default function AnswerFooter({ blocks, title, onReply }) {
         {/* Kết quả thao tác (role=status luôn có trong DOM để lời báo được đọc).
             Thành công: chỉ trình đọc màn hình đọc, mắt thấy qua dấu tích trên nút.
             Lỗi: hiện chữ cạnh nút, mờ dần vào khi xuất hiện. */}
-        <span role="status" className="ml-1 min-w-0 text-xs text-pretty">
+        <span role="status" className="ml-1 min-w-0 text-caption text-pretty">
           {status &&
             (status.error ? (
               <span

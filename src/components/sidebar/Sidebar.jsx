@@ -55,8 +55,8 @@ export default function Sidebar({
           className={`size-8 shrink-0 ${logoHidden ? "invisible" : ""}`}
         />
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-wordmark">GeoAgent</p>
-          <p className="text-xs leading-4 text-sidebar-text-muted">Trợ lý AI thông minh</p>
+          <p className="font-heading text-heading-brand">GeoAgent</p>
+          <p className="text-caption text-sidebar-text-muted">Trợ lý AI thông minh</p>
         </div>
         {onCollapse && (
           <button
@@ -87,7 +87,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onNewChat}
-          className="flex h-9 items-center gap-3 rounded-full pr-4 pl-3 text-small font-medium text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-focus-ring pointer-coarse:h-11 pointer-coarse:text-sidebar-touch [&_svg]:size-[18px] pointer-coarse:[&_svg]:size-5"
+          className="flex h-9 items-center gap-3 rounded-full pr-4 pl-3 text-label-small text-sidebar-text transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-focus-ring pointer-coarse:h-11 pointer-coarse:text-body-sidebar-touch [&_svg]:size-[18px] pointer-coarse:[&_svg]:size-5"
         >
           <EditIcon />
           Cuộc trò chuyện mới
@@ -104,7 +104,7 @@ export default function Sidebar({
           onKeyDown={(e) => e.key === "Escape" && onQuery("")}
           placeholder="Tìm hội thoại"
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent text-small text-search-text outline-none placeholder:text-search-placeholder pointer-coarse:text-sidebar-touch [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-body-small text-search-text outline-none placeholder:text-search-placeholder pointer-coarse:text-body-sidebar-touch [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
@@ -122,7 +122,7 @@ export default function Sidebar({
       <div className="mt-3 flex items-center justify-between gap-2 pr-2 pl-5">
         <p
           aria-live="polite"
-          className="m-0 truncate text-small font-medium text-sidebar-text-muted pointer-coarse:text-sidebar-touch"
+          className="m-0 truncate text-label-small text-sidebar-text-muted pointer-coarse:text-body-sidebar-touch"
         >
           {FILTER_OPTIONS.find((o) => o.key === filter).label}
         </p>
@@ -130,7 +130,7 @@ export default function Sidebar({
       </div>
 
       {items.length === 0 ? (
-        <p className="m-0 flex-1 px-4 py-8 text-center text-small text-sidebar-text-muted pointer-coarse:text-sidebar-touch">
+        <p className="m-0 flex-1 px-4 py-8 text-center text-body-small text-sidebar-text-muted pointer-coarse:text-body-sidebar-touch">
           {conversations.length === 0 ? "Chưa có hội thoại nào." : "Không có hội thoại phù hợp."}
         </p>
       ) : (

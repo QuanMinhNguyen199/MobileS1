@@ -129,7 +129,7 @@ export default function SelectionReply({ onReply, scroller }) {
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ type: "spring", bounce: 0, visualDuration: 0.16 }}
             style={{ position: "fixed", ...style }}
-            className="z-50 inline-flex h-10 items-center gap-2 rounded-full border border-reply-action-border bg-reply-action-bg pr-4 pl-3 text-button whitespace-nowrap text-reply-action-text shadow-float hover:bg-reply-action-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&_svg]:text-reply-action-icon"
+            className="z-50 inline-flex h-10 items-center gap-2 rounded-full border border-reply-action-border bg-reply-action-bg pr-4 pl-3 text-label-button whitespace-nowrap text-reply-action-text shadow-float hover:bg-reply-action-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&_svg]:text-reply-action-icon"
           >
             <ReplyIcon size={18} />
             Hỏi về đoạn này

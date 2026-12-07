@@ -378,8 +378,8 @@
 
 :root body {
   font-family: var(--font-family-body); /* nội dung: Inter (token font/family/body) */
-  font-size: 0.875rem;
-  line-height: 1.43;
+  font-size: var(--text-body); /* token typography/body (Body/Default) */
+  line-height: var(--text-body--line-height);
 }
 
 /* iOS: dùng hoàn toàn font của Apple. Nội dung SF Pro Text, tiêu đề SF Pro Display.
@@ -403,7 +403,7 @@
 
 @layer base {
   body {
-    @apply bg-surface font-sans text-base text-ink antialiased;
+    @apply bg-surface font-sans text-body text-ink antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--focus);

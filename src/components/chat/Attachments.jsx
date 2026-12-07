@@ -26,8 +26,8 @@ export function AttachmentList({ files, onRemove, align = "start", className = "
             </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-medium text-attachment-text">{f.name}</span>
-            <span className="block text-xs text-attachment-meta">
+            <span className="block truncate text-label-small text-attachment-text">{f.name}</span>
+            <span className="block text-caption text-attachment-meta">
               {kindOf(f)} · {formatSize(f.size)}
             </span>
           </span>

@@ -49,12 +49,12 @@ export default function DesktopWebPane({ link, active = true, onClose, className
             ref={heading}
             id={`${id}-title`}
             tabIndex={-1}
-            className="m-0 truncate text-title text-nowrap! outline-none"
+            className="m-0 truncate text-heading-chat-title text-nowrap! outline-none"
             title={title}
           >
             {title}
           </h2>
-          <p className="m-0 truncate text-xs text-web-pane-text-muted">
+          <p className="m-0 truncate text-caption text-web-pane-text-muted">
             {host} · {preview ? preview.kind : "Liên kết ngoài"}
           </p>
         </div>
@@ -84,16 +84,20 @@ export default function DesktopWebPane({ link, active = true, onClose, className
           // Trang chặn nhúng: giải thích, kèm tóm tắt để vẫn đọc được ý chính cạnh khung chat
           <div className="h-full overflow-y-auto p-8">
             <div className="mx-auto max-w-lg">
-              <p className="m-0 text-title text-pretty">{host} không cho xem trang bên trong ứng dụng khác</p>
-              <p className="mt-2 mb-0 text-small text-pretty text-web-pane-text-muted">
+              <p className="m-0 text-heading-chat-title text-pretty">
+                {host} không cho xem trang bên trong ứng dụng khác
+              </p>
+              <p className="mt-2 mb-0 text-body-small text-pretty text-web-pane-text-muted">
                 Trang này chặn hiển thị trong khung nhúng. <TextLink href={link.url}>Mở trong tab mới</TextLink> để đọc
                 toàn văn.
               </p>
               {preview && (
                 <div className="mt-6 rounded-2xl border border-web-pane-card-border bg-web-pane-card-bg p-5">
-                  <p className="m-0 text-xs font-medium text-web-pane-text-muted">Tóm tắt · bản xem trước giả lập</p>
-                  <p className="mt-2 mb-0 text-small text-pretty text-web-pane-text">{preview.summary}</p>
-                  <dl className="mt-4 mb-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-web-pane-border pt-4 text-sm">
+                  <p className="m-0 text-caption font-medium text-web-pane-text-muted">
+                    Tóm tắt · bản xem trước giả lập
+                  </p>
+                  <p className="mt-2 mb-0 text-body-small text-pretty text-web-pane-text">{preview.summary}</p>
+                  <dl className="mt-4 mb-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-web-pane-border pt-4 text-body">
                     {preview.meta.map(([k, v]) => (
                       <div key={k} className="contents">
                         <dt className="text-web-pane-text-muted">{k}</dt>
@@ -103,7 +107,7 @@ export default function DesktopWebPane({ link, active = true, onClose, className
                   </dl>
                 </div>
               )}
-              <p className="mt-4 mb-0 rounded-lg bg-web-pane-bg px-3 py-2 text-xs [overflow-wrap:anywhere] text-web-pane-text-muted">
+              <p className="mt-4 mb-0 rounded-lg bg-web-pane-bg px-3 py-2 text-caption [overflow-wrap:anywhere] text-web-pane-text-muted">
                 {link.url}
               </p>
             </div>
@@ -113,7 +117,7 @@ export default function DesktopWebPane({ link, active = true, onClose, className
             {!loaded && (
               <p
                 role="status"
-                className="absolute inset-0 m-0 grid place-items-center text-small text-web-pane-text-muted"
+                className="absolute inset-0 m-0 grid place-items-center text-body-small text-web-pane-text-muted"
               >
                 Đang tải trang…
               </p>
@@ -130,7 +134,7 @@ export default function DesktopWebPane({ link, active = true, onClose, className
               className={`relative block size-full border-0 bg-white transition-opacity motion-reduce:transition-none ${loaded ? "opacity-100" : "opacity-0"}`}
             />
             {embed === undefined && (
-              <p className="absolute inset-x-0 bottom-0 m-0 border-t border-web-pane-border bg-web-pane-bg px-4 py-2 text-xs text-web-pane-text-muted">
+              <p className="absolute inset-x-0 bottom-0 m-0 border-t border-web-pane-border bg-web-pane-bg px-4 py-2 text-caption text-web-pane-text-muted">
                 Khung trống? Một số trang chặn xem nhúng. <TextLink href={link.url}>Mở trong tab mới</TextLink>
               </p>
             )}
