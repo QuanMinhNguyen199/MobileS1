@@ -130,9 +130,14 @@ export default function Sidebar({
       </div>
 
       {items.length === 0 ? (
-        <p className="m-0 flex-1 px-4 py-8 text-center text-body-small text-sidebar-text-muted pointer-coarse:text-body-sidebar-touch">
-          {conversations.length === 0 ? "Chưa có hội thoại nào." : "Không có hội thoại phù hợp."}
-        </p>
+        <EmptyState
+          hasConversations={conversations.length > 0}
+          query={query.trim()}
+          filterLabel={filter ? FILTER_OPTIONS.find((o) => o.key === filter).label : null}
+          // Bỏ bộ lọc mà có kết quả thì mới gợi ý "Xem tất cả"
+          filterHides={filter !== null && filterConversations(conversations, { filter: null, query }).length > 0}
+          onShowAll={() => setFilter(null)}
+        />
       ) : (
         <ul className="m-0 min-h-0 flex-1 list-none space-y-0.5 overflow-y-auto px-2 py-2">
           {items.map((c) => (
@@ -155,5 +160,36 @@ export default function Sidebar({
         <Settings name={CURRENT_USER.name} onLogout={onLogout} />
       </div>
     </aside>
+  );
+}
+
+const QUERY_ECHO_MAX = 40;
+
+// Danh sách rỗng: nói rõ vì sao (chưa có phiên / từ khóa / bộ lọc) và lối ra khi bộ lọc là nguyên nhân.
+function EmptyState({ hasConversations, query: fullQuery, filterLabel, filterHides, onShowAll }) {
+  // Từ khóa dài chỉ nhắc lại phần đầu; ô tìm kiếm vẫn giữ nguyên chuỗi
+  const chars = [...fullQuery];
+  const query = chars.length > QUERY_ECHO_MAX ? `${chars.slice(0, QUERY_ECHO_MAX).join("")}…` : fullQuery;
+  let message;
+  if (!hasConversations) message = "Chưa có hội thoại nào.";
+  else if (query && filterHides) message = `Không có hội thoại nào khớp với “${query}” trong mục ${filterLabel}.`;
+  else if (query) message = `Không tìm thấy hội thoại nào khớp với “${query}”.`;
+  else message = `Chưa có hội thoại nào trong mục ${filterLabel}.`;
+
+  return (
+    <div className="flex flex-1 flex-col items-center gap-3 px-4 py-8 text-center">
+      <p className="m-0 w-full text-body-small wrap-anywhere text-sidebar-text-muted pointer-coarse:text-body-sidebar-touch">
+        {message}
+      </p>
+      {filterLabel && hasConversations && (!query || filterHides) && (
+        <button
+          type="button"
+          onClick={onShowAll}
+          className="flex h-9 items-center rounded-full px-4 text-label-small text-sidebar-text underline underline-offset-4 transition-colors hover:bg-sidebar-item-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-focus-ring pointer-coarse:h-11 pointer-coarse:text-body-sidebar-touch"
+        >
+          Xem tất cả
+        </button>
+      )}
+    </div>
   );
 }

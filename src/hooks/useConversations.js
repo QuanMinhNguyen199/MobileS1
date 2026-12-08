@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CONVERSATIONS } from "@/data/mock.js";
 import { summarizeAttachments } from "@/lib/attachments.js";
-import { nowTime } from "@/lib/time.js";
 import { briefTopic } from "@/lib/topic.js";
 
 const REPLY_DELAY_MS = 900;
@@ -107,7 +106,7 @@ export default function useConversations(initial = CONVERSATIONS) {
         // Phiên mới: có câu trả lời đầu tiên thì đặt chủ đề ngắn (trước đó danh sách hiện "Cuộc trò chuyện mới").
         // Khi nối API, dùng chủ đề máy chủ tóm tắt thay cho briefTopic.
         topic: c.topic ?? (c.firstQuestion ? briefTopic(c.firstQuestion) : undefined),
-        messages: [...c.messages, { id: Date.now(), from: "bot", time: nowTime(), blocks: MOCK_REPLY }],
+        messages: [...c.messages, { id: Date.now(), from: "bot", at: Date.now(), blocks: MOCK_REPLY }],
       }));
     }, REPLY_DELAY_MS);
   };
@@ -123,7 +122,7 @@ export default function useConversations(initial = CONVERSATIONS) {
     const message = {
       id: Date.now(),
       from: "user",
-      time: nowTime(),
+      at: Date.now(),
       text,
       ...(quote ? { quote } : {}),
       ...(attachments ? { attachments } : {}),
@@ -144,7 +143,7 @@ export default function useConversations(initial = CONVERSATIONS) {
     const id = activeId;
     update(id, (c) => ({
       ...c,
-      messages: c.messages.map((m) => (m.id === messageId ? { ...m, status: undefined, time: nowTime() } : m)),
+      messages: c.messages.map((m) => (m.id === messageId ? { ...m, status: undefined, at: Date.now() } : m)),
     }));
     reply(id);
   };

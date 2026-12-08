@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ASSISTANT_NAME, MOBILE_WEB_CHAT_ID } from "@/lib/constants.js";
 import { topicOf } from "@/lib/conversations.js";
 import { focusLater } from "@/lib/focus.js";
+import { startOfDay } from "@/lib/time.js";
 import { ChevronDown, ChevronUp } from "@/icons/index.jsx";
 import useKeyedState from "@/hooks/useKeyedState.js";
 import useMobileViewport from "@/hooks/useMobileViewport.js";
 import useScrollMemory from "@/hooks/useScrollMemory.js";
+import useToday from "@/hooks/useToday.js";
 import useWebChatSheet from "@/hooks/useWebChatSheet.js";
 import { BotAvatar } from "@/components/ui/Avatar.jsx";
 import MobileWebPane from "@/components/web/MobileWebPane.jsx";
 import BotMessage from "./BotMessage.jsx";
 import ChatHeader from "./ChatHeader.jsx";
 import Composer from "./Composer.jsx";
+import DateSeparator from "./DateSeparator.jsx";
 import EmptyChat from "./EmptyChat.jsx";
 import ScrollButtons from "./ScrollButtons.jsx";
 import SelectionReply from "./SelectionReply.jsx";
@@ -45,6 +48,7 @@ export default function ChatPane({
   const { id, messages } = conversation;
   const title = topicOf(conversation);
   const viewport = useMobileViewport();
+  const today = useToday();
   const { scroller, atTop, atBottom, measure, scrollToTop, scrollToEnd } = useScrollMemory({
     id,
     count: messages.length,
@@ -157,20 +161,27 @@ export default function ChatPane({
                   aria-live="polite"
                 >
                   {messages.length === 0 && !typing && <EmptyChat temporary={temporary} />}
-                  {messages.map((m) =>
-                    m.from === "user" ? (
-                      <UserMessage key={m.id} message={m} compact={compact} online={online} onRetry={onRetry} />
-                    ) : (
-                      <BotMessage
-                        key={m.id}
-                        message={m}
-                        title={title}
-                        mobile={viewport.mobile}
-                        onReply={replyTo}
-                        onOpenLink={openLink}
-                      />
-                    ),
-                  )}
+                  {messages.map((m, i) => {
+                    // Dòng phân cách ngày trước tin đầu tiên của mỗi ngày (kể cả tin đầu phiên). Tin cũ không có mốc at thì bỏ qua.
+                    const prev = messages[i - 1];
+                    const newDay = m.at && (!prev?.at || startOfDay(prev.at) !== startOfDay(m.at));
+                    return (
+                      <Fragment key={m.id}>
+                        {newDay && <DateSeparator at={m.at} today={today} />}
+                        {m.from === "user" ? (
+                          <UserMessage message={m} compact={compact} online={online} onRetry={onRetry} />
+                        ) : (
+                          <BotMessage
+                            message={m}
+                            title={title}
+                            mobile={viewport.mobile}
+                            onReply={replyTo}
+                            onOpenLink={openLink}
+                          />
+                        )}
+                      </Fragment>
+                    );
+                  })}
                   {typing && <TypingIndicator />}
                 </div>
                 <Composer

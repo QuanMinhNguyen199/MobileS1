@@ -5,13 +5,19 @@ export const topicOf = (c) => c.topic ?? c.name;
 
 export const isFavorite = (c) => c.tags.includes("favorite");
 
-// Lọc danh sách theo bộ lọc (null = tất cả, "unread", hoặc một tag) và chuỗi tìm kiếm (không phân biệt hoa thường)
+// Đưa chuỗi về dạng so khớp: chữ thường, bỏ dấu tiếng Việt (đ → d), gộp khoảng trắng.
+// Gõ "hoi thoai" vẫn tìm ra "Hội thoại"; gõ có dấu cũng khớp như không dấu.
+export const foldText = (s) =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLocaleLowerCase("vi").replace(/\s+/g, " ").trim();
+
+// Lọc danh sách theo bộ lọc (null = tất cả, "unread", hoặc một tag) và chuỗi tìm kiếm
+// (không phân biệt hoa thường và dấu)
 export function filterConversations(conversations, { filter, query }) {
-  const q = query.trim().toLocaleLowerCase("vi");
+  const q = foldText(query);
   return conversations.filter((c) => {
     if (filter === "unread" && !c.unread) return false;
     if (filter && filter !== "unread" && !c.tags.includes(filter)) return false;
-    if (q && !`${c.topic ?? ""} ${c.name} ${c.preview}`.toLocaleLowerCase("vi").includes(q)) return false;
+    if (q && !foldText(`${c.topic ?? ""} ${c.name} ${c.preview}`).includes(q)) return false;
     return true;
   });
 }

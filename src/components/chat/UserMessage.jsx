@@ -1,5 +1,6 @@
 import { ReplyIcon, RetryIcon, WarningIcon } from "@/icons/index.jsx";
 import { AttachmentList } from "./Attachments.jsx";
+import { messageDateTime, messageTime } from "@/lib/time.js";
 import QuoteText from "./QuoteText.jsx";
 
 // Tin của người dùng: bên phải, không cần avatar. Chân tin là giờ gửi, hoặc báo lỗi kèm nút Thử lại.
@@ -36,7 +37,9 @@ export default function UserMessage({ message: m, compact, online, onRetry }) {
         </p>
       ) : (
         <p className="m-0 mt-1.5 text-caption text-message-user-meta">
-          <time className="tabular-nums">{m.time}</time>
+          <time dateTime={messageDateTime(m)} className="tabular-nums">
+            {messageTime(m)}
+          </time>
         </p>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { ASSISTANT_NAME } from "@/lib/constants.js";
+import { messageDateTime, messageTime } from "@/lib/time.js";
 import { toPreview, toQuote } from "@/lib/answerText.js";
 import { BotAvatar } from "@/components/ui/Avatar.jsx";
 import AnswerFooter from "./AnswerFooter.jsx";
@@ -17,7 +18,9 @@ export default function BotMessage({ message: m, title, mobile, onReply, onOpenL
           <p className="m-0 mb-2 flex items-center gap-2 text-body-small">
             <BotAvatar size={28} />
             <span className="text-label-small text-message-bot-sender">{ASSISTANT_NAME}</span>
-            <time className="text-caption text-message-bot-meta tabular-nums">{m.time}</time>
+            <time dateTime={messageDateTime(m)} className="text-caption text-message-bot-meta tabular-nums">
+              {messageTime(m)}
+            </time>
           </p>
           <div
             data-reply-source

@@ -5,11 +5,11 @@ nên khi code chỉ cần đọc tên token trong Figma (Inspect / Code syntax) 
 
 ## Các file
 
-| File | Vai trò | Sửa tay? |
-|---|---|---|
-| `tokens/geoagent.tokens.json` | Nguồn gốc, chuẩn W3C DTCG | Có (hoặc xuất từ Figma) |
-| `scripts/build-tokens.mjs` | Sinh CSS từ JSON | Khi đổi cách sinh |
-| `src/tokens.css` | Biến CSS + theme Tailwind, sinh tự động | **Không** |
+| File                          | Vai trò                                 | Sửa tay?                |
+| ----------------------------- | --------------------------------------- | ----------------------- |
+| `tokens/geoagent.tokens.json` | Nguồn gốc, chuẩn W3C DTCG               | Có (hoặc xuất từ Figma) |
+| `scripts/build-tokens.mjs`    | Sinh CSS từ JSON                        | Khi đổi cách sinh       |
+| `src/tokens.css`              | Biến CSS + theme Tailwind, sinh tự động | **Không**               |
 
 ## Xem token
 
@@ -29,11 +29,11 @@ giữ nguyên cấu trúc nguồn. CSS của bảng nằm ở `scripts/token-pag
 
 ## Ba tầng màu
 
-| Tầng | Ví dụ | Trỏ về | Ai dùng |
-|---|---|---|---|
-| **Global** | `red/700` → `--red-700: #a3141a` | mã màu | chỉ Alias |
-| **Alias** | `brand/brand` → `--brand: var(--red-700)` (tối: `--ember-600`) | Global, có Light/Dark | Component |
-| **Component** | `button-primary/bg` → `--button-primary-bg: var(--brand)` | Alias | code component |
+| Tầng          | Ví dụ                                                          | Trỏ về                | Ai dùng        |
+| ------------- | -------------------------------------------------------------- | --------------------- | -------------- |
+| **Global**    | `red/700` → `--red-700: #a3141a`                               | mã màu                | chỉ Alias      |
+| **Alias**     | `brand/brand` → `--brand: var(--red-700)` (tối: `--ember-600`) | Global, có Light/Dark | Component      |
+| **Component** | `button-primary/bg` → `--button-primary-bg: var(--brand)`      | Alias                 | code component |
 
 - Code component dùng **class Component**: `bg-button-primary-bg`, `text-composer-send-icon`, `border-search-border`…
   Không dùng thẳng Alias (`bg-brand`) hay Global trong component; class Alias vẫn còn ở vài file chưa chuyển
@@ -62,22 +62,22 @@ Class không đổi: `bg-brand` tự là đỏ sáng hơn khi tối. Component k
 
 ## Bảng tra nhanh
 
-| Figma | Code |
-|---|---|
-| Biến Component `button-primary/bg`, `composer/send-icon`… | `bg-button-primary-bg`, `text-composer-send-icon` (thay `/` bằng `-`) |
-| Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component) | `bg-brand`, `text-ink-2` (tên sau dấu `/`) |
-| Biến `font/family/body`, `font/family/heading` | `var(--font-family-body)`, `font-heading` (họ font) |
-| Biến `font/size/15`, `font/weight/semibold`… | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`) |
-| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input` | `text-body-message`, `text-body-bubble`, `text-body-input` |
-| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading` | `text-display-welcome-title`, `text-heading-chat-title`, `text-heading-message-heading` |
-| `Heading/Brand`, `Label/Button`, `Body/Small` | `font-heading text-heading-brand`, `text-label-button`, `text-body-small` |
-| `Body/Default`, `Body/Lead`, `Caption/Default` | `text-body`, `text-body-lead`, `text-caption` |
-| `Label/Small`, `Caption/Table head` | `text-label-small`, `text-caption-table-head` (đã gồm độ đậm 500) |
-| `Label/List title`, `Label/List title unread` | `text-label-list-title`; chưa đọc: `text-label-list-title font-unread` (650, Figma 600) |
-| Biến `font/weight/regular`, `medium`, `semibold`, `bold` | `font-regular`, `font-medium`, `font-semibold`, `font-bold` |
-| Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer` | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer` |
-| Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer` | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer` |
-| Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color) | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)` |
+| Figma                                                                                                    | Code                                                                                    |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Biến Component `button-primary/bg`, `composer/send-icon`…                                                | `bg-button-primary-bg`, `text-composer-send-icon` (thay `/` bằng `-`)                   |
+| Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component)                                    | `bg-brand`, `text-ink-2` (tên sau dấu `/`)                                              |
+| Biến `font/family/body`, `font/family/heading`                                                           | `var(--font-family-body)`, `font-heading` (họ font)                                     |
+| Biến `font/size/15`, `font/weight/semibold`…                                                             | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`)         |
+| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input`                                                     | `text-body-message`, `text-body-bubble`, `text-body-input`                              |
+| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading`                                 | `text-display-welcome-title`, `text-heading-chat-title`, `text-heading-message-heading` |
+| `Heading/Brand`, `Label/Button`, `Body/Small`                                                            | `font-heading text-heading-brand`, `text-label-button`, `text-body-small`               |
+| `Body/Default`, `Body/Lead`, `Caption/Default`                                                           | `text-body`, `text-body-lead`, `text-caption`                                           |
+| `Label/Small`, `Caption/Table head`                                                                      | `text-label-small`, `text-caption-table-head` (đã gồm độ đậm 500)                       |
+| `Label/List title`, `Label/List title unread`                                                            | `text-label-list-title`; chưa đọc: `text-label-list-title font-unread` (650, Figma 600) |
+| Biến `font/weight/regular`, `medium`, `semibold`, `bold`                                                 | `font-regular`, `font-medium`, `font-semibold`, `font-bold`                             |
+| Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer`                                           | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer`                           |
+| Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer`                       | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer`      |
+| Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color) | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)`                  |
 
 ### Đổ bóng
 
@@ -89,13 +89,14 @@ Biến `shadow/*` không sinh class màu (`bg-…`, `text-…`).
 Trong Figma, lệnh plugin **Đồng bộ đổ bóng và kiểu chữ** tạo biến `shadow/*` (và màu gốc alpha còn thiếu), gắn màu vào từng
 Effect Style, đổi màu bóng sang biến tối trong khung "GeoAgent DS · Dark" nếu có, rồi mở báo cáo kèm tokens.json.
 Lệnh **Dựng design system** cũng chạy bước này.
+
 ### Kiểu chữ
 
 Hai tầng, giống màu (Global → Alias):
 
-| Tầng | JSON | Figma | CSS |
-|---|---|---|---|
-| Gốc | `font.family.*`, `font.size.*`, `font.weight.*` | biến `font/*` trong bộ **GeoAgent / Typography** | `--font-family-body`, `--font-size-15`, `--font-weight-semibold` |
+| Tầng     | JSON                                                       | Figma                                                                                                            | CSS                                                                    |
+| -------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Gốc      | `font.family.*`, `font.size.*`, `font.weight.*`            | biến `font/*` trong bộ **GeoAgent / Typography**                                                                 | `--font-family-body`, `--font-size-15`, `--font-weight-semibold`       |
 | Kiểu chữ | `typography.body.message`: `"fontSize": "{font.size.15}"`… | Biến vai trò `Body/Message/size`, `Body/Message/weight` trỏ về `font/*`; Text Style `Body/Message` gắn vào chúng | `--text-body-message: var(--font-size-15)` → class `text-body-message` |
 
 - Trong Figma, biến `font/size/*` và `font/weight/*` ẩn khỏi bộ chọn (như màu Global): chọn cỡ, độ đậm qua biến vai trò

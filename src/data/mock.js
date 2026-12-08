@@ -1,10 +1,103 @@
 // Dữ liệu mẫu để dựng giao diện. Số liệu thuế lấy theo ảnh chụp tham chiếu, không phải dữ liệu thật.
 // Tin trả lời dùng khối có cấu trúc; **chữ đậm** được hỗ trợ trong p/li.
 // topic: chủ đề tóm tắt của phiên chat (hiện trong danh sách, kiểu ChatGPT/Gemini). Khi nối API, lấy từ tóm tắt tin đầu tiên.
+import { daysAgoAt } from "@/lib/time.js";
+
+// Thời gian tin nhắn (at) là mốc mili giây, tính lùi từ hôm nay để dòng phân cách ngày (Hôm nay, Hôm qua…) luôn đúng.
 // Người đang đăng nhập (mẫu). Khi nối API, lấy từ phiên đăng nhập.
 export const CURRENT_USER = { name: "Nguyễn Minh Quân", firstName: "Quân" };
 
 export const CONVERSATIONS = [
+  {
+    // Phiên kéo dài nhiều ngày: mô phỏng dòng phân cách ngày (năm trước → tháng này → trong tuần → hôm qua → hôm nay)
+    id: "quyet-toan",
+    name: "Quyết toán thuế",
+    topic: "Chuẩn bị hồ sơ quyết toán thuế TNDN",
+    bot: true,
+    tags: ["room"],
+    unread: false,
+    preview: "Trợ lý GeoAgent: Hồ sơ đã đủ, có thể nộp trước 31/3.",
+    messages: [
+      {
+        id: 1,
+        from: "user",
+        at: daysAgoAt(400, "14:05"),
+        text: "Hạn nộp hồ sơ quyết toán thuế TNDN năm nay là khi nào?",
+      },
+      {
+        id: 2,
+        from: "bot",
+        at: daysAgoAt(400, "14:05"),
+        blocks: [
+          {
+            type: "p",
+            text: "Hạn nộp hồ sơ quyết toán thuế TNDN là **ngày cuối cùng của tháng thứ 3** kể từ khi kết thúc năm tài chính, tức **31/3** nếu năm tài chính theo năm dương lịch.",
+          },
+        ],
+      },
+      {
+        id: 3,
+        from: "user",
+        at: daysAgoAt(20, "10:30"),
+        text: "Bắt đầu chuẩn bị quyết toán năm nay. Cần những chứng từ gì?",
+      },
+      {
+        id: 4,
+        from: "bot",
+        at: daysAgoAt(20, "10:31"),
+        blocks: [
+          { type: "p", text: "Bộ hồ sơ quyết toán thuế TNDN gồm:" },
+          {
+            type: "ul",
+            items: [
+              "Tờ khai quyết toán mẫu **03/TNDN**",
+              "Báo cáo tài chính năm",
+              "Phụ lục kết quả hoạt động sản xuất kinh doanh",
+              "Phụ lục chuyển lỗ (nếu có)",
+            ],
+          },
+        ],
+      },
+      {
+        id: 5,
+        from: "user",
+        at: daysAgoAt(4, "15:42"),
+        text: "Đã có báo cáo tài chính. Kiểm tra giúp chi phí không được trừ.",
+      },
+      {
+        id: 6,
+        from: "bot",
+        at: daysAgoAt(4, "15:43"),
+        blocks: [
+          {
+            type: "p",
+            text: "Phát hiện **2 khoản** cần loại khỏi chi phí được trừ: chi phí phạt vi phạm hành chính và khoản chi không có hóa đơn hợp lệ.",
+          },
+        ],
+      },
+      {
+        id: 7,
+        from: "user",
+        at: daysAgoAt(1, "17:10"),
+        text: "Đã điều chỉnh 2 khoản đó. Tính lại thu nhập tính thuế.",
+      },
+      {
+        id: 8,
+        from: "bot",
+        at: daysAgoAt(1, "17:11"),
+        blocks: [
+          { type: "p", text: "Thu nhập tính thuế sau điều chỉnh: **18,31 tỷ**, thuế TNDN phải nộp **3,66 tỷ VNĐ**." },
+        ],
+      },
+      { id: 9, from: "user", at: daysAgoAt(0, "08:15"), text: "Hồ sơ đã đủ chưa?" },
+      {
+        id: 10,
+        from: "bot",
+        at: daysAgoAt(0, "08:15"),
+        blocks: [{ type: "p", text: "Hồ sơ đã đủ, có thể nộp trước **31/3**." }],
+      },
+    ],
+  },
   {
     id: "tet-multi",
     name: "Tét Multi",
@@ -14,11 +107,11 @@ export const CONVERSATIONS = [
     unread: false,
     preview: "Trợ lý GeoAgent: | Ưu tiên | Hành động | Căn cứ pháp lý",
     messages: [
-      { id: 1, from: "user", time: "09:12", text: "Phân tích nghĩa vụ thuế năm 2025 và so sánh với 2024." },
+      { id: 1, from: "user", at: daysAgoAt(0, "09:12"), text: "Phân tích nghĩa vụ thuế năm 2025 và so sánh với 2024." },
       {
         id: 2,
         from: "bot",
-        time: "09:12",
+        at: daysAgoAt(0, "09:12"),
         blocks: [
           { type: "h", text: "1. Thuế GTGT" },
           { type: "table", head: ["Chỉ tiêu", "Giá trị"], rows: [["GTGT phải nộp", "0"]] },
@@ -83,11 +176,11 @@ export const CONVERSATIONS = [
     unread: true,
     preview: "Bảng đối chiếu công nợ quý III đã sẵn sàng",
     messages: [
-      { id: 1, from: "user", time: "08:40", text: "Kiểm tra lại số dư tài khoản 131 giúp tôi." },
+      { id: 1, from: "user", at: daysAgoAt(0, "08:40"), text: "Kiểm tra lại số dư tài khoản 131 giúp tôi." },
       {
         id: 2,
         from: "bot",
-        time: "08:41",
+        at: daysAgoAt(0, "08:41"),
         blocks: [{ type: "p", text: "Đã nhận yêu cầu. Bảng đối chiếu công nợ quý III đang được tổng hợp." }],
       },
     ],
@@ -100,11 +193,11 @@ export const CONVERSATIONS = [
     unread: false,
     preview: "Bản cập nhật sẽ được triển khai chiều nay",
     messages: [
-      { id: 1, from: "user", time: "Hôm qua", text: "Bản cập nhật mới đã kiểm thử xong chưa?" },
+      { id: 1, from: "user", at: daysAgoAt(1, "16:20"), text: "Bản cập nhật mới đã kiểm thử xong chưa?" },
       {
         id: 2,
         from: "bot",
-        time: "Hôm qua",
+        at: daysAgoAt(1, "16:22"),
         blocks: [{ type: "p", text: "Đã kiểm thử xong. Bản cập nhật sẽ được triển khai chiều nay." }],
       },
     ],

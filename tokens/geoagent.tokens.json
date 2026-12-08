@@ -638,11 +638,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            1,
-            0.9686,
-            0.9412
-          ],
+          "components": [1, 0.9686, 0.9412],
           "alpha": 0.15,
           "hex": "#fff7f0"
         },
@@ -657,11 +653,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            1,
-            0.9686,
-            0.9412
-          ],
+          "components": [1, 0.9686, 0.9412],
           "alpha": 0.16,
           "hex": "#fff7f0"
         },
@@ -676,11 +668,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1137,
-            0.0784,
-            0.0863
-          ],
+          "components": [0.1137, 0.0784, 0.0863],
           "alpha": 0.4,
           "hex": "#1d1416"
         },
@@ -695,11 +683,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1137,
-            0.0784,
-            0.0863
-          ],
+          "components": [0.1137, 0.0784, 0.0863],
           "alpha": 0.35,
           "hex": "#1d1416"
         },
@@ -714,11 +698,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            1,
-            0.9686,
-            0.9412
-          ],
+          "components": [1, 0.9686, 0.9412],
           "alpha": 0.35,
           "hex": "#fff7f0"
         },
@@ -733,11 +713,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            1,
-            0.9686,
-            0.9412
-          ],
+          "components": [1, 0.9686, 0.9412],
           "alpha": 0.5,
           "hex": "#fff7f0"
         },
@@ -752,11 +728,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
+          "components": [0, 0, 0],
           "alpha": 0.55,
           "hex": "#000000"
         },
@@ -771,11 +743,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1137,
-            0.0784,
-            0.0863
-          ],
+          "components": [0.1137, 0.0784, 0.0863],
           "alpha": 0.05,
           "hex": "#1d1416"
         },
@@ -790,11 +758,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1137,
-            0.0784,
-            0.0863
-          ],
+          "components": [0.1137, 0.0784, 0.0863],
           "alpha": 0.08,
           "hex": "#1d1416"
         },
@@ -809,11 +773,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1137,
-            0.0784,
-            0.0863
-          ],
+          "components": [0.1137, 0.0784, 0.0863],
           "alpha": 0.18,
           "hex": "#1d1416"
         },
@@ -828,11 +788,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.1569,
-            0.0157,
-            0.0235
-          ],
+          "components": [0.1569, 0.0157, 0.0235],
           "alpha": 0.35,
           "hex": "#280406"
         },
@@ -847,11 +803,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
+          "components": [0, 0, 0],
           "alpha": 0.28,
           "hex": "#000000"
         },
@@ -866,11 +818,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
+          "components": [0, 0, 0],
           "alpha": 0.36,
           "hex": "#000000"
         },
@@ -2049,6 +1997,30 @@
           "geoagent": {
             "css": "--content-divider",
             "figma": "content/divider"
+          }
+        }
+      }
+    },
+    "date-separator": {
+      "text": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Chữ dòng phân cách ngày trong khung chat (Hôm nay, Hôm qua…)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--date-separator-text",
+            "figma": "date-separator/text"
+          }
+        }
+      },
+      "line": {
+        "$type": "color",
+        "$value": "{alias.border.rule}",
+        "$description": "Vạch hai bên dòng phân cách ngày",
+        "$extensions": {
+          "geoagent": {
+            "css": "--date-separator-line",
+            "figma": "date-separator/line"
           }
         }
       }
