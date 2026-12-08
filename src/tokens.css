@@ -387,7 +387,6 @@
   --content-bullet: var(--brand); /* Chấm đầu dòng */
   --content-divider: var(--rule); /* Đường phân cách giữa các mục */
   --date-separator-text: var(--ink-2); /* Chữ dòng phân cách ngày trong khung chat (Hôm nay, Hôm qua…) */
-  --date-separator-line: var(--rule); /* Vạch hai bên dòng phân cách ngày */
   --table-head-text: var(--ink-2); /* Đầu cột */
   --table-head-border: var(--line); /* Kẻ dưới đầu cột */
   --table-row-border: var(--rule); /* Kẻ giữa các hàng */
@@ -570,7 +569,6 @@
   --color-content-bullet: var(--content-bullet);
   --color-content-divider: var(--content-divider);
   --color-date-separator-text: var(--date-separator-text);
-  --color-date-separator-line: var(--date-separator-line);
   --color-table-head-text: var(--table-head-text);
   --color-table-head-border: var(--table-head-border);
   --color-table-row-border: var(--table-row-border);

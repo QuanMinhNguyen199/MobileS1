@@ -2012,17 +2012,6 @@
             "figma": "date-separator/text"
           }
         }
-      },
-      "line": {
-        "$type": "color",
-        "$value": "{alias.border.rule}",
-        "$description": "Vạch hai bên dòng phân cách ngày",
-        "$extensions": {
-          "geoagent": {
-            "css": "--date-separator-line",
-            "figma": "date-separator/line"
-          }
-        }
       }
     },
     "table": {

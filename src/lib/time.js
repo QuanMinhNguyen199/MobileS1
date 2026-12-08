@@ -1,7 +1,6 @@
 const TIME_FMT = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 const WEEKDAY_FMT = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
-const DAY_MONTH_FMT = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "long" });
-const FULL_DATE_FMT = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "long", year: "numeric" });
+const DATE_FMT = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 // Giờ gửi của một tin: tin có mốc thời gian (at, mili giây) thì định dạng theo giờ máy; tin cũ chỉ có chuỗi time
 export const messageTime = (m) => (m.at ? TIME_FMT.format(m.at) : m.time);
@@ -21,14 +20,13 @@ const dayDiff = (from, to) => Math.round((startOfDay(to) - startOfDay(from)) / 8
 
 const capitalize = (s) => s.charAt(0).toLocaleUpperCase("vi") + s.slice(1);
 
-// Nhãn dòng phân cách ngày: Hôm nay / Hôm qua / Thứ Hai (trong 7 ngày) / 2 tháng 12 / 2 tháng 12, 2025
+// Nhãn dòng phân cách ngày: Hôm nay / Hôm qua / Thứ Hai (trong 7 ngày) / 02/12/2025 (xa hơn)
 export function dayLabel(t, now = Date.now()) {
   const diff = dayDiff(t, now);
   if (diff === 0) return "Hôm nay";
   if (diff === 1) return "Hôm qua";
   if (diff > 1 && diff < 7) return capitalize(WEEKDAY_FMT.format(t));
-  if (new Date(t).getFullYear() === new Date(now).getFullYear()) return DAY_MONTH_FMT.format(t);
-  return FULL_DATE_FMT.format(t);
+  return DATE_FMT.format(t);
 }
 
 // Ngày dạng YYYY-MM-DD theo giờ máy, cho thuộc tính datetime của <time>

@@ -10,6 +10,7 @@
     { "name": "Dựng design system", "command": "build" },
     { "name": "Cập nhật variables", "command": "variables" },
     { "name": "Tạo bản sáng cho các màn", "command": "light-screens" },
+    { "name": "Tạo màn dòng phân cách ngày", "command": "date-separator" },
     { "name": "Đồng bộ đổ bóng và kiểu chữ", "command": "sync-styles" }
   ]
 }
