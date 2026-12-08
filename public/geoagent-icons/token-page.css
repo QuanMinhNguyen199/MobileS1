@@ -37,7 +37,20 @@
 .tk-sample { margin: 6px 0 0; color: var(--ink); }
 .tk-radius-sample { flex: none; inline-size: 32px; block-size: 32px; border: 1px solid var(--brand); background: #f5d6d0; }
 .tk-shadow-sample { flex: none; inline-size: 36px; block-size: 28px; margin: 10px 4px; border-radius: 4px; background: white; }
-.tk-raw-value { font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; } /* taste-skill-ignore: this is literal CSS code. */
+/* Chuyển động: thanh thời lượng (dài theo giá trị lớn nhất), đường cong easing, chấm chạy khi rê vào dòng */
+#motion .tk-table-wrap + .tk-table-wrap { margin-block-start: 16px; }
+.tk-duration-bar { flex: none; inline-size: 96px; block-size: 6px; border-radius: 3px; background: linear-gradient(var(--brand), var(--brand)) 0 0 / var(--w) 100% no-repeat, #efe8e4; }
+.tk-ease-curve { flex: none; overflow: visible; }
+.tk-ease-axis { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.tk-ease-handle { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.tk-ease-line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
+.tk-motion-track { position: relative; flex: none; inline-size: 44px; block-size: 10px; border-radius: 5px; background: #efe8e4; }
+.tk-motion-dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .tk-motion-dot { transition: translate 600ms var(--e, linear); }
+}
+tr:hover .tk-motion-dot, tr:focus-within .tk-motion-dot { translate: 34px 0; }
+.tk-raw-value {font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; } /* taste-skill-ignore: this is literal CSS code. */
 .copy { display: inline-flex; align-items: center; gap: 6px; min-block-size: 28px; max-inline-size: 100%; padding: 2px 4px; margin-inline-start: -4px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; text-align: start; }
 .copy code { font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
 .copy:hover { background: #f6f1ee; border-color: var(--line); }

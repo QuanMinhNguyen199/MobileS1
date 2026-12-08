@@ -118,6 +118,21 @@ Hai tầng, giống màu (Global → Alias):
 - Lệnh plugin ghi Text Style theo file token (cỡ, line-height, letter-spacing), rồi gắn biến. Sửa trong Figma thì
   xuất lại tokens.json như màu.
 
+### Chuyển động
+
+Nhóm `motion` trong JSON, giá trị lấy từ chuyển động đang có trong app:
+
+| JSON                                                         | CSS / Tailwind                                                         | JS (Motion, `@/lib/motion-tokens`)          |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
+| `motion.duration.hover` (`$type: duration`, `"150ms"`)       | `var(--duration-hover)`, class `duration-(--duration-hover)`           | `duration.hover` (0.15, giây)               |
+| `motion.easing.emphasized` (`$type: cubicBezier`)            | `var(--ease-emphasized)`, class `ease-emphasized`                      | `easing.emphasized` (`[0.2, 0, 0, 1]`)      |
+| `motion.spring.drawer` (`$type: spring`, riêng GeoAgent)     | không có (spring chỉ dùng qua Motion)                                  | `spring.drawer` → `transition={spring.drawer}` |
+
+- `npm run tokens` ghi thêm `src/lib/motion-tokens.js` (không sửa tay); `tokens:check` báo lỗi nếu file lệch JSON.
+- Spring dùng `visualDuration` + `bounce` của Motion. DTCG chưa có kiểu spring nên `$type: "spring"` là kiểu riêng.
+- Tailwind không có thang `duration-*` theo theme, nên viết `duration-(--duration-hover)`. Class `ease-in`, `ease-out` mặc định vẫn còn.
+- Chưa đồng bộ sang Figma: plugin và trang xem token chưa đọc nhóm `motion`.
+
 Mô tả của từng component trong Figma ghi sẵn cách gọi component React và class cần dùng.
 
 ## Đồng bộ từ Figma

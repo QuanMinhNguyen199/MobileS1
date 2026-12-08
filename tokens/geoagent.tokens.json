@@ -3446,5 +3446,273 @@
         }
       }
     }
+  },
+  "motion": {
+    "$description": "Chuyển động. duration và easing sinh biến CSS (--duration-*, --ease-* và class ease-*); spring (kiểu riêng của GeoAgent, không có trong DTCG) cho Motion. Cả ba sinh sẵn cho JS ở src/lib/motion-tokens.js (giây, mảng bezier).",
+    "duration": {
+      "press": {
+        "$type": "duration",
+        "$value": "100ms",
+        "$description": "Nhấn (lún xuống), menu bật lên hiện ra",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/press",
+            "css": "--duration-press"
+          }
+        }
+      },
+      "fade": {
+        "$type": "duration",
+        "$value": "120ms",
+        "$description": "Mờ dần ngắn: tooltip, sidebar nổi",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/fade",
+            "css": "--duration-fade"
+          }
+        }
+      },
+      "hover": {
+        "$type": "duration",
+        "$value": "150ms",
+        "$description": "Rê chuột: màu, nền, bóng; menu bật lên đóng",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/hover",
+            "css": "--duration-hover"
+          }
+        }
+      },
+      "exit": {
+        "$type": "duration",
+        "$value": "160ms",
+        "$description": "Phần tử rời màn hình (sidebar nổi ẩn)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/exit",
+            "css": "--duration-exit"
+          }
+        }
+      },
+      "toggle": {
+        "$type": "duration",
+        "$value": "200ms",
+        "$description": "Đổi trạng thái: xoay icon, nền phủ drawer",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/toggle",
+            "css": "--duration-toggle"
+          }
+        }
+      },
+      "enter": {
+        "$type": "duration",
+        "$value": "220ms",
+        "$description": "Phần tử vào màn hình (sidebar nổi hiện, màn chào)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/enter",
+            "css": "--duration-enter"
+          }
+        }
+      },
+      "emphasis": {
+        "$type": "duration",
+        "$value": "300ms",
+        "$description": "Hiện trễ có chủ ý (đang đăng nhập)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/emphasis",
+            "css": "--duration-emphasis"
+          }
+        }
+      },
+      "screen": {
+        "$type": "duration",
+        "$value": "400ms",
+        "$description": "Đổi màn hình (đăng nhập ↔ chat)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/screen",
+            "css": "--duration-screen"
+          }
+        }
+      },
+      "reveal": {
+        "$type": "duration",
+        "$value": "800ms",
+        "$description": "Mở rộng vòng tròn khi vào app",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/reveal",
+            "css": "--duration-reveal"
+          }
+        }
+      },
+      "blink": {
+        "$type": "duration",
+        "$value": "1200ms",
+        "$description": "Một chu kỳ ba chấm đang trả lời (lặp)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/blink",
+            "css": "--duration-blink"
+          }
+        }
+      },
+      "spin": {
+        "$type": "duration",
+        "$value": "1400ms",
+        "$description": "Một vòng xoay đang tải (lặp)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/duration/spin",
+            "css": "--duration-spin"
+          }
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [0, 0, 0.58, 1],
+        "$description": "Mặc định cho hover, mờ dần (= ease-out)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/standard",
+            "css": "--ease-standard",
+            "tailwind": "ease-standard"
+          }
+        }
+      },
+      "emphasized": {
+        "$type": "cubicBezier",
+        "$value": [0.2, 0, 0, 1],
+        "$description": "Vào màn hình, xoay icon: nhanh đầu, êm cuối",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/emphasized",
+            "css": "--ease-emphasized",
+            "tailwind": "ease-emphasized"
+          }
+        }
+      },
+      "exit": {
+        "$type": "cubicBezier",
+        "$value": [0.3, 0, 0.8, 0.15],
+        "$description": "Rời màn hình: tăng tốc dần",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/exit",
+            "css": "--ease-exit",
+            "tailwind": "ease-exit"
+          }
+        }
+      },
+      "expressive": {
+        "$type": "cubicBezier",
+        "$value": [0.16, 1, 0.3, 1],
+        "$description": "Màn chào: bật nhanh rồi lắng",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/expressive",
+            "css": "--ease-expressive",
+            "tailwind": "ease-expressive"
+          }
+        }
+      },
+      "reveal": {
+        "$type": "cubicBezier",
+        "$value": [0.65, 0, 0.35, 1],
+        "$description": "Mở rộng vòng tròn: êm hai đầu",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/reveal",
+            "css": "--ease-reveal",
+            "tailwind": "ease-reveal"
+          }
+        }
+      }
+    },
+    "spring": {
+      "popover": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "160ms",
+          "bounce": 0
+        },
+        "$description": "Thanh trả lời khi chọn chữ",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/popover"
+          }
+        }
+      },
+      "button": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "200ms",
+          "bounce": 0
+        },
+        "$description": "Nút gửi / mic trong ô soạn tin",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/button"
+          }
+        }
+      },
+      "pane": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "250ms",
+          "bounce": 0
+        },
+        "$description": "Khung web bên phải (desktop)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/pane"
+          }
+        }
+      },
+      "drawer": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "280ms",
+          "bounce": 0
+        },
+        "$description": "Drawer sidebar (điện thoại)",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/drawer"
+          }
+        }
+      },
+      "flight": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "550ms",
+          "bounce": 0
+        },
+        "$description": "Logo bay giữa màn đăng nhập và chat",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/flight"
+          }
+        }
+      },
+      "lift": {
+        "$type": "spring",
+        "$value": {
+          "visualDuration": "600ms",
+          "bounce": 0
+        },
+        "$description": "Màn đăng nhập nâng lên khi vào app",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/spring/lift"
+          }
+        }
+      }
+    }
   }
 }

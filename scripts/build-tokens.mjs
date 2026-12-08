@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(root, "tokens/geoagent.tokens.json");
 const OUT = path.join(root, "src/tokens.css");
+const OUT_JS = path.join(root, "src/lib/motion-tokens.js");
 const SCOPE = ":root";
 
 const T = JSON.parse(fs.readFileSync(SRC, "utf8"));
@@ -113,6 +114,20 @@ for (const [p, tok] of fontLeaves) {
   fontCss.set(p.join("."), { name, value: tok.$value });
   out(`  ${name}: ${value};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 }
+// Chuyển động · thời lượng: biến CSS (Tailwind không có namespace duration: dùng duration-(--duration-hover))
+const durations = leaves(T.motion?.duration || {}, ["motion", "duration"]);
+const easings = leaves(T.motion?.easing || {}, ["motion", "easing"]);
+const springs = leaves(T.motion?.spring || {}, ["motion", "spring"]);
+// "150ms" | "0.15s" | DTCG mới { value, unit } → số ms
+const ms = (v, where) => {
+  const m = typeof v === "string" && v.match(/^(\d+(?:\.\d+)?)(ms|s)$/);
+  if (m) return m[2] === "s" ? +m[1] * 1000 : +m[1];
+  if (v && typeof v === "object" && typeof v.value === "number") return v.unit === "s" ? v.value * 1000 : v.value;
+  errors.push(`${where}: thời lượng không hợp lệ ${JSON.stringify(v)}`);
+  return 0;
+};
+if (durations.length) { out(); out("  /* Chuyển động · thời lượng. Easing là --ease-* (class ease-*); spring cho Motion ở src/lib/motion-tokens.js. */"); }
+for (const [p, tok] of durations) out(`  ${cssName(tok, "--duration-" + p.at(-1))}: ${ms(tok.$value, p.join("."))}ms;${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 out("}");
 out();
 
@@ -169,6 +184,14 @@ const shadowColor = (c, where) => {
   if (!aliasCss.has(m[1])) { errors.push(`${where}: không có alias ${m[1]}`); return "transparent"; }
   return `var(${aliasCss.get(m[1])})`;
 };
+// Easing → class ease-standard, ease-emphasized… (biến --ease-* cùng tên)
+const bezier = (v, where) => {
+  if (Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === "number")) return v;
+  errors.push(`${where}: cubicBezier phải là [x1, y1, x2, y2], đang là ${JSON.stringify(v)}`);
+  return [0, 0, 1, 1];
+};
+for (const [p, tok] of easings) out(`  ${cssName(tok, "--ease-" + p.at(-1))}: cubic-bezier(${bezier(tok.$value, p.join(".")).join(", ")});${tok.$description ? " /* " + tok.$description + " */" : ""}`);
+if (easings.length) out();
 for (const [p, tok] of leaves(T.shadow, ["shadow"])) {
   const layers = (Array.isArray(tok.$value) ? tok.$value : [tok.$value]).map((l) =>
     [px(l.offsetX), px(l.offsetY), px(l.blur), l.spread && l.spread !== "0px" ? l.spread : null, shadowColor(l.color, p.join("."))].filter(Boolean).join(" ")
@@ -179,6 +202,38 @@ out("}");
 
 // Alias trong token (vd. typography trỏ token khác) chưa dùng; báo nếu có tham chiếu hỏng
 for (const [p, tok] of [...sem]) { const m = tok.$value.match?.(/^\{(.+)\}$/); if (m && !lookup(m[1])) errors.push(`${p.join(".")}: tham chiếu hỏng ${m[1]}`); }
+
+// ---- JS cho Motion (motion/react): giây, mảng bezier, spring. Cùng giá trị với biến CSS.
+const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const sec = (n) => +(n / 1000).toFixed(3);
+const note = (tok) => (tok.$description ? " // " + tok.$description : "");
+const springRows = springs.map(([p, tok]) => {
+  const v = tok.$value || {};
+  if (typeof v.bounce !== "number" || v.bounce < 0 || v.bounce > 1) errors.push(`${p.join(".")}: bounce phải là số 0–1`);
+  return `  ${camel(p.at(-1))}: { type: "spring", visualDuration: ${sec(ms(v.visualDuration, p.join(".")))}, bounce: ${v.bounce} },${note(tok)}`;
+});
+const js = T.motion
+  ? [
+      "// SINH TỰ ĐỘNG bởi scripts/build-tokens.mjs từ tokens/geoagent.tokens.json (nhóm motion). Không sửa tay: sửa token rồi chạy `npm run tokens`.",
+      "// Đơn vị giây như Motion. Trong CSS dùng var(--duration-*) và class ease-*.",
+      "",
+      "/** Thời lượng (giây) */",
+      "export const duration = {",
+      ...durations.map(([p, tok]) => `  ${camel(p.at(-1))}: ${sec(ms(tok.$value, p.join(".")))},${note(tok)}`),
+      "};",
+      "",
+      "/** Easing cubic-bezier, dùng làm `ease` của Motion */",
+      "export const easing = {",
+      ...easings.map(([p, tok]) => `  ${camel(p.at(-1))}: [${bezier(tok.$value, p.join(".")).join(", ")}],${note(tok)}`),
+      "};",
+      "",
+      "/** Spring, dùng thẳng làm `transition` của Motion */",
+      "export const spring = {",
+      ...springRows,
+      "};",
+      "",
+    ].join("\n")
+  : null;
 
 if (errors.length) {
   console.error("Token lỗi:\n- " + errors.join("\n- "));
@@ -235,13 +290,15 @@ const pluginNext = pluginSrc?.replace(/\/\/ <token-data>[\s\S]*?\/\/ <\/token-da
 if (process.argv.includes("--check")) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
   if (cur !== css) { console.error("src/tokens.css chưa khớp tokens JSON. Chạy: npm run tokens"); process.exit(1); }
+  if (js && (fs.existsSync(OUT_JS) ? fs.readFileSync(OUT_JS, "utf8") : "") !== js) { console.error("src/lib/motion-tokens.js chưa khớp tokens JSON. Chạy: npm run tokens"); process.exit(1); }
   if (pluginSrc && pluginSrc !== pluginNext) { console.error("figma-plugin/code.js (bảng token) chưa khớp tokens JSON. Chạy: npm run tokens"); process.exit(1); }
-  console.log("src/tokens.css và bảng token của plugin Figma khớp tokens JSON.");
+  console.log("src/tokens.css, src/lib/motion-tokens.js và bảng token của plugin Figma khớp tokens JSON.");
 } else {
   fs.writeFileSync(OUT, css);
+  if (js) fs.writeFileSync(OUT_JS, js);
   if (pluginSrc) {
     if (!pluginSrc.includes("// <token-data>")) console.warn("figma-plugin/code.js chưa có dấu <token-data>: bỏ qua cập nhật plugin.");
     else if (pluginNext !== pluginSrc) { fs.writeFileSync(PLUGIN, pluginNext); console.log("Đã cập nhật bảng token trong figma-plugin/code.js."); }
   }
-  console.log(`Đã ghi src/tokens.css: ${prim.length} global, ${semNames.length} alias (${darkPairs.length} có bản tối), ${compNames.length} component, ${leaves(T.typography).length} kiểu chữ, ${leaves(T.shadow).length} đổ bóng.`);
+  console.log(`Đã ghi src/tokens.css: ${prim.length} global, ${semNames.length} alias (${darkPairs.length} có bản tối), ${compNames.length} component, ${leaves(T.typography).length} kiểu chữ, ${leaves(T.shadow).length} đổ bóng, ${durations.length} thời lượng, ${easings.length} easing, ${springs.length} spring.`);
 }

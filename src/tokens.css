@@ -471,6 +471,19 @@
   --font-weight-medium: 500; /* Nhãn: mục menu, nút phụ, tên người gửi, tooltip */
   --font-weight-semibold: 600; /* Tiêu đề, nút */
   --font-weight-bold: 700; /* Chữ nhấn mạnh trong câu trả lời (**đậm**) */
+
+  /* Chuyển động · thời lượng. Easing là --ease-* (class ease-*); spring cho Motion ở src/lib/motion-tokens.js. */
+  --duration-press: 100ms; /* Nhấn (lún xuống), menu bật lên hiện ra */
+  --duration-fade: 120ms; /* Mờ dần ngắn: tooltip, sidebar nổi */
+  --duration-hover: 150ms; /* Rê chuột: màu, nền, bóng; menu bật lên đóng */
+  --duration-exit: 160ms; /* Phần tử rời màn hình (sidebar nổi ẩn) */
+  --duration-toggle: 200ms; /* Đổi trạng thái: xoay icon, nền phủ drawer */
+  --duration-enter: 220ms; /* Phần tử vào màn hình (sidebar nổi hiện, màn chào) */
+  --duration-emphasis: 300ms; /* Hiện trễ có chủ ý (đang đăng nhập) */
+  --duration-screen: 400ms; /* Đổi màn hình (đăng nhập ↔ chat) */
+  --duration-reveal: 800ms; /* Mở rộng vòng tròn khi vào app */
+  --duration-blink: 1200ms; /* Một chu kỳ ba chấm đang trả lời (lặp) */
+  --duration-spin: 1400ms; /* Một vòng xoay đang tải (lặp) */
 }
 
 @theme inline {
@@ -707,6 +720,12 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --font-weight-unread: 650;
+
+  --ease-standard: cubic-bezier(0, 0, 0.58, 1); /* Mặc định cho hover, mờ dần (= ease-out) */
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1); /* Vào màn hình, xoay icon: nhanh đầu, êm cuối */
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* Rời màn hình: tăng tốc dần */
+  --ease-expressive: cubic-bezier(0.16, 1, 0.3, 1); /* Màn chào: bật nhanh rồi lắng */
+  --ease-reveal: cubic-bezier(0.65, 0, 0.35, 1); /* Mở rộng vòng tròn: êm hai đầu */
 
   --shadow-composer: 0 4px 16px var(--shadow-color-medium);
   --shadow-bubble: 0 1px 2px var(--shadow-color-soft), 0 6px 16px var(--shadow-color-soft);

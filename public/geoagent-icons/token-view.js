@@ -77,6 +77,17 @@ const typeStyle = (v) => {
   return `font-family:${esc(fam)},Inter,system-ui,sans-serif;font-size:${esc(dim(v.fontSize || "16px"))};font-weight:${esc(String(v.fontWeight ?? 400))};line-height:${esc(lh)}${v.letterSpacing ? ";letter-spacing:" + esc(dim(v.letterSpacing)) : ""}`;
 };
 const typeMeta = (v) => `${Array.isArray(v.fontFamily) ? v.fontFamily[0] : v.fontFamily || "?"} ${v.fontWeight ?? 400} · ${dim(v.fontSize)} / ${v.lineHeight ?? "normal"}${v.letterSpacing ? " · " + dim(v.letterSpacing) : ""}`;
+// ---- Chuyển động: "150ms" | "0.15s" | { value, unit } → ms; đường cong cubic-bezier vẽ bằng SVG
+const toMs = (v) => {
+  const m = typeof v === "string" && v.trim().match(/^(\d+(?:\.\d+)?)(ms|s)$/);
+  if (m) return m[2] === "s" ? +m[1] * 1000 : +m[1];
+  return v && typeof v === "object" && typeof v.value === "number" ? (v.unit === "s" ? v.value * 1000 : v.value) : null;
+};
+const isBezier = (v) => Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+const easeCurve = ([x1, y1, x2, y2]) => {
+  const s = 40, pt = (x, y) => `${+(x * s).toFixed(2)},${+((1 - y) * s).toFixed(2)}`;
+  return `<svg aria-hidden="true" class="tk-ease-curve" viewBox="-6 -10 52 60" width="40" height="46"><path class="tk-ease-axis" d="M0,0 V40 H40"/><path class="tk-ease-handle" d="M${pt(0, 0)} L${pt(x1, y1)} M${pt(1, 1)} L${pt(x2, y2)}"/><path class="tk-ease-line" d="M${pt(0, 0)} C${pt(x1, y1)} ${pt(x2, y2)} ${pt(1, 1)}"/></svg>`;
+};
 const shadowCss = (value, resolve) =>
   (Array.isArray(value) ? value : [value])
     .map((l) => {
@@ -84,6 +95,8 @@ const shadowCss = (value, resolve) =>
       return `${l.inset ? "inset " : ""}${dim(l.offsetX)} ${dim(l.offsetY)} ${dim(l.blur)} ${dim(l.spread || 0)} ${c ? c.css : "transparent"}`;
     })
     .join(", ");
+// Kiểu chữ có thể trỏ từng trường về token khác ({font.size.15}): giải từng trường trước khi hiển thị
+const resolveFields = (v, resolve) => (v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolve(x).value ?? x])) : v);
 const SAMPLE = "Ước tính chi phí đo đạc địa chính cho 3 thửa đất";
 
 // Names in this view describe the layer; source paths and CSS names stay intact.
@@ -179,12 +192,17 @@ const tiered = (T) => {
           `<div class="tk-codes">${code(c.cls)}${code(`var(${c.css})`)}</div>`, description(c.desc)],
       )).join(""), 5)).join(""), "tk-table-component"), darkCount ? schemeSwitch("component") : "") : "";
 
-  const types = leaves(T.typography).map(([p, t]) => ({ key: p.at(-1), v: resolve(t.$value).value || {}, figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
+  const types = leaves(T.typography).map(([p, t]) => ({ key: p.filter((x, i, a) => !(i === a.length - 1 && i > 0 && x === "default")).join("-"), v: resolveFields(resolve(t.$value).value || {}, resolve), figma: ext(t).figma || p.join("/"), desc: t.$description || "" }));
   const unread = T.fontWeight?.unread;
+  // Tầng gốc kiểu chữ (font/family, font/size, font/weight): biến Figma bộ GeoAgent / Typography
+  const fonts = leaves(T.font || {}, ["font"]).map(([p, t]) => ({ figma: ext(t).figma || p.join("/"), css: ext(t).css || "--" + p.join("-"), v: t.$value, desc: t.$description || "" }));
+  const fontTable = fonts.length ? table("Biến kiểu chữ tầng gốc", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${fonts.map(f => row(
+    searchable(f.figma, f.css, String(f.v), f.desc), code(f.figma), [code(String(f.v)), code(`var(${f.css})`), description(f.desc)],
+  )).join("")}</tbody>`, "tk-table-detail") : "";
   const typography = types.length || unread ? section("typography", "Kiểu chữ", String(types.length + (unread ? 1 : 0)), "",
-    table("Biến kiểu chữ", ["Tên", "Giá trị / xem trước", "Dùng trong code", "Mô tả"], `<tbody>${types.map(t => row(
+    fontTable + table("Biến kiểu chữ", ["Tên", "Giá trị / xem trước", "Dùng trong code", "Mô tả"], `<tbody>${types.map(t => row(
       searchable("text-" + t.key, t.figma, t.desc, t.v.fontFamily), code(t.figma),
-      [`<span class="tk-resolved">${esc(typeMeta(t.v))}</span><p class="tk-sample" style="${typeStyle(t.v)}">${SAMPLE}</p>`, code((t.key === "wordmark" ? "font-heading " : "") + "text-" + t.key), description(t.desc)],
+      [`<span class="tk-resolved">${esc(typeMeta(t.v))}</span><p class="tk-sample" style="${typeStyle(t.v)}">${SAMPLE}</p>`, code((t.key === "heading-brand" ? "font-heading " : "") + "text-" + t.key), description(t.desc)],
     )).join("")}${unread ? row(searchable("font-unread", "tên chưa đọc", unread.$value), code("Label/List title unread"),
       [`<span class="tk-resolved">Inter ${esc(unread.$value)} · 14px / 20px</span><p class="tk-sample" style="font-size:14px;line-height:20px;font-weight:${esc(unread.$value)}">Phòng Kế toán</p>`, code("text-sm font-unread"), description(unread.$description)]) : ""}</tbody>`, "tk-table-type")) : "";
 
@@ -202,9 +220,38 @@ const tiered = (T) => {
       [`<div class="tk-value"><span aria-hidden="true" class="tk-shadow-sample" style="box-shadow:${esc(s.css)}"></span><code class="tk-raw-value">${esc(s.css)}</code></div>`, code("shadow-" + s.key), description(s.desc)],
     )).join("")}</tbody>`, "tk-table-detail")) : "";
 
-  const total = prims.length + sems.length + comps.length + types.length + (unread ? 1 : 0) + radii.length + shadows.length;
-  const nav = [["primitive", "Global"], ["semantic", "Alias"], comps.length && ["component", "Component"], (types.length || unread) && ["typography", "Kiểu chữ"], radii.length && ["radius", "Bo góc"], shadows.length && ["shadow", "Đổ bóng"]].filter(Boolean);
-  return { kind: "geoagent", total, nav, problems, html: primitive + semantic + component + typography + radius + shadow };
+  // Chuyển động: thời lượng (thanh so độ dài), easing (đường cong + chấm chạy khi rê vào dòng), spring cho Motion
+  const M = T.motion || {};
+  const durs = leaves(M.duration, ["duration"]).map(([p, t]) => ({ key: p.at(-1), ms: toMs(t.$value), raw: t.$value, figma: ext(t).figma || "motion/duration/" + p.at(-1), css: ext(t).css || "--duration-" + p.at(-1), desc: t.$description || "" }));
+  const eases = leaves(M.easing, ["easing"]).map(([p, t]) => ({ key: p.at(-1), v: t.$value, figma: ext(t).figma || "motion/easing/" + p.at(-1), css: ext(t).css || "--ease-" + p.at(-1), desc: t.$description || "" }));
+  const springs = leaves(M.spring, ["spring"]).map(([p, t]) => ({ key: p.at(-1), v: t.$value || {}, figma: ext(t).figma || "motion/spring/" + p.at(-1), desc: t.$description || "" }));
+  for (const d of durs) if (d.ms == null) problems.push(`motion/duration/${d.key}: thời lượng không hợp lệ (${JSON.stringify(d.raw)})`);
+  for (const e of eases) if (!isBezier(e.v)) problems.push(`motion/easing/${e.key}: cubicBezier phải là [x1, y1, x2, y2]`);
+  const maxMs = Math.max(1, ...durs.map((d) => d.ms || 0));
+  const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  const motionCount = durs.length + eases.length + springs.length;
+  const motion = motionCount ? section("motion", "Chuyển động", String(motionCount),
+    "Thời lượng và easing có biến CSS; spring chỉ dùng qua Motion. Trong JS, cả ba nhập từ <code>@/lib/motion-tokens</code> (đơn vị giây). Rê chuột vào dòng easing để xem chấm chạy theo đường cong.",
+    (durs.length ? table("Thời lượng", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${durs.map(d => row(
+      searchable(d.figma, d.css, d.key, d.ms + "ms", d.desc), code(d.figma),
+      [`<div class="tk-value"><span aria-hidden="true" class="tk-duration-bar" style="--w:${((d.ms || 0) / maxMs * 100).toFixed(1)}%"></span><code>${esc(d.ms ?? "?")}ms</code></div>`,
+        `<div class="tk-codes">${code(`var(${d.css})`)}${code(`duration-(${d.css})`)}${code(`duration.${camel(d.key)}`)}</div>`, description(d.desc)],
+    )).join("")}</tbody>`, "tk-table-detail") : "") +
+    (eases.length ? table("Easing", ["Tên", "Đường cong", "Dùng trong code", "Mô tả"], `<tbody>${eases.map(e => {
+      const ok = isBezier(e.v), bz = ok ? `cubic-bezier(${e.v.join(", ")})` : "linear";
+      return row(searchable(e.figma, e.css, e.key, bz, e.desc), code(e.figma),
+        [`<div class="tk-value">${ok ? easeCurve(e.v) : ""}<span aria-hidden="true" class="tk-motion-track"><span class="tk-motion-dot" style="--e:${esc(bz)}"></span></span><code class="tk-raw-value">${esc(ok ? `[${e.v.join(", ")}]` : JSON.stringify(e.v))}</code></div>`,
+          `<div class="tk-codes">${code("ease-" + e.css.replace(/^--ease-/, ""))}${code(`var(${e.css})`)}${code(`easing.${camel(e.key)}`)}</div>`, description(e.desc)]);
+    }).join("")}</tbody>`, "tk-table-detail") : "") +
+    (springs.length ? table("Spring", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${springs.map(s => row(
+      searchable(s.figma, s.key, s.desc), code(s.figma),
+      [`<span class="tk-resolved">visualDuration ${esc(s.v.visualDuration ?? "?")} · bounce ${esc(s.v.bounce ?? 0)}</span>`,
+        code(`transition={spring.${camel(s.key)}}`), description(s.desc)],
+    )).join("")}</tbody>`, "tk-table-detail") : "")) : "";
+
+  const total = prims.length + sems.length + comps.length + types.length + (unread ? 1 : 0) + radii.length + shadows.length + motionCount;
+  const nav = [["primitive", "Global"], ["semantic", "Alias"], comps.length && ["component", "Component"], (types.length || unread) && ["typography", "Kiểu chữ"], radii.length && ["radius", "Bo góc"], shadows.length && ["shadow", "Đổ bóng"], motionCount && ["motion", "Chuyển động"]].filter(Boolean);
+  return { kind: "geoagent", total, nav, problems, html: primitive + semantic + component + typography + radius + shadow + motion };
 };
 
 // =====================================================================
@@ -232,7 +279,7 @@ const generic = (T) => {
   const globals = colorTokens.filter(t => !t.alias && !isComponent(t)), aliases = colorTokens.filter(t => t.alias && !isComponent(t));
   const types = all.filter(t => t.type === "typography" && t.value && typeof t.value === "object");
   const typeHtml = types.length ? section("g-typography", "Kiểu chữ", String(types.length), "",
-    table("Biến kiểu chữ", ["Tên biến", "Giá trị / xem trước", "Tham chiếu", "Mô tả"], `<tbody>${types.map(t => row(searchable(t.path, label(t), t.desc), code(label(t)),
+    table("Biến kiểu chữ", ["Tên biến", "Giá trị / xem trước", "Tham chiếu", "Mô tả"], `<tbody>${types.map(t => ({ ...t, value: resolveFields(t.value, resolve) })).map(t => row(searchable(t.path, label(t), t.desc), code(label(t)),
       [`<span class="tk-resolved">${esc(typeMeta(t.value))}</span><p class="tk-sample" style="${typeStyle(t.value)}">${SAMPLE}</p>`, reference(t) ? code(reference(t)) : "—", description(t.desc)],
     )).join("")}</tbody>`, "tk-table-type")) : "";
   const shadows = all.filter(t => t.type === "shadow" && t.value);

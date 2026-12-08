@@ -77,6 +77,17 @@ const typeStyle = (v) => {
   return `font-family:${esc(fam)},Inter,system-ui,sans-serif;font-size:${esc(dim(v.fontSize || "16px"))};font-weight:${esc(String(v.fontWeight ?? 400))};line-height:${esc(lh)}${v.letterSpacing ? ";letter-spacing:" + esc(dim(v.letterSpacing)) : ""}`;
 };
 const typeMeta = (v) => `${Array.isArray(v.fontFamily) ? v.fontFamily[0] : v.fontFamily || "?"} ${v.fontWeight ?? 400} · ${dim(v.fontSize)} / ${v.lineHeight ?? "normal"}${v.letterSpacing ? " · " + dim(v.letterSpacing) : ""}`;
+// ---- Chuyển động: "150ms" | "0.15s" | { value, unit } → ms; đường cong cubic-bezier vẽ bằng SVG
+const toMs = (v) => {
+  const m = typeof v === "string" && v.trim().match(/^(\d+(?:\.\d+)?)(ms|s)$/);
+  if (m) return m[2] === "s" ? +m[1] * 1000 : +m[1];
+  return v && typeof v === "object" && typeof v.value === "number" ? (v.unit === "s" ? v.value * 1000 : v.value) : null;
+};
+const isBezier = (v) => Array.isArray(v) && v.length === 4 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+const easeCurve = ([x1, y1, x2, y2]) => {
+  const s = 40, pt = (x, y) => `${+(x * s).toFixed(2)},${+((1 - y) * s).toFixed(2)}`;
+  return `<svg aria-hidden="true" class="tk-ease-curve" viewBox="-6 -10 52 60" width="40" height="46"><path class="tk-ease-axis" d="M0,0 V40 H40"/><path class="tk-ease-handle" d="M${pt(0, 0)} L${pt(x1, y1)} M${pt(1, 1)} L${pt(x2, y2)}"/><path class="tk-ease-line" d="M${pt(0, 0)} C${pt(x1, y1)} ${pt(x2, y2)} ${pt(1, 1)}"/></svg>`;
+};
 const shadowCss = (value, resolve) =>
   (Array.isArray(value) ? value : [value])
     .map((l) => {
@@ -209,9 +220,38 @@ const tiered = (T) => {
       [`<div class="tk-value"><span aria-hidden="true" class="tk-shadow-sample" style="box-shadow:${esc(s.css)}"></span><code class="tk-raw-value">${esc(s.css)}</code></div>`, code("shadow-" + s.key), description(s.desc)],
     )).join("")}</tbody>`, "tk-table-detail")) : "";
 
-  const total = prims.length + sems.length + comps.length + types.length + (unread ? 1 : 0) + radii.length + shadows.length;
-  const nav = [["primitive", "Global"], ["semantic", "Alias"], comps.length && ["component", "Component"], (types.length || unread) && ["typography", "Kiểu chữ"], radii.length && ["radius", "Bo góc"], shadows.length && ["shadow", "Đổ bóng"]].filter(Boolean);
-  return { kind: "geoagent", total, nav, problems, html: primitive + semantic + component + typography + radius + shadow };
+  // Chuyển động: thời lượng (thanh so độ dài), easing (đường cong + chấm chạy khi rê vào dòng), spring cho Motion
+  const M = T.motion || {};
+  const durs = leaves(M.duration, ["duration"]).map(([p, t]) => ({ key: p.at(-1), ms: toMs(t.$value), raw: t.$value, figma: ext(t).figma || "motion/duration/" + p.at(-1), css: ext(t).css || "--duration-" + p.at(-1), desc: t.$description || "" }));
+  const eases = leaves(M.easing, ["easing"]).map(([p, t]) => ({ key: p.at(-1), v: t.$value, figma: ext(t).figma || "motion/easing/" + p.at(-1), css: ext(t).css || "--ease-" + p.at(-1), desc: t.$description || "" }));
+  const springs = leaves(M.spring, ["spring"]).map(([p, t]) => ({ key: p.at(-1), v: t.$value || {}, figma: ext(t).figma || "motion/spring/" + p.at(-1), desc: t.$description || "" }));
+  for (const d of durs) if (d.ms == null) problems.push(`motion/duration/${d.key}: thời lượng không hợp lệ (${JSON.stringify(d.raw)})`);
+  for (const e of eases) if (!isBezier(e.v)) problems.push(`motion/easing/${e.key}: cubicBezier phải là [x1, y1, x2, y2]`);
+  const maxMs = Math.max(1, ...durs.map((d) => d.ms || 0));
+  const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  const motionCount = durs.length + eases.length + springs.length;
+  const motion = motionCount ? section("motion", "Chuyển động", String(motionCount),
+    "Thời lượng và easing có biến CSS; spring chỉ dùng qua Motion. Trong JS, cả ba nhập từ <code>@/lib/motion-tokens</code> (đơn vị giây). Rê chuột vào dòng easing để xem chấm chạy theo đường cong.",
+    (durs.length ? table("Thời lượng", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${durs.map(d => row(
+      searchable(d.figma, d.css, d.key, d.ms + "ms", d.desc), code(d.figma),
+      [`<div class="tk-value"><span aria-hidden="true" class="tk-duration-bar" style="--w:${((d.ms || 0) / maxMs * 100).toFixed(1)}%"></span><code>${esc(d.ms ?? "?")}ms</code></div>`,
+        `<div class="tk-codes">${code(`var(${d.css})`)}${code(`duration-(${d.css})`)}${code(`duration.${camel(d.key)}`)}</div>`, description(d.desc)],
+    )).join("")}</tbody>`, "tk-table-detail") : "") +
+    (eases.length ? table("Easing", ["Tên", "Đường cong", "Dùng trong code", "Mô tả"], `<tbody>${eases.map(e => {
+      const ok = isBezier(e.v), bz = ok ? `cubic-bezier(${e.v.join(", ")})` : "linear";
+      return row(searchable(e.figma, e.css, e.key, bz, e.desc), code(e.figma),
+        [`<div class="tk-value">${ok ? easeCurve(e.v) : ""}<span aria-hidden="true" class="tk-motion-track"><span class="tk-motion-dot" style="--e:${esc(bz)}"></span></span><code class="tk-raw-value">${esc(ok ? `[${e.v.join(", ")}]` : JSON.stringify(e.v))}</code></div>`,
+          `<div class="tk-codes">${code("ease-" + e.css.replace(/^--ease-/, ""))}${code(`var(${e.css})`)}${code(`easing.${camel(e.key)}`)}</div>`, description(e.desc)]);
+    }).join("")}</tbody>`, "tk-table-detail") : "") +
+    (springs.length ? table("Spring", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${springs.map(s => row(
+      searchable(s.figma, s.key, s.desc), code(s.figma),
+      [`<span class="tk-resolved">visualDuration ${esc(s.v.visualDuration ?? "?")} · bounce ${esc(s.v.bounce ?? 0)}</span>`,
+        code(`transition={spring.${camel(s.key)}}`), description(s.desc)],
+    )).join("")}</tbody>`, "tk-table-detail") : "")) : "";
+
+  const total = prims.length + sems.length + comps.length + types.length + (unread ? 1 : 0) + radii.length + shadows.length + motionCount;
+  const nav = [["primitive", "Global"], ["semantic", "Alias"], comps.length && ["component", "Component"], (types.length || unread) && ["typography", "Kiểu chữ"], radii.length && ["radius", "Bo góc"], shadows.length && ["shadow", "Đổ bóng"], motionCount && ["motion", "Chuyển động"]].filter(Boolean);
+  return { kind: "geoagent", total, nav, problems, html: primitive + semantic + component + typography + radius + shadow + motion };
 };
 
 // =====================================================================

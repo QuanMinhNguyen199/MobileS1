@@ -12,7 +12,7 @@
 
 ## React
 
-Import GeoIcon hoặc các component có tên từ src/improved/icons.jsx, không import thẳng từ lucide-react, để giữ một bộ tên và một độ dày nét chung.
+Import GeoIcon hoặc các component có tên từ src/icons/index.jsx, không import thẳng từ lucide-react, để giữ một bộ tên và một độ dày nét chung.
 
     <button aria-label="Đính kèm tệp"><GeoIcon name="attach" /></button>
     <GeoIcon name="warning" label="Cảnh báo" size={24} />
@@ -22,8 +22,8 @@ Icon mặc định aria-hidden, focusable=false. Đặt tên cho nút trên chí
 ## Thêm icon mới
 
 1. Chọn icon trên lucide.dev.
-2. Thêm vào src/improved/icon-data.js: tên GeoAgent, nhãn tiếng Việt, nhóm, tên Lucide.
-3. Import component đó theo tên trong src/improved/icons.jsx, để bundler chỉ đóng gói icon đang dùng.
+2. Thêm vào src/icons/icon-data.js: tên GeoAgent, nhãn tiếng Việt, nhóm, tên Lucide.
+3. Import component đó theo tên trong src/icons/index.jsx, để bundler chỉ đóng gói icon đang dùng.
 4. Chạy npm run icons:export.
 
 ## SVG riêng
@@ -58,4 +58,4 @@ Trong React: <GeoIcon name="back" platform="ios" />. Mặc định platform="sha
 
 ## Xuất lại
 
-Nguồn: src/improved/icon-data.js. Chạy npm run icons:export sau khi chỉnh; không sửa riêng file được sinh trong public/geoagent-icons.
+Nguồn: src/icons/icon-data.js. Chạy npm run icons:export sau khi chỉnh; không sửa riêng file được sinh trong public/geoagent-icons.
