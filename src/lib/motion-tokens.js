@@ -23,6 +23,7 @@ export const easing = {
   exit: [0.3, 0, 0.8, 0.15], // Rời màn hình: tăng tốc dần
   expressive: [0.16, 1, 0.3, 1], // Màn chào: bật nhanh rồi lắng
   reveal: [0.65, 0, 0.35, 1], // Mở rộng vòng tròn: êm hai đầu
+  pulse: [0.25, 0.1, 0.25, 1], // Nhịp lặp mềm (= ease mặc định của CSS): ba chấm đang trả lời
 };
 
 /** Spring, dùng thẳng làm `transition` của Motion */
@@ -33,4 +34,9 @@ export const spring = {
   drawer: { type: "spring", visualDuration: 0.28, bounce: 0 }, // Drawer sidebar (điện thoại)
   flight: { type: "spring", visualDuration: 0.55, bounce: 0 }, // Logo bay giữa màn đăng nhập và chat
   lift: { type: "spring", visualDuration: 0.6, bounce: 0 }, // Màn đăng nhập nâng lên khi vào app
+};
+
+/** Hoạt ảnh lặp (CSS dùng class animate-*); stagger là độ lệch giữa các phần tử, giây */
+export const animation = {
+  typing: { duration: 1.2, ease: [0.25, 0.1, 0.25, 1], stagger: 0.2 }, // Bot đang trả lời: ba chấm sáng lần lượt, chấm sau trễ hơn chấm trước một nhịp stagger
 };

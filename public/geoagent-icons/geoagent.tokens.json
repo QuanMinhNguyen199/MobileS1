@@ -3632,6 +3632,18 @@
             "tailwind": "ease-reveal"
           }
         }
+      },
+      "pulse": {
+        "$type": "cubicBezier",
+        "$value": [0.25, 0.1, 0.25, 1],
+        "$description": "Nhịp lặp mềm (= ease mặc định của CSS): ba chấm đang trả lời",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/easing/pulse",
+            "css": "--ease-pulse",
+            "tailwind": "ease-pulse"
+          }
+        }
       }
     },
     "spring": {
@@ -3710,6 +3722,34 @@
         "$extensions": {
           "geoagent": {
             "figma": "motion/spring/lift"
+          }
+        }
+      }
+    },
+    "animation": {
+      "typing": {
+        "$type": "animation",
+        "$value": {
+          "keyframes": {
+            "0%, 80%, 100%": {
+              "opacity": 0.25
+            },
+            "40%": {
+              "opacity": 1
+            }
+          },
+          "duration": "{motion.duration.blink}",
+          "timingFunction": "{motion.easing.pulse}",
+          "iterationCount": "infinite",
+          "fillMode": "both",
+          "stagger": "200ms"
+        },
+        "$description": "Bot đang trả lời: ba chấm sáng lần lượt, chấm sau trễ hơn chấm trước một nhịp stagger",
+        "$extensions": {
+          "geoagent": {
+            "figma": "motion/animation/typing",
+            "tailwind": "animate-typing",
+            "css": "--animate-typing"
           }
         }
       }

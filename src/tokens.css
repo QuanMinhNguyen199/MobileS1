@@ -484,6 +484,7 @@
   --duration-reveal: 800ms; /* Mở rộng vòng tròn khi vào app */
   --duration-blink: 1200ms; /* Một chu kỳ ba chấm đang trả lời (lặp) */
   --duration-spin: 1400ms; /* Một vòng xoay đang tải (lặp) */
+  --animate-typing-stagger: 200ms; /* Lệch giữa các phần tử của animate-typing */
 }
 
 @theme inline {
@@ -726,6 +727,13 @@
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* Rời màn hình: tăng tốc dần */
   --ease-expressive: cubic-bezier(0.16, 1, 0.3, 1); /* Màn chào: bật nhanh rồi lắng */
   --ease-reveal: cubic-bezier(0.65, 0, 0.35, 1); /* Mở rộng vòng tròn: êm hai đầu */
+  --ease-pulse: cubic-bezier(0.25, 0.1, 0.25, 1); /* Nhịp lặp mềm (= ease mặc định của CSS): ba chấm đang trả lời */
+
+  --animate-typing: typing var(--duration-blink) var(--ease-pulse) infinite both; /* Bot đang trả lời: ba chấm sáng lần lượt, chấm sau trễ hơn chấm trước một nhịp stagger */
+  @keyframes typing {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
+  }
 
   --shadow-composer: 0 4px 16px var(--shadow-color-medium);
   --shadow-bubble: 0 1px 2px var(--shadow-color-soft), 0 6px 16px var(--shadow-color-soft);

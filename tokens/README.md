@@ -128,6 +128,9 @@ Nhóm `motion` trong JSON, giá trị lấy từ chuyển động đang có tron
 | `motion.easing.emphasized` (`$type: cubicBezier`)            | `var(--ease-emphasized)`, class `ease-emphasized`                      | `easing.emphasized` (`[0.2, 0, 0, 1]`)      |
 | `motion.spring.drawer` (`$type: spring`, riêng GeoAgent)     | không có (spring chỉ dùng qua Motion)                                  | `spring.drawer` → `transition={spring.drawer}` |
 
+- Hoạt ảnh lặp ở `motion.animation` (`$type: animation`, kiểu riêng): keyframes + tham chiếu thời lượng/easing + `stagger`.
+  `motion.animation.typing` (ba chấm bot đang trả lời) sinh class `animate-typing` cùng `@keyframes typing`, và
+  `--animate-typing-stagger` để lệch từng chấm: `animation-delay: calc(var(--animate-typing-stagger) * i)`.
 - `npm run tokens` ghi thêm `src/lib/motion-tokens.js` (không sửa tay); `tokens:check` báo lỗi nếu file lệch JSON.
 - Spring dùng `visualDuration` + `bounce` của Motion. DTCG chưa có kiểu spring nên `$type: "spring"` là kiểu riêng.
 - Tailwind không có thang `duration-*` theo theme, nên viết `duration-(--duration-hover)`. Class `ease-in`, `ease-out` mặc định vẫn còn.

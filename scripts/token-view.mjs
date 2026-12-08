@@ -88,6 +88,32 @@ const easeCurve = ([x1, y1, x2, y2]) => {
   const s = 40, pt = (x, y) => `${+(x * s).toFixed(2)},${+((1 - y) * s).toFixed(2)}`;
   return `<svg aria-hidden="true" class="tk-ease-curve" viewBox="-6 -10 52 60" width="40" height="46"><path class="tk-ease-axis" d="M0,0 V40 H40"/><path class="tk-ease-handle" d="M${pt(0, 0)} L${pt(x1, y1)} M${pt(1, 1)} L${pt(x2, y2)}"/><path class="tk-ease-line" d="M${pt(0, 0)} C${pt(x1, y1)} ${pt(x2, y2)} ${pt(1, 1)}"/></svg>`;
 };
+// Spring giống Motion: visualDuration + bounce → stiffness = (2π / (1.2·visualDuration))², damping = 2·(1−bounce)·√stiffness, mass 1.
+// Tích phân số đến khi lắng; trả thời gian lắng (ms) và các điểm vị trí 0 → 1 đều theo thời gian (cho linear() và SVG).
+const springPath = (visualMs, bounce = 0) => {
+  const v = Math.max(visualMs, 1) / 1000, k = (2 * Math.PI / (1.2 * v)) ** 2, c = 2 * Math.min(1, Math.max(0, 1 - bounce)) * Math.sqrt(k);
+  const dt = 1 / 2000, xs = [0];
+  let x = 0, vel = 0, t = 0;
+  while (t < 10 && !(t > v * 0.5 && Math.abs(1 - x) < 0.001 && Math.abs(vel) < 0.01)) {
+    vel += (k * (1 - x) - c * vel) * dt; x += vel * dt; t += dt;
+    xs.push(x);
+  }
+  const n = 40, points = Array.from({ length: n + 1 }, (_, i) => +xs[Math.round((i / n) * (xs.length - 1))].toFixed(3));
+  points[n] = 1;
+  return { ms: Math.round(t * 1000), points };
+};
+const springCurve = (points) => {
+  const s = 40, d = points.map((y, i) => `${i ? "L" : "M"}${+((i / (points.length - 1)) * s).toFixed(2)},${+((1 - y) * s).toFixed(2)}`).join(" ");
+  return `<svg aria-hidden="true" class="tk-ease-curve" viewBox="-6 -10 52 60" width="40" height="46"><path class="tk-ease-axis" d="M0,0 V40 H40"/><path class="tk-ease-line" d="${d}"/></svg>`;
+};
+// Chấm chạy qua lại trên rãnh, lặp mãi: đi moveMs theo ease, dừng HOLD_MS, về theo ease, dừng HOLD_MS.
+// Mỗi token một @keyframes vì tỉ lệ đi / dừng khác nhau. ease đã được dựng từ số (cubic-bezier / linear()), không lấy chuỗi thô.
+const HOLD_MS = 600;
+const motionDemo = (id, moveMs, ease) => {
+  const total = 2 * (moveMs + HOLD_MS), pc = (ms) => +((ms / total) * 100).toFixed(3) + "%";
+  const frames = `@keyframes ${id}{0%{translate:0;animation-timing-function:${ease}}${pc(moveMs)}{translate:var(--tk-run)}${pc(moveMs + HOLD_MS)}{translate:var(--tk-run);animation-timing-function:${ease}}${pc(2 * moveMs + HOLD_MS)},100%{translate:0}}`;
+  return { frames, html: `<span aria-hidden="true" class="tk-demo"><i style="--a:${id} ${total}ms infinite"></i></span>` };
+};
 const shadowCss = (value, resolve) =>
   (Array.isArray(value) ? value : [value])
     .map((l) => {
@@ -227,27 +253,58 @@ const tiered = (T) => {
   const springs = leaves(M.spring, ["spring"]).map(([p, t]) => ({ key: p.at(-1), v: t.$value || {}, figma: ext(t).figma || "motion/spring/" + p.at(-1), desc: t.$description || "" }));
   for (const d of durs) if (d.ms == null) problems.push(`motion/duration/${d.key}: thời lượng không hợp lệ (${JSON.stringify(d.raw)})`);
   for (const e of eases) if (!isBezier(e.v)) problems.push(`motion/easing/${e.key}: cubicBezier phải là [x1, y1, x2, y2]`);
-  const maxMs = Math.max(1, ...durs.map((d) => d.ms || 0));
+  // Hoạt ảnh: giải tham chiếu thời lượng / easing; keyframes được lọc trước khi đưa vào <style> (file thả vào có thể là bất kỳ)
+  const anims = leaves(M.animation, ["animation"]).map(([p, t]) => {
+    const v = t.$value || {}, key = p.at(-1).replace(/[^a-z0-9-]/gi, "");
+    const durMs = toMs(resolve(v.duration).value), ease = resolve(v.timingFunction).value, staggerMs = toMs(v.stagger) || 0;
+    const frames = Object.entries(v.keyframes || {}).filter(([sel]) => /^[\d.%,\s]+$|^(from|to)$/.test(sel))
+      .map(([sel, props]) => `${sel}{${Object.entries(props || {}).filter(([k]) => /^[a-z]+$/i.test(k)).map(([k, x]) => `${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}:${String(x).replace(/[^\w.%#(),\s-]/g, "")}`).join(";")}}`).join("");
+    const bz = isBezier(ease) ? `cubic-bezier(${ease.join(",")})` : "ease";
+    const css = `tk-anim-${key} ${durMs ?? 1000}ms ${bz} ${v.iterationCount === "infinite" ? "infinite" : Number(v.iterationCount) || 1} ${/^(none|forwards|backwards|both)$/.test(v.fillMode) ? v.fillMode : "none"}`;
+    if (durMs == null) problems.push(`motion/animation/${key}: thời lượng không đọc được (${JSON.stringify(v.duration)})`);
+    return { key, figma: ext(t).figma || "motion/animation/" + key, cssVar: ext(t).css || "--animate-" + key, frames, css, durMs, staggerMs, durRef: aliasRef(v.duration), easeRef: aliasRef(v.timingFunction), desc: t.$description || "" };
+  });
+  // Mỗi token chuyển động có một bản xem trước chạy liên tục; giá trị chỉ còn là nhãn nhỏ (bấm để sao chép)
   const camel = (k) => k.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-  const motionCount = durs.length + eases.length + springs.length;
+  const safeId = (k) => k.replace(/[^a-z0-9-]/gi, "");
+  const frames = [];
+  const demo = (id, moveMs, ease) => { const d = motionDemo(id, moveMs, ease); frames.push(d.frames); return d.html; };
+  const chip = (text) => `<span class="tk-chip">${code(text)}</span>`;
+  const standardEase = isBezier(M.easing?.standard?.$value) ? `cubic-bezier(${M.easing.standard.$value.join(",")})` : "ease-out";
+  const motionCount = durs.length + eases.length + springs.length + anims.length;
+  const pause = `<label class="tk-pause"><input type="checkbox" data-motion-pause><span>Dừng chuyển động</span></label>`;
+  const durRows = durs.map(d => row(
+    searchable(d.figma, d.css, d.key, d.ms + "ms", d.desc), code(d.figma),
+    [`<div class="tk-value">${demo(`tk-dur-${safeId(d.key)}`, d.ms || 0, standardEase)}${chip(`${d.ms ?? "?"}ms`)}</div>`,
+      `<div class="tk-codes">${code(`var(${d.css})`)}${code(`duration-(${d.css})`)}${code(`duration.${camel(d.key)}`)}</div>`, description(d.desc)],
+  )).join("");
+  // Easing chạy cùng một thời lượng để so được dáng đường cong với nhau
+  const EASE_DEMO_MS = 800;
+  const easeRows = eases.map(e => {
+    const ok = isBezier(e.v), bz = ok ? `cubic-bezier(${e.v.join(",")})` : "linear";
+    return row(searchable(e.figma, e.css, e.key, bz, e.desc), code(e.figma),
+      [`<div class="tk-value">${ok ? easeCurve(e.v) : ""}${demo(`tk-ease-${safeId(e.key)}`, EASE_DEMO_MS, bz)}${chip(ok ? `[${e.v.join(", ")}]` : JSON.stringify(e.v))}</div>`,
+        `<div class="tk-codes">${code("ease-" + e.css.replace(/^--ease-/, ""))}${code(`var(${e.css})`)}${code(`easing.${camel(e.key)}`)}</div>`, description(e.desc)]);
+  }).join("");
+  const springRows = springs.map(s => {
+    const visual = toMs(s.v.visualDuration), bounce = typeof s.v.bounce === "number" ? s.v.bounce : 0;
+    if (visual == null) problems.push(`motion/spring/${s.key}: visualDuration không hợp lệ`);
+    const sp = springPath(visual || 300, bounce);
+    return row(searchable(s.figma, s.key, s.desc), code(s.figma),
+      [`<div class="tk-value">${springCurve(sp.points)}${demo(`tk-spring-${safeId(s.key)}`, sp.ms, `linear(${sp.points.join(",")})`)}${chip(`${visual ?? "?"}ms · bounce ${bounce}`)}</div>`,
+        code(`transition={spring.${camel(s.key)}}`), description(s.desc)]);
+  }).join("");
+  const animRows = anims.map(a => row(
+    searchable(a.figma, a.cssVar, "animate-" + a.key, a.desc), code(a.figma),
+    [`<div class="tk-value"><span aria-hidden="true" class="tk-anim">${[0, 1, 2].map((i) => `<i style="--a:${esc(a.css)};--d:${i * a.staggerMs}ms"></i>`).join("")}</span>${chip(`${a.durMs ?? "?"}ms${a.staggerMs ? ` · lệch ${a.staggerMs}ms` : ""}`)}</div>`,
+      `<div class="tk-codes">${code("animate-" + a.key)}${a.staggerMs ? code(`var(${a.cssVar}-stagger)`) : ""}${code(`animation.${camel(a.key)}`)}</div>`, description(a.desc)],
+  )).join("");
+  const motionTable = (label, rows) => rows ? table(label, ["Tên", "Xem trước", "Dùng trong code", "Mô tả"], `<tbody>${rows}</tbody>`, "tk-table-detail tk-table-motion") : "";
+  frames.push(...anims.map((a) => `@keyframes tk-anim-${a.key}{${a.frames}}`));
   const motion = motionCount ? section("motion", "Chuyển động", String(motionCount),
-    "Thời lượng và easing có biến CSS; spring chỉ dùng qua Motion. Trong JS, cả ba nhập từ <code>@/lib/motion-tokens</code> (đơn vị giây). Rê chuột vào dòng easing để xem chấm chạy theo đường cong.",
-    (durs.length ? table("Thời lượng", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${durs.map(d => row(
-      searchable(d.figma, d.css, d.key, d.ms + "ms", d.desc), code(d.figma),
-      [`<div class="tk-value"><span aria-hidden="true" class="tk-duration-bar" style="--w:${((d.ms || 0) / maxMs * 100).toFixed(1)}%"></span><code>${esc(d.ms ?? "?")}ms</code></div>`,
-        `<div class="tk-codes">${code(`var(${d.css})`)}${code(`duration-(${d.css})`)}${code(`duration.${camel(d.key)}`)}</div>`, description(d.desc)],
-    )).join("")}</tbody>`, "tk-table-detail") : "") +
-    (eases.length ? table("Easing", ["Tên", "Đường cong", "Dùng trong code", "Mô tả"], `<tbody>${eases.map(e => {
-      const ok = isBezier(e.v), bz = ok ? `cubic-bezier(${e.v.join(", ")})` : "linear";
-      return row(searchable(e.figma, e.css, e.key, bz, e.desc), code(e.figma),
-        [`<div class="tk-value">${ok ? easeCurve(e.v) : ""}<span aria-hidden="true" class="tk-motion-track"><span class="tk-motion-dot" style="--e:${esc(bz)}"></span></span><code class="tk-raw-value">${esc(ok ? `[${e.v.join(", ")}]` : JSON.stringify(e.v))}</code></div>`,
-          `<div class="tk-codes">${code("ease-" + e.css.replace(/^--ease-/, ""))}${code(`var(${e.css})`)}${code(`easing.${camel(e.key)}`)}</div>`, description(e.desc)]);
-    }).join("")}</tbody>`, "tk-table-detail") : "") +
-    (springs.length ? table("Spring", ["Tên", "Giá trị", "Dùng trong code", "Mô tả"], `<tbody>${springs.map(s => row(
-      searchable(s.figma, s.key, s.desc), code(s.figma),
-      [`<span class="tk-resolved">visualDuration ${esc(s.v.visualDuration ?? "?")} · bounce ${esc(s.v.bounce ?? 0)}</span>`,
-        code(`transition={spring.${camel(s.key)}}`), description(s.desc)],
-    )).join("")}</tbody>`, "tk-table-detail") : "")) : "";
+    "Mỗi token chạy đúng giá trị của nó. Thời lượng: chấm đi hết rãnh trong đúng thời lượng đó. Easing: cùng 800ms để so dáng đường cong. Spring: mô phỏng như Motion. Trong JS nhập từ <code>@/lib/motion-tokens</code>.",
+    `<style>${frames.join("")}</style>` + motionTable("Thời lượng", durRows) + motionTable("Easing", easeRows) + motionTable("Spring", springRows) + motionTable("Hoạt ảnh", animRows),
+    pause) : "";
 
   const total = prims.length + sems.length + comps.length + types.length + (unread ? 1 : 0) + radii.length + shadows.length + motionCount;
   const nav = [["primitive", "Global"], ["semantic", "Alias"], comps.length && ["component", "Component"], (types.length || unread) && ["typography", "Kiểu chữ"], radii.length && ["radius", "Bo góc"], shadows.length && ["shadow", "Đổ bóng"], motionCount && ["motion", "Chuyển động"]].filter(Boolean);

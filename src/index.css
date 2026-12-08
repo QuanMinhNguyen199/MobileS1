@@ -422,20 +422,6 @@
   field-sizing: content;
 }
 
-@keyframes blink {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-  }
-  40% {
-    opacity: 1;
-  }
-}
-@utility animate-blink {
-  animation: blink 1.2s infinite both;
-}
-
 /* Menu bật lên (PopupMenu.jsx: bộ lọc, tùy chọn phiên chat): popover bám nút, mở xuống, mép trái thẳng nút (mở sang phải); lật khi chạm mép màn hình.
    Không có anchor positioning (hoặc không có popover): script đặt left/top. */
 :root .popup-menu {

@@ -118,6 +118,15 @@ for (const [p, tok] of fontLeaves) {
 const durations = leaves(T.motion?.duration || {}, ["motion", "duration"]);
 const easings = leaves(T.motion?.easing || {}, ["motion", "easing"]);
 const springs = leaves(T.motion?.spring || {}, ["motion", "spring"]);
+const animations = leaves(T.motion?.animation || {}, ["motion", "animation"]);
+// Hoạt ảnh trỏ về thời lượng / easing: {motion.duration.blink} → [token, tên biến CSS]
+const motionRef = (v, group, where) => {
+  const m = typeof v === "string" && v.match(/^\{(motion\.(duration|easing)\..+)\}$/);
+  if (!m) return [null, null];
+  const tok = lookup(m[1]);
+  if (!tok || m[2] !== group) { errors.push(`${where}: tham chiếu hỏng ${v}`); return [null, null]; }
+  return [tok, cssName(tok, `--${group === "easing" ? "ease" : "duration"}-${m[1].split(".").at(-1)}`)];
+};
 // "150ms" | "0.15s" | DTCG mới { value, unit } → số ms
 const ms = (v, where) => {
   const m = typeof v === "string" && v.match(/^(\d+(?:\.\d+)?)(ms|s)$/);
@@ -128,6 +137,8 @@ const ms = (v, where) => {
 };
 if (durations.length) { out(); out("  /* Chuyển động · thời lượng. Easing là --ease-* (class ease-*); spring cho Motion ở src/lib/motion-tokens.js. */"); }
 for (const [p, tok] of durations) out(`  ${cssName(tok, "--duration-" + p.at(-1))}: ${ms(tok.$value, p.join("."))}ms;${tok.$description ? " /* " + tok.$description + " */" : ""}`);
+// Độ lệch giữa các phần tử của một hoạt ảnh (ba chấm): animation-delay: calc(var(--animate-typing-stagger) * i)
+for (const [p, tok] of animations) if (tok.$value?.stagger) out(`  ${cssName(tok, "--animate-" + p.at(-1))}-stagger: ${ms(tok.$value.stagger, p.join(".") + ".stagger")}ms; /* Lệch giữa các phần tử của animate-${p.at(-1)} */`);
 out("}");
 out();
 
@@ -192,6 +203,21 @@ const bezier = (v, where) => {
 };
 for (const [p, tok] of easings) out(`  ${cssName(tok, "--ease-" + p.at(-1))}: cubic-bezier(${bezier(tok.$value, p.join(".")).join(", ")});${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 if (easings.length) out();
+// Hoạt ảnh → class animate-typing; keyframes sinh cùng chỗ (Tailwind chỉ xuất keyframes khi class được dùng)
+const kebab = (k) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+for (const [p, tok] of animations) {
+  const v = tok.$value || {}, where = p.join("."), key = p.at(-1);
+  const [, durCss] = motionRef(v.duration, "duration", where);
+  const [, easeCss] = motionRef(v.timingFunction, "easing", where);
+  const dur = durCss ? `var(${durCss})` : `${ms(v.duration, where + ".duration")}ms`;
+  const ease = easeCss ? `var(${easeCss})` : Array.isArray(v.timingFunction) ? `cubic-bezier(${bezier(v.timingFunction, where).join(", ")})` : v.timingFunction || "ease";
+  if (!v.keyframes || typeof v.keyframes !== "object") { errors.push(`${where}: thiếu keyframes`); continue; }
+  out(`  ${cssName(tok, "--animate-" + key)}: ${key} ${dur} ${ease}${v.iterationCount ? " " + v.iterationCount : ""}${v.fillMode ? " " + v.fillMode : ""};${tok.$description ? " /* " + tok.$description + " */" : ""}`);
+  out(`  @keyframes ${key} {`);
+  for (const [sel, props] of Object.entries(v.keyframes)) out(`    ${sel} { ${Object.entries(props).map(([k, x]) => `${kebab(k)}: ${x};`).join(" ")} }`);
+  out("  }");
+}
+if (animations.length) out();
 for (const [p, tok] of leaves(T.shadow, ["shadow"])) {
   const layers = (Array.isArray(tok.$value) ? tok.$value : [tok.$value]).map((l) =>
     [px(l.offsetX), px(l.offsetY), px(l.blur), l.spread && l.spread !== "0px" ? l.spread : null, shadowColor(l.color, p.join("."))].filter(Boolean).join(" ")
@@ -230,6 +256,17 @@ const js = T.motion
       "/** Spring, dùng thẳng làm `transition` của Motion */",
       "export const spring = {",
       ...springRows,
+      "};",
+      "",
+      "/** Hoạt ảnh lặp (CSS dùng class animate-*); stagger là độ lệch giữa các phần tử, giây */",
+      "export const animation = {",
+      ...animations.map(([p, tok]) => {
+        const v = tok.$value || {}, where = p.join(".");
+        const [durTok] = motionRef(v.duration, "duration", where), [easeTok] = motionRef(v.timingFunction, "easing", where);
+        const d = sec(ms(durTok ? durTok.$value : v.duration, where + ".duration"));
+        const e = bezier(easeTok ? easeTok.$value : v.timingFunction, where + ".timingFunction");
+        return `  ${camel(p.at(-1))}: { duration: ${d}, ease: [${e.join(", ")}], stagger: ${v.stagger ? sec(ms(v.stagger, where)) : 0} },${note(tok)}`;
+      }),
       "};",
       "",
     ].join("\n")
@@ -300,5 +337,5 @@ if (process.argv.includes("--check")) {
     if (!pluginSrc.includes("// <token-data>")) console.warn("figma-plugin/code.js chưa có dấu <token-data>: bỏ qua cập nhật plugin.");
     else if (pluginNext !== pluginSrc) { fs.writeFileSync(PLUGIN, pluginNext); console.log("Đã cập nhật bảng token trong figma-plugin/code.js."); }
   }
-  console.log(`Đã ghi src/tokens.css: ${prim.length} global, ${semNames.length} alias (${darkPairs.length} có bản tối), ${compNames.length} component, ${leaves(T.typography).length} kiểu chữ, ${leaves(T.shadow).length} đổ bóng, ${durations.length} thời lượng, ${easings.length} easing, ${springs.length} spring.`);
+  console.log(`Đã ghi src/tokens.css: ${prim.length} global, ${semNames.length} alias (${darkPairs.length} có bản tối), ${compNames.length} component, ${leaves(T.typography).length} kiểu chữ, ${leaves(T.shadow).length} đổ bóng, ${durations.length} thời lượng, ${easings.length} easing, ${springs.length} spring, ${animations.length} hoạt ảnh.`);
 }
