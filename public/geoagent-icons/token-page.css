@@ -41,9 +41,9 @@
    Có nút Dừng chuyển động (WCAG 2.2.2); máy bật giảm chuyển động thì mọi bản xem trước đứng yên. */
 #motion .tk-table-wrap ~ .tk-table-wrap { margin-block-start: 16px; }
 .tk-table-motion { min-inline-size: 940px; }
-.tk-table-motion thead th:first-child { inline-size: 22%; }
-.tk-table-motion thead th:nth-child(2) { inline-size: 33%; }
-.tk-table-motion thead th:nth-child(3) { inline-size: 24%; }
+.tk-table-motion thead th:first-child { inline-size: 26%; }
+.tk-table-motion thead th:nth-child(2) { inline-size: 31%; }
+.tk-table-motion thead th:nth-child(3) { inline-size: 23%; }
 .tk-table-motion .tk-value { gap: 12px; }
 .tk-ease-curve { flex: none; overflow: visible; }
 .tk-ease-axis { fill: none; stroke: var(--line); stroke-width: 1.5; }
@@ -130,3 +130,16 @@
 .tk-codes .copy { min-block-size: 26px; }
 @media (pointer: coarse) { .tk-scheme label { min-block-size: 44px; } .tk-codes .copy { min-block-size: 44px; } }
 @media (forced-colors: active) { .tk-scheme label:has(input:checked) { outline: 2px solid CanvasText; } }
+
+/* Nút tải JSON riêng một token: nổi ở mép phải ô tên (ô tên là sticky nên làm khung định vị), không chiếm chỗ nên bảng
+   giữ nguyên bố cục; hiện khi rê chuột / focus vào dòng. Màn cảm ứng (không rê được): luôn hiện, chừa chỗ cho tên. */
+.tk-dl { box-shadow: 0 0 0 4px white; position: absolute; inset-block-start: 50%; inset-inline-end: 8px; translate: 0 -50%; display: grid; place-items: center; inline-size: 28px; block-size: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: white; color: var(--muted); cursor: pointer; opacity: 0; }
+.tk-dl:hover { background: #f6f1ee; color: var(--brand); border-color: #d9ccc7; }
+.tk-dl:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+tr:hover .tk-dl, tr:focus-within .tk-dl { opacity: 1; }
+.tk-table tbody tr[data-search]:hover .tk-dl { box-shadow: 0 0 0 4px #fcf8f7; }
+@media (hover: none) {
+  .tk-dl { opacity: 1; }
+  .tk-table tbody th[scope="row"]:has(.tk-dl) { padding-inline-end: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) { .tk-dl { transition: opacity .15s, background-color .15s, color .15s; } }

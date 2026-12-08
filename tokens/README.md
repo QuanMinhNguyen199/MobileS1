@@ -22,6 +22,10 @@ Muốn xem file khác (bản vừa xuất từ Figma, token của dự án khác
 file DTCG khác được nhóm theo `$type` (màu, kiểu chữ, đổ bóng, còn lại). Tham chiếu hỏng được liệt kê ở đầu trang.
 Phần hiển thị dùng chung `scripts/token-view.mjs` với bước build, nên hai bên luôn giống nhau.
 
+Rê chuột (hoặc Tab) vào một dòng bất kỳ để hiện nút **tải JSON riêng token đó** (`motion-animation-typing.tokens.json`…). File giữ đường dẫn
+nhóm như file gốc và kèm các token nó tham chiếu (vd. `typing` kèm `duration.blink`, `easing.pulse`; màu component kèm alias và màu gốc sáng/tối),
+nên mở riêng vẫn đọc được. Đang xem file thả vào thì tải từ file đó.
+
 Tên hiển thị trên bảng: `red/50` thành `red_50`, `base/white` thành `white`, màu vai trò `surface/surface`
 thành `alias_surface`. Đây là quy ước trình bày; đường dẫn trong JSON, tên Figma và biến CSS không đổi.
 Cột **Dùng trong code** sao chép tên thật đang dùng (`bg-surface`, `var(--surface)`). File JSON tải xuống

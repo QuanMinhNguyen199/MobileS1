@@ -1,7 +1,7 @@
 
 // Trang Token: tìm kiếm, sao chép, và xem file token khác bằng kéo thả / chọn file.
 // Nội dung dựng bằng token-view.js, cùng module với script build, nên file thả vào hiển thị giống trang gốc.
-import { renderTokenView, esc } from "./token-view.js?v=7098a0dcdf";
+import { renderTokenView, esc, extractToken } from "./token-view.js?v=e1e284fd02";
 
 const $ = (s) => document.querySelector(s);
 const content = $("#tk-content"), nav = $("#tk-nav"), search = $("#tk-search"), count = $("#tk-count"), empty = $("#tk-empty");
@@ -68,6 +68,35 @@ document.addEventListener("click", async (event) => {
   timers.set(button, setTimeout(() => { button.removeAttribute("data-copied"); button.removeAttribute("data-failed"); status.textContent = ""; }, 2000));
 });
 
+// ---- Tải JSON riêng một token (nút hiện khi rê chuột / focus vào dòng). Nguồn: file đang xem
+// (file thả vào, hoặc geoagent.tokens.json cạnh trang, tải lần đầu khi cần).
+let droppedData = null, originalData = null;
+const currentData = async () => {
+  if (droppedData) return droppedData;
+  if (!originalData) {
+    const res = await fetch("geoagent.tokens.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    originalData = await res.json();
+  }
+  return originalData;
+};
+content.addEventListener("click", async (event) => {
+  const button = event.target.closest(".tk-dl");
+  if (!button) return;
+  const path = button.dataset.token;
+  try {
+    const part = extractToken(await currentData(), path);
+    if (!part) throw new Error("không thấy token");
+    const blob = new Blob([JSON.stringify(part, null, 2) + "\n"], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: path.replace(/[^\w-]+/g, "-") + ".tokens.json" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    announce("Đã tải " + a.download);
+  } catch (error) {
+    announce(`Không tải được ${path} (${error.message})`, true);
+  }
+});
+
 // ---- Xem file token khác
 const showProblems = (list, failedName) => {
   problemsBox.hidden = !list.length;
@@ -93,6 +122,7 @@ const loadFile = async (file) => {
     let data;
     try { data = JSON.parse(await file.text()); } catch { throw new Error("Không đọc được JSON. Kiểm tra file có đúng định dạng .json không."); }
     const view = renderTokenView(data);
+    droppedData = data;
     apply({
       html: view.html,
       navHtml: view.nav.map(([id, l]) => `<a href="#${id}">${esc(l)}</a>`).join("") + '<a href="#usage">Dùng trong code</a>',
@@ -116,7 +146,7 @@ const loadFile = async (file) => {
 fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
 $("#tk-reset").addEventListener("click", () => {
   apply({ html: original.html, navHtml: original.nav, heading: original.title, line: original.summary, total: original.total });
-  showProblems([]); viewing.hidden = true;
+  showProblems([]); viewing.hidden = true; droppedData = null;
   announce("Đã quay lại token GeoAgent");
   fileInput.focus();
 });
