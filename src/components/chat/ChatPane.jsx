@@ -94,7 +94,13 @@ export default function ChatPane({
     <main
       inert={inert}
       data-web-active={mobileWeb}
-      style={mobileWeb ? { height: viewport.height, maxHeight: "100%" } : undefined}
+      // Điện thoại + khung web: bám đúng vùng đang nhìn thấy. Bàn phím bật lên thì trình duyệt cuộn vùng nhìn xuống
+      // (top); nếu main vẫn ở đầu trang, khung chat trôi lên trên và phía dưới chỉ còn nền trống.
+      style={
+        mobileWeb
+          ? { position: "fixed", insetInline: 0, top: viewport.top, height: viewport.height, maxHeight: "100%" }
+          : undefined
+      }
       className={`relative flex min-h-0 flex-col bg-chat-bg ${className}`}
     >
       <ChatHeader
