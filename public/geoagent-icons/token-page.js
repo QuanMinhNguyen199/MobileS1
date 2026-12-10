@@ -1,7 +1,7 @@
 
 // Trang Token: tìm kiếm, sao chép, và xem file token khác bằng kéo thả / chọn file.
 // Nội dung dựng bằng token-view.js, cùng module với script build, nên file thả vào hiển thị giống trang gốc.
-import { renderTokenView, esc, extractToken } from "./token-view.js?v=e1e284fd02";
+import { renderTokenView, esc, extractToken } from "./token-view.js?v=46c631f046";
 
 const $ = (s) => document.querySelector(s);
 const content = $("#tk-content"), nav = $("#tk-nav"), search = $("#tk-search"), count = $("#tk-count"), empty = $("#tk-empty");
@@ -22,7 +22,22 @@ const filter = () => {
   count.textContent = n + " token";
   empty.hidden = n > 0;
 };
-search.addEventListener("input", filter);
+// Ô tìm kiếm dính ở đầu trang: gõ khi đang ở giữa trang thì đưa về đầu kết quả, nếu không sẽ đứng ở khoảng trống
+// do bảng vừa được lọc ngắn lại. Chỉ cuộn khi thanh đang dính (đã cuộn qua vị trí gốc của nó).
+const sticky = $(".tk-sticky");
+const toResults = () => {
+  const top = content.getBoundingClientRect().top + scrollY - sticky.offsetHeight;
+  if (scrollY > top) scrollTo({ top, behavior: "instant" });
+};
+search.addEventListener("input", () => { filter(); toResults(); });
+// Phím "/" (như GitHub, MDN) nhảy vào ô tìm từ bất kỳ đâu, trừ khi đang gõ trong ô nhập khác.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  e.preventDefault();
+  search.focus();
+  search.select();
+});
 index();
 
 // ---- Công tắc Sáng / Tối cạnh tiêu đề Alias và Component: chọn bản màu hiện ở cột Màu.

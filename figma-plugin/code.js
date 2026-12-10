@@ -1719,7 +1719,7 @@ async function syncTypography() {
   // Tầng vai trò: "<Text Style>/size" và "/weight" trỏ về font/* — giống --text-body-message: var(--font-size-15) trong code.
   // Tên theo Text Style ("Body/Message/size"), nên Inspect hiện vai trò thay vì con số. Line-height không thành biến
   // (biến line-height của Figma chỉ nhận px, code dùng tỉ lệ): vẫn nằm trong Text Style.
-  const ROLE_GROUP = /^(Display|Heading|Body|Label|Caption)\//;
+  const ROLE_GROUP = /^(Display|Heading|Body|Label|Caption|Settings)\//;
   const roleKeep = new Set();
   let roleMade = 0;
   const role = (name, target, scope, code, desc) => {

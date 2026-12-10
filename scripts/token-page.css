@@ -1,4 +1,21 @@
-.tk-toolbar { margin: 28px 0 8px; }
+/* Ô tìm kiếm dính ở đầu trang khi cuộn (trang dài vài trăm token). Nền đặc để bảng cuộn bên dưới không lộ qua;
+   khi đã dính thì thêm đường kẻ dưới (scroll-state query: trình duyệt chưa hỗ trợ vẫn dính, chỉ không có đường kẻ).
+   scroll-padding-top = chiều cao thanh, để mục vừa nhảy tới hoặc ô đang focus không nằm dưới thanh. */
+html { scroll-padding-top: 76px; }
+.tk-sticky { position: sticky; inset-block-start: 0; z-index: 10; margin: 28px 0 8px; container: tk-search / scroll-state; }
+.tk-toolbar { position: relative; flex-wrap: nowrap; padding-block: 12px; background: #fcf8f7; border-block-end: 1px solid transparent; transition: border-color 0.15s, box-shadow 0.15s; }
+@container tk-search scroll-state(stuck: block-start) {
+  .tk-toolbar { border-block-end-color: var(--line); box-shadow: 0 6px 12px -10px rgb(29 20 22 / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { .tk-toolbar { transition: none; } }
+.tk-toolbar .search { flex: 1 1 auto; min-inline-size: 0; }
+.tk-toolbar #tk-count { flex: none; margin-inline-start: 0; white-space: nowrap; }
+/* Thông báo "Đã sao chép" nổi dưới thanh, không đẩy ô tìm kiếm */
+.tk-toolbar .copy-status { position: absolute; inset-block-start: 100%; inset-inline-end: 0; padding: 4px 8px; border-radius: 6px; background: #fcf8f7; }
+.tk-toolbar .copy-status:empty { display: none; }
+.tk-kbd { flex: none; min-inline-size: 22px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--muted); text-align: center; }
+.search:focus-within .tk-kbd { visibility: hidden; }
+@media (pointer: coarse) { .tk-kbd { display: none; } }
 .tk-section { margin: 32px 0; scroll-margin-top: 20px; }
 .tk-section > h2 { font-size: 20px; margin-block-end: 8px; }
 .tk-section .set-note { max-inline-size: 88ch; margin-block-end: 16px; }
