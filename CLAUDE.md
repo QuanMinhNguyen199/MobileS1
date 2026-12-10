@@ -16,8 +16,9 @@
 
 ## Cấu trúc mã (`src/`)
 
-- `components/<feature>/`: `auth`, `chat`, `sidebar`, `web`; `components/ui/` cho phần dùng chung
-  (`IconButton`, `Tooltip`, `PopupMenu`, `Avatar`, `TextLink`).
+- `components/<feature>/`: `auth`, `chat`, `settings`, `sidebar`, `web`; `components/ui/` cho phần dùng chung
+  (`IconButton`, `Tooltip`, `PopupMenu`, `Avatar`, `TextLink`, `ModalDialog`).
+- Thiết lập người dùng (trừ Sáng/Tối) đọc/ghi qua `useSettings`; mục Cài đặt mới thêm vào `components/settings/registry.js`.
 - `hooks/`: state và logic không vẽ giao diện (`useConversations`, `useWebLinks`, `useScrollMemory`…).
 - `lib/`: hàm thuần và hằng số (`constants.js` giữ id phần tử, điểm ngắt; `focus.js` cho focus sau khi vẽ).
 - `data/`: dữ liệu mẫu và đường dẫn ảnh. `icons/`: bộ icon (nguồn của `npm run icons:export`).

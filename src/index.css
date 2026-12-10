@@ -439,6 +439,10 @@
       flip-block flip-inline;
     margin-block-start: var(--popup-gap, 4px);
   }
+  /* align="end": mép phải menu thẳng mép phải nút (nút rộng cả dòng) */
+  :root .popup-menu-end[popover] {
+    position-area: block-end span-inline-start;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root .popup-menu[popover] {
@@ -466,6 +470,19 @@
 :root dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Cài đặt trên điện thoại (SettingsDialog.jsx): tấm toàn màn trượt lên khi mở, như màn Cài đặt của app native.
+   Đóng thì biến mất ngay (hộp rời top layer). Giảm chuyển động: hiện ngay. */
+@media (prefers-reduced-motion: no-preference) {
+  :root .settings-sheet[open] {
+    animation: settings-sheet-in var(--duration-screen) var(--ease-emphasized);
+  }
+}
+@keyframes settings-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 /* Bong bóng gợi ý (Tooltip trong ui.jsx): hiện nhanh, nhích nhẹ từ phía nút để thấy nó thuộc về nút đó */

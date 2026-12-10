@@ -13,6 +13,9 @@ import { CheckIcon } from "@/icons/index.jsx";
 // gap: khoảng cách (px) từ nút tới menu. Nút nằm trong khung (vd. ô soạn tin) thì cộng thêm lề trong của khung
 //   để menu không sát mép khung.
 // groupLabel: bọc các mục trong role="group" (cần cho nhóm menuitemradio).
+// align: "start" (mặc định, mép trái menu thẳng nút) | "end" (mép phải thẳng nút: nút rộng cả dòng, như dòng Giao diện
+//   trong Cài đặt trên điện thoại).
+// size: "md" (mặc định, chữ 14) | "lg" (chữ 16, mục cao hơn: menu mở từ dòng 16px như dòng Cài đặt trên điện thoại).
 const has = (test) => {
   try {
     return test();
@@ -25,6 +28,10 @@ const INVOKERS = has(() => "commandForElement" in HTMLButtonElement.prototype);
 const FOCUSGROUP = has(() => "focusGroup" in HTMLElement.prototype);
 const ANCHOR = has(() => CSS.supports("position-area: block-end"));
 const CHECK_CLOSE_DELAY = 100; // vừa đủ thấy dấu tích đổi chỗ rồi đóng
+const ITEM_SIZE = {
+  md: "min-h-9 gap-2.5 px-2.5 text-body font-medium pointer-coarse:min-h-11 [&_svg]:size-4",
+  lg: "min-h-11 gap-3 px-3 text-body-lead pointer-coarse:min-h-12 [&_svg]:size-5",
+};
 
 export default function PopupMenu({
   label,
@@ -33,6 +40,8 @@ export default function PopupMenu({
   items,
   groupLabel,
   gap = 4,
+  align = "start",
+  size = "md",
   triggerClassName = "",
   onOpenChange,
 }) {
@@ -57,7 +66,8 @@ export default function PopupMenu({
     const m = menu.current;
     const w = m.offsetWidth,
       h = m.offsetHeight;
-    const left = r.left + w <= innerWidth - 8 ? r.left : Math.max(8, r.right - w);
+    const left =
+      align === "end" ? Math.max(8, r.right - w) : r.left + w <= innerWidth - 8 ? r.left : Math.max(8, r.right - w);
     const top = r.bottom + gap + h <= innerHeight - 8 ? r.bottom + gap : Math.max(8, r.top - gap - h);
     Object.assign(m.style, { left: `${left}px`, top: `${top}px` });
   };
@@ -183,7 +193,7 @@ export default function PopupMenu({
         onPointerMove={(e) => {
           if (document.activeElement !== e.currentTarget) e.currentTarget.focus({ focusVisible: false });
         }}
-        className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body font-medium whitespace-nowrap outline-none focus:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring pointer-coarse:min-h-11 [&_svg]:size-4"
+        className={`flex w-full items-center rounded-lg text-left whitespace-nowrap outline-none focus:bg-menu-item-bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring ${ITEM_SIZE[size]}`}
       >
         <span aria-hidden="true" className="text-menu-text-muted">
           <Icon />
@@ -224,7 +234,7 @@ export default function PopupMenu({
         id={`${id}-menu`}
         {...(POPOVER ? { popover: "auto" } : { hidden: !open })}
         style={{ "--popup-gap": `${gap}px` }}
-        className="popup-menu min-w-44 rounded-xl border border-menu-border bg-menu-bg p-1 text-menu-text shadow-float"
+        className={`popup-menu ${align === "end" ? "popup-menu-end" : ""} ${size === "lg" ? "min-w-52" : "min-w-44"} rounded-xl border border-menu-border bg-menu-bg p-1 text-menu-text shadow-float`}
       >
         <div
           focusgroup="menu nomemory"

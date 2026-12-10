@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Giả lập điện thoại · GeoAgent</title>
+    <!--
+      Công cụ cho lúc phát triển: mở app trong nhiều khung điện thoại cạnh nhau.
+      Ở /phones/ cạnh app: máy chủ dev (npm run dev) và bản build (GitHub Pages) đều có.
+      npm run phone mở trang trong cửa sổ Chrome có giả lập chạm (pointer: coarse, hover: none).
+
+      Mỗi khung là một iframe đúng bằng "vùng app": màn hình trừ thanh trạng thái và vạch Home,
+      nên media query, chiều rộng và dvh trong app khớp máy thật. Thanh trạng thái và vạch Home lấy màu
+      từ mép trên / mép dưới của app để trông như app tràn lên đó.
+      Các khung cùng nguồn với app nên dùng chung localStorage: đổi Sáng/Tối ở một máy, máy khác đổi theo.
+      Không giả lập được: bàn phím ảo, safe-area (env() = 0), thanh địa chỉ co giãn của Safari.
+    -->
+    <style>
+      :root {
+        --bg: #17171a;
+        --bar: #1f1f23;
+        --line: #33333a;
+        --text: #ececf1;
+        --muted: #a1a1aa;
+        --control: #2a2a30;
+        --focus: #7aa2ff;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 15px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 12px 24px;
+        background: var(--bar);
+        border-bottom: 1px solid var(--line);
+      }
+      h1 {
+        margin: 0 8px 0 0;
+        font-size: 17px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      select,
+      input,
+      button {
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--control);
+        color: var(--text);
+        font: inherit;
+      }
+      select {
+        padding: 0 10px;
+        min-width: 150px;
+      }
+      input {
+        width: min(200px, 40vw);
+        padding: 0 10px;
+      }
+      button {
+        padding: 0 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #34343b;
+      }
+      :is(select, input, button):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 32px;
+        padding: 24px;
+      }
+      figure {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+      .slot {
+        position: relative;
+      }
+
+      /* ---- Khung máy ---- */
+      .phone {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        padding: var(--bezel);
+        border-radius: calc(var(--radius) + var(--bezel));
+        background: #0b0b0c;
+        box-shadow:
+          0 0 0 2px #3a3a40,
+          0 20px 50px rgb(0 0 0 / 0.5);
+      }
+      .screen {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: #fff;
+      }
+      .statusbar,
+      .homebar {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        background: var(--edge-top, #fff);
+        color: var(--ink-top, #000);
+        transition: background-color 0.15s;
+      }
+      .homebar {
+        justify-content: center;
+        background: var(--edge-bottom, #fff);
+        color: var(--ink-bottom, #000);
+      }
+      .homebar::after {
+        content: "";
+        width: var(--home-w);
+        height: var(--home-h);
+        border-radius: 99px;
+        background: currentColor;
+      }
+      .statusbar {
+        justify-content: space-between;
+        padding: 0 var(--status-pad);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .statusbar .right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8em;
+      }
+      .battery {
+        width: 22px;
+        height: 11px;
+        border: 1.5px solid currentColor;
+        border-radius: 3px;
+        padding: 1px;
+        position: relative;
+        opacity: 0.9;
+      }
+      .battery::before {
+        content: "";
+        display: block;
+        width: 80%;
+        height: 100%;
+        border-radius: 1px;
+        background: currentColor;
+      }
+      .battery::after {
+        content: "";
+        position: absolute;
+        right: -4px;
+        top: 2.5px;
+        width: 2px;
+        height: 4px;
+        border-radius: 0 1px 1px 0;
+        background: currentColor;
+      }
+      /* Đảo, tai thỏ, lỗ camera: luôn đen như phần cứng */
+      .cutout {
+        position: absolute;
+        left: 50%;
+        translate: -50% 0;
+        background: #000;
+      }
+      .island {
+        top: 11px;
+        width: 124px;
+        height: 36px;
+        border-radius: 20px;
+      }
+      .notch {
+        top: 0;
+        width: 210px;
+        height: 30px;
+        border-radius: 0 0 20px 20px;
+      }
+      .hole {
+        top: 9px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      iframe {
+        display: block;
+        flex: none;
+        border: 0;
+        background: #fff;
+      }
+      .ios .statusbar {
+        font-size: 16px;
+      }
+      .android .statusbar {
+        font-size: 13px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .statusbar,
+        .homebar {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Giả lập điện thoại</h1>
+      <label class="field"
+        >Máy
+        <select id="device"></select>
+      </label>
+      <label class="field"
+        >Thu phóng
+        <select id="zoom">
+          <option value="fit">Vừa màn hình</option>
+          <option value="1">100%</option>
+          <option value="0.75">75%</option>
+          <option value="0.5">50%</option>
+        </select>
+      </label>
+      <form id="open">
+        <label class="field" for="path">Đường dẫn</label>
+        <input id="path" spellcheck="false" autocomplete="off" />
+        <button type="submit">Mở</button>
+      </form>
+      <span class="spacer"></span>
+      <span class="status" id="status" aria-live="polite"></span>
+      <button type="button" id="reload">Tải lại</button>
+      <button type="button" id="reset">Đặt lại dữ liệu</button>
+    </header>
+    <main id="stage"></main>
+
+    <script type="module">
+      // Kích thước CSS của màn hình; top/bottom: thanh trạng thái và vạch Home (vùng app = phần còn lại)
+      const DEVICES = {
+        "iphone-15": {
+          name: "iPhone 15",
+          os: "ios",
+          w: 393,
+          h: 852,
+          top: 47,
+          bottom: 19,
+          radius: 55,
+          cutout: "island",
+        },
+        "iphone-x": {
+          name: "iPhone X/11 Pro",
+          os: "ios",
+          w: 375,
+          h: 812,
+          top: 44,
+          bottom: 22,
+          radius: 40,
+          cutout: "notch",
+        },
+        "galaxy-s": {
+          name: "Galaxy S",
+          os: "android",
+          w: 360,
+          h: 800,
+          top: 24,
+          bottom: 24,
+          radius: 28,
+          cutout: "hole",
+        },
+        pixel: { name: "Pixel", os: "android", w: 412, h: 915, top: 24, bottom: 24, radius: 30, cutout: "hole" },
+      };
+      const BEZEL = 12;
+      const GAP = 32;
+
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const state = {
+        device: params.get("device") in DEVICES ? params.get("device") : "all",
+        zoom: params.get("zoom") ?? "fit",
+        path: params.get("path") ?? "/",
+      };
+
+      $("device").innerHTML =
+        `<option value="all">Cả ${Object.keys(DEVICES).length} máy</option>` +
+        Object.entries(DEVICES)
+          .map(([id, d]) => `<option value="${id}">${d.name}</option>`)
+          .join("");
+      $("device").value = state.device;
+      $("zoom").value = [...$("zoom").options].some((o) => o.value === state.zoom) ? state.zoom : "fit";
+      $("path").value = state.path;
+
+      const saveState = () => {
+        const q = new URLSearchParams({ device: state.device, zoom: state.zoom, path: state.path });
+        history.replaceState(null, "", `?${q}`);
+      };
+      // Gốc của app là thư mục cha của /phones/ (dev: "/", GitHub Pages: "/<repo>/"); đường dẫn tính từ gốc đó
+      const APP_ROOT = new URL("../", location.href);
+      const appUrl = () => new URL((state.path || "/").replace(/^\/+/, ""), APP_ROOT).href;
+      const shown = () => (state.device === "all" ? Object.keys(DEVICES) : [state.device]);
+
+      const clock = () => new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+      function build() {
+        const stage = $("stage");
+        stage.replaceChildren();
+        for (const id of shown()) {
+          const d = DEVICES[id];
+          const fig = document.createElement("figure");
+          fig.dataset.device = id;
+          fig.innerHTML = `
+            <div class="slot">
+              <div class="phone ${d.os}" style="--bezel:${BEZEL}px;--radius:${d.radius}px;--status-pad:${d.os === "ios" ? 32 : 16}px;--home-w:${d.os === "ios" ? 134 : 108}px;--home-h:${d.os === "ios" ? 5 : 4}px">
+                <div class="screen" style="width:${d.w}px;height:${d.h}px">
+                  <div class="statusbar" style="height:${d.top}px">
+                    <span class="time">${clock()}</span>
+                    <span class="right">5G <span class="battery" aria-hidden="true"></span></span>
+                  </div>
+                  <span class="cutout ${d.cutout}" aria-hidden="true"></span>
+                  <iframe title="GeoAgent trên ${d.name}" src="${appUrl()}" width="${d.w}" height="${d.h - d.top - d.bottom}"
+                    allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+                  <div class="homebar" style="height:${d.bottom}px"></div>
+                </div>
+              </div>
+            </div>
+            <figcaption>${d.name} · ${d.w}×${d.h} · vùng app ${d.w}×${d.h - d.top - d.bottom}</figcaption>`;
+          stage.append(fig);
+        }
+        layout();
+      }
+
+      // Thu phóng bằng transform để iframe giữ đúng chiều rộng CSS (media query trong app không đổi)
+      function layout() {
+        const ids = shown();
+        let scale = Number(state.zoom);
+        if (state.zoom === "fit") {
+          const header = document.querySelector("header").offsetHeight;
+          const availW = innerWidth - 48 - GAP * (ids.length - 1);
+          const availH = innerHeight - header - 48 - 36; // 36: chú thích dưới máy
+          const totalW = ids.reduce((sum, id) => sum + DEVICES[id].w + BEZEL * 2, 0);
+          const maxH = Math.max(...ids.map((id) => DEVICES[id].h + BEZEL * 2));
+          scale = Math.max(0.35, Math.min(1, availW / totalW, availH / maxH));
+        }
+        for (const fig of document.querySelectorAll("figure")) {
+          const d = DEVICES[fig.dataset.device];
+          const slot = fig.querySelector(".slot");
+          slot.style.width = `${(d.w + BEZEL * 2) * scale}px`;
+          slot.style.height = `${(d.h + BEZEL * 2) * scale}px`;
+          fig.querySelector(".phone").style.transform = `scale(${scale})`;
+        }
+      }
+
+      // Màu thanh trạng thái / vạch Home: lấy nền thật ở mép trên / mép dưới của app
+      const parseRgb = (c) => c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+      function backgroundAt(doc, x, y) {
+        for (let el = doc.elementFromPoint(x, y); el; el = el.parentElement) {
+          const color = getComputedStyle(el).backgroundColor;
+          const [, , , a = 1] = parseRgb(color);
+          if (a > 0.5) return color;
+        }
+        const root = getComputedStyle(doc.documentElement).backgroundColor;
+        return parseRgb(root)[3] === 0 ? null : root;
+      }
+      const ink = (color) => {
+        const [r, g, b] = parseRgb(color);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150 ? "#000" : "#fff";
+      };
+      function syncEdges() {
+        for (const fig of document.querySelectorAll("figure")) {
+          const frame = fig.querySelector("iframe");
+          let doc;
+          try {
+            doc = frame.contentDocument;
+          } catch {
+            continue; // khác nguồn: giữ màu mặc định
+          }
+          if (!doc?.body) continue;
+          const w = frame.width / 2;
+          const top = backgroundAt(doc, w, 1) ?? "#fff";
+          const bottom = backgroundAt(doc, w, frame.height - 2) ?? top;
+          const screen = fig.querySelector(".screen");
+          screen.style.setProperty("--edge-top", top);
+          screen.style.setProperty("--ink-top", ink(top));
+          screen.style.setProperty("--edge-bottom", bottom);
+          screen.style.setProperty("--ink-bottom", ink(bottom));
+        }
+      }
+      setInterval(syncEdges, 300);
+      setInterval(() => document.querySelectorAll(".time").forEach((t) => (t.textContent = clock())), 15000);
+
+      const flash = (text) => {
+        $("status").textContent = text;
+        clearTimeout(flash.timer);
+        flash.timer = setTimeout(() => ($("status").textContent = touchNote()), 2500);
+      };
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      const touchNote = () => (coarse ? "Chạm: bật" : "Chạm: tắt");
+      $("status").textContent = touchNote();
+      $("status").title = coarse
+        ? "Đang giả lập màn cảm ứng (pointer: coarse)"
+        : "Đang dùng chuột: kiểu dành cho cảm ứng không áp dụng. Chạy npm run phone để mở trang này với giả lập chạm.";
+
+      $("device").addEventListener("change", (e) => {
+        state.device = e.target.value;
+        saveState();
+        build();
+      });
+      $("zoom").addEventListener("change", (e) => {
+        state.zoom = e.target.value;
+        saveState();
+        layout();
+      });
+      $("open").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.path = $("path").value.trim() || "/";
+        saveState();
+        document.querySelectorAll("iframe").forEach((f) => (f.src = appUrl()));
+      });
+      $("reload").addEventListener("click", () => {
+        document.querySelectorAll("iframe").forEach((f) => f.contentWindow.location.reload());
+      });
+      // Xóa dữ liệu app lưu trên trình duyệt rồi tải lại các máy. Chỉ xóa khóa của GeoAgent: trên GitHub Pages
+      // mọi dự án của cùng tài khoản dùng chung một nguồn (localStorage), không được xóa dữ liệu của trang khác.
+      const isAppKey = (key) => key === "color-scheme" || key.startsWith("geoagent:");
+      $("reset").addEventListener("click", () => {
+        for (const store of [localStorage, sessionStorage]) {
+          Object.keys(store).filter(isAppKey).forEach((key) => store.removeItem(key));
+        }
+        document.querySelectorAll("iframe").forEach((f) => (f.src = appUrl()));
+        flash("Đã xóa dữ liệu, các máy đang tải lại");
+      });
+      addEventListener("resize", layout);
+
+      saveState();
+      build();
+    </script>
+  </body>
+</html>

@@ -29,10 +29,13 @@ export default function DesktopSidebar({ hidden, ...sidebarProps }) {
   useEffect(() => {
     if (!peek) return;
     const onDown = (e) => {
-      if (!root.current?.contains(e.target) && !e.target.closest?.("[role=menu], [role=dialog]")) setPeek(false);
+      if (!root.current?.contains(e.target) && !e.target.closest?.("[role=menu], [role=dialog], dialog"))
+        setPeek(false);
     };
     const onKey = (e) => {
-      if (e.key !== "Escape" || panel.current?.querySelector("[aria-expanded=true]")) return;
+      // Esc trong hộp thoại (Cài đặt, xác nhận) chỉ đóng hộp đó
+      if (e.key !== "Escape" || panel.current?.querySelector("[aria-expanded=true]") || e.target.closest?.("dialog"))
+        return;
       setPeek(false);
       if (panel.current?.contains(document.activeElement)) expandBtn.current?.focus({ preventScroll: true });
     };
@@ -76,8 +79,8 @@ export default function DesktopSidebar({ hidden, ...sidebarProps }) {
       }}
       onPointerLeave={(e) => {
         if (e.pointerType !== "mouse" || !collapsed) return;
-        // Đang mở menu con (tùy chọn phiên, bộ lọc, cài đặt) thì giữ peek
-        if (panel.current?.querySelector("[aria-expanded=true]")) {
+        // Đang mở menu con (tùy chọn phiên, bộ lọc) hoặc hộp Cài đặt thì giữ peek, để focus còn về được nút đã mở
+        if (panel.current?.querySelector("[aria-expanded=true]") || document.querySelector("dialog:modal")) {
           clearTimer();
           return;
         }

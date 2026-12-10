@@ -76,6 +76,13 @@ export default function useConversations(initial = CONVERSATIONS) {
     setConversations((list) => list.filter((c) => c.id !== id));
   };
 
+  // Xóa tất cả hội thoại đã lưu (Cài đặt › Lịch sử hội thoại), về màn chat mới
+  const clear = () => {
+    stopReply();
+    startBlank();
+    setConversations([]);
+  };
+
   const rename = (id, topic) => update(id, (c) => ({ ...c, topic }));
 
   // Cuộc trò chuyện mới: mở màn chat mới (chưa vào danh sách). Đang ở màn chat mới thì giữ nguyên.
@@ -157,6 +164,7 @@ export default function useConversations(initial = CONVERSATIONS) {
     update,
     open,
     remove,
+    clear,
     rename,
     newChat,
     toggleTemporary,

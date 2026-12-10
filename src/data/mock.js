@@ -5,7 +5,13 @@ import { daysAgoAt } from "@/lib/time.js";
 
 // Thời gian tin nhắn (at) là mốc mili giây, tính lùi từ hôm nay để dòng phân cách ngày (Hôm nay, Hôm qua…) luôn đúng.
 // Người đang đăng nhập (mẫu). Khi nối API, lấy từ phiên đăng nhập.
-export const CURRENT_USER = { name: "Nguyễn Minh Quân", firstName: "Quân" };
+// id: mã người dùng Matrix (như app native). server: máy chủ Matrix của tài khoản.
+export const CURRENT_USER = {
+  name: "Nguyễn Minh Quân",
+  firstName: "Quân",
+  id: "@quan.nm:matrix.geo.dev.local",
+  server: "matrix.geo.dev.local",
+};
 
 export const CONVERSATIONS = [
   {

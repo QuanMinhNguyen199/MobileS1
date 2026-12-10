@@ -3,6 +3,13 @@ import { useSyncExternalStore } from "react";
 // Giao diện sáng/tối. Ba lựa chọn: "system" (mặc định, không lưu gì), "light", "dark".
 // Lựa chọn được ghi vào <meta name="color-scheme">; CSS (index.css) đưa nó vào color-scheme,
 // và màu trong src/tokens.css dùng light-dark() nên tự đổi theo. Script trong index.html áp lựa chọn trước khi vẽ.
+// Ba lựa chọn và nhãn hiển thị (Cài đặt › Giao diện)
+export const SCHEMES = [
+  ["system", "Theo hệ thống"],
+  ["light", "Sáng"],
+  ["dark", "Tối"],
+];
+
 const KEY = "color-scheme";
 const CHANGE = "geoagent:color-scheme-change";
 const meta = () => document.querySelector('meta[name="color-scheme"]');

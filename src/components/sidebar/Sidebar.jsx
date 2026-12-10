@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { LOGIN_ASSETS } from "@/data/assets.js";
-import { CURRENT_USER, FILTERS } from "@/data/mock.js";
+import { FILTERS } from "@/data/mock.js";
 import { DESKTOP_CONVERSATIONS_ID } from "@/lib/constants.js";
 import { filterConversations } from "@/lib/conversations.js";
 import { ChatIcon, CloseIcon, EditIcon, FavoriteIcon, PanelIcon, UnreadIcon } from "@/icons/index.jsx";
 import ConversationItem from "./ConversationItem.jsx";
 import FilterMenu from "./FilterMenu.jsx";
-import Settings from "./Settings.jsx";
+import AccountButton from "./AccountButton.jsx";
 
 const FILTER_ICONS = { unread: UnreadIcon, favorite: FavoriteIcon };
 const FILTER_OPTIONS = [
@@ -25,7 +25,7 @@ export default function Sidebar({
   onUpdate,
   onRequestDelete,
   onNewChat,
-  onLogout,
+  onOpenSettings,
   query,
   onQuery,
   logoRef,
@@ -157,7 +157,7 @@ export default function Sidebar({
 
       {/* Người dùng */}
       <div className="border-t border-sidebar-divider px-2 py-2">
-        <Settings name={CURRENT_USER.name} onLogout={onLogout} />
+        <AccountButton onOpen={onOpenSettings} />
       </div>
     </aside>
   );

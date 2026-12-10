@@ -21,9 +21,11 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  Contrast,
   Copy,
   Download,
   ChevronLeft,
+  ChevronRight,
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
@@ -55,6 +57,7 @@ import {
   MessageSquarePlus,
   MessageSquareText,
   Mic,
+  Moon,
   PanelRight,
   Paperclip,
   Pencil,
@@ -74,6 +77,8 @@ import {
   SquareCode,
   SquarePen,
   Star,
+  Sun,
+  SunMoon,
   ThumbsDown,
   Table,
   ThumbsUp,
@@ -108,9 +113,11 @@ const LUCIDE = {
   CircleCheck,
   CircleX,
   Clock,
+  Contrast,
   Copy,
   Download,
   ChevronLeft,
+  ChevronRight,
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
@@ -142,6 +149,7 @@ const LUCIDE = {
   MessageSquarePlus,
   MessageSquareText,
   Mic,
+  Moon,
   PanelRight,
   Paperclip,
   Pencil,
@@ -161,6 +169,8 @@ const LUCIDE = {
   SquareCode,
   SquarePen,
   Star,
+  Sun,
+  SunMoon,
   ThumbsDown,
   Table,
   ThumbsUp,
@@ -221,6 +231,7 @@ export const GroupIcon = icon("group");
 export const GroupAddIcon = icon("group-add");
 export const ChevronDown = icon("chevron-down");
 export const ChevronUp = icon("chevron-up");
+export const ChevronRightIcon = icon("chevron-right");
 export const BackIcon = icon("back");
 export const CloseIcon = icon("close");
 export const ChatIcon = icon("chat");
@@ -234,6 +245,13 @@ export const AssistantIcon = icon("assistant");
 export const MicIcon = icon("microphone");
 export const ShareIcon = icon("share");
 export const SettingsIcon = icon("settings");
+export const CogIcon = icon("cog");
+export const NotificationIcon = icon("notification");
+export const AppearanceIcon = icon("appearance");
+export const ThemeSystemIcon = icon("theme-system");
+export const ThemeLightIcon = icon("theme-light");
+export const ThemeDarkIcon = icon("theme-dark");
+export const KeyIcon = icon("key");
 export const ExternalLinkIcon = icon("external-link");
 export const DocumentIcon = icon("document");
 export const FilterIcon = icon("filter");

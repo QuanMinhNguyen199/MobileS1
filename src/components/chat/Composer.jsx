@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { COMPOSER_INPUT_ID } from "@/lib/constants.js";
 import { toAttachment } from "@/lib/attachments.js";
+import useSettings from "@/hooks/useSettings.js";
 import {
   CameraIcon,
   ClipIcon,
@@ -44,6 +45,7 @@ export default function Composer({
   const inputRef = useRef(null);
   const hasText = text.trim() !== "";
   const [files, setFiles] = useState([]);
+  const [{ enterToSend }] = useSettings(); // Cài đặt › Nâng cao › Gửi tin bằng Enter
   const canSend = hasText || files.length > 0;
   const cameraInput = useRef(null);
   const photoInput = useRef(null);
@@ -90,14 +92,15 @@ export default function Composer({
     onClearQuote?.();
   };
 
-  // Enter gửi, Shift+Enter xuống dòng; bỏ qua khi bộ gõ (Telex/IME) đang ghép chữ. Esc bỏ trích dẫn.
+  // Enter gửi, Shift+Enter xuống dòng (tắt "Gửi tin bằng Enter": Enter xuống dòng, Ctrl/⌘ + Enter gửi).
+  // Bỏ qua khi bộ gõ (Telex/IME) đang ghép chữ. Esc bỏ trích dẫn.
   const onKeyDown = (e) => {
     if (e.key === "Escape" && quote) {
       e.preventDefault();
       onClearQuote?.();
       return;
     }
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && (enterToSend || e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       formRef.current.requestSubmit();
@@ -201,7 +204,7 @@ export default function Composer({
                   key="send"
                   type="submit"
                   aria-label="Gửi tin nhắn"
-                  title="Gửi (Enter)"
+                  title={enterToSend ? "Gửi (Enter)" : "Gửi (Ctrl + Enter)"}
                   initial={{ opacity: 0, scale: 0.6 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.6 }}

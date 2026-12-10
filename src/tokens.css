@@ -457,6 +457,24 @@
   --attachment-remove-bg-hover: var(--panel-hover); /* Nền nút bỏ tệp khi rê chuột */
   --reply-swipe-bg: var(--brand-soft); /* Vòng tròn icon hiện ra khi vuốt tin để trả lời (hồng nhạt như bong bóng người dùng) */
   --reply-swipe-icon: var(--ink-2); /* Icon trả lời khi vuốt */
+  --settings-bg: var(--canvas); /* Nền màn Cài đặt: điện thoại là nền của cả màn (các nhóm thẻ nổi lên), máy tính là cột mục bên trái */
+  --settings-pane-bg: var(--surface); /* Nền vùng nội dung bên phải của hộp Cài đặt (máy tính) */
+  --settings-group-bg: var(--surface); /* Nền thẻ nhóm mục (điện thoại) */
+  --settings-divider: var(--rule); /* Đường kẻ giữa các mục, dưới tiêu đề */
+  --settings-text: var(--ink); /* Chữ mục, tiêu đề */
+  --settings-text-muted: var(--ink-2); /* Mô tả mục, giá trị hiện tại, phiên bản */
+  --settings-icon: var(--ink-2); /* Icon đầu mục, mũi tên vào mục con */
+  --settings-row-bg-hover: var(--surface-2); /* Mục bấm được trong thẻ nhóm khi rê chuột / nhấn */
+  --settings-nav-bg-hover: var(--panel); /* Mục ở cột mục (máy tính) khi rê chuột */
+  --settings-nav-bg-selected: var(--panel-hover); /* Mục đang xem ở cột mục (máy tính) */
+  --settings-close-bg: var(--surface); /* Nút đóng / quay lại tròn trên nền Cài đặt (điện thoại) */
+  --settings-danger: var(--danger); /* Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa hội thoại */
+  --settings-choice-border: var(--line); /* Viền thẻ lựa chọn (giao diện, độ dài câu trả lời) */
+  --settings-choice-border-selected: var(--brand); /* Viền thẻ lựa chọn đang chọn */
+  --settings-input-border: var(--line-strong); /* Viền ô nhập trong Cài đặt */
+  --switch-track: var(--line-strong); /* Rãnh công tắc khi tắt (3,42:1 trên nền trắng) */
+  --switch-track-on: var(--brand); /* Rãnh công tắc khi bật */
+  --switch-thumb: var(--on-brand); /* Núm công tắc */
 
   /* Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm (biến font/* trong Figma). */
   --font-family-body: Inter, Roboto, "Segoe UI", system-ui, sans-serif; /* Font nội dung */
@@ -485,6 +503,247 @@
   --duration-blink: 1200ms; /* Một chu kỳ ba chấm đang trả lời (lặp) */
   --duration-spin: 1400ms; /* Một vòng xoay đang tải (lặp) */
   --animate-typing-stagger: 200ms; /* Lệch giữa các phần tử của animate-typing */
+}
+
+/* Ép một vùng theo chế độ sáng / tối, bất kể lựa chọn của trang (hình xem trước trong Cài đặt › Giao diện). */
+:root .scheme-light,
+:root .scheme-dark {
+  --focus-ring: var(--focus);
+  --app-bg: var(--surface);
+  --app-text: var(--ink);
+  --sidebar-bg: var(--frame);
+  --sidebar-text: var(--on-frame);
+  --sidebar-text-muted: var(--on-frame-muted);
+  --sidebar-icon: var(--on-frame-muted);
+  --sidebar-item-bg-hover: var(--frame-hover);
+  --sidebar-item-bg-selected: var(--frame-active);
+  --sidebar-item-text: var(--on-frame);
+  --sidebar-item-text-selected: var(--on-frame-active);
+  --sidebar-divider: var(--divider);
+  --sidebar-focus-ring: var(--on-frame);
+  --sidebar-unread-dot: var(--gold);
+  --sidebar-item-action-icon: var(--on-frame-muted);
+  --sidebar-item-action-icon-selected: var(--on-frame-active-muted);
+  --sidebar-item-action-bg-hover-selected: var(--avatar-selected-bg);
+  --search-bg: var(--frame-sunken);
+  --search-border: var(--frame-edge);
+  --search-border-focus: var(--on-frame);
+  --search-text: var(--on-frame);
+  --search-placeholder: var(--on-frame-muted);
+  --chat-bg: var(--canvas);
+  --chat-typing-dot: var(--ink-2);
+  --chat-header-fade: var(--canvas);
+  --chat-notice-text: var(--ink-2);
+  --chat-notice-icon: var(--danger);
+  --chat-welcome-title: var(--ink);
+  --chat-welcome-text: var(--ink-2);
+  --tooltip-bg: var(--ink);
+  --tooltip-text: var(--canvas);
+  --message-user-bg: var(--brand-soft);
+  --message-user-meta: var(--ink-2);
+  --message-user-error: var(--danger);
+  --message-bot-bg: var(--surface);
+  --message-bot-border: var(--bubble-edge);
+  --message-bot-sender: var(--ink);
+  --message-bot-meta: var(--ink-2);
+  --content-text: var(--ink);
+  --content-strong: var(--ink);
+  --content-link: var(--link);
+  --content-bullet: var(--brand);
+  --content-divider: var(--rule);
+  --date-separator-text: var(--ink-2);
+  --table-head-text: var(--ink-2);
+  --table-head-border: var(--line);
+  --table-row-border: var(--rule);
+  --table-cell-text: var(--ink);
+  --composer-bg: var(--surface);
+  --composer-border: var(--line-strong);
+  --composer-placeholder: var(--ink-2);
+  --composer-icon: var(--ink-2);
+  --composer-icon-hover: var(--ink);
+  --composer-icon-bg-hover: var(--panel);
+  --composer-fade: var(--canvas);
+  --composer-send-bg: var(--brand);
+  --composer-send-bg-hover: var(--brand-hover);
+  --composer-send-icon: var(--on-brand);
+  --button-primary-bg: var(--brand);
+  --button-primary-bg-hover: var(--brand-hover);
+  --button-primary-bg-pressed: var(--brand-pressed);
+  --button-primary-label: var(--on-brand);
+  --button-secondary-border: var(--line-strong);
+  --button-secondary-text: var(--ink);
+  --button-secondary-bg-hover: var(--surface-2);
+  --icon-button-icon: var(--ink-2);
+  --icon-button-icon-hover: var(--ink);
+  --icon-button-bg-hover: var(--surface-2);
+  --scroll-button-bg: var(--surface);
+  --scroll-button-border: var(--line);
+  --scroll-button-icon: var(--ink-2);
+  --scroll-button-icon-hover: var(--ink);
+  --menu-bg: var(--surface-raised);
+  --menu-border: var(--line);
+  --menu-text: var(--ink);
+  --menu-text-muted: var(--ink-2);
+  --menu-item-bg-hover: var(--surface-raised-hover);
+  --menu-accent: var(--brand);
+  --login-card-bg: var(--surface);
+  --login-card-text: var(--ink);
+  --login-card-text-muted: var(--ink-2);
+  --login-card-divider: var(--rule);
+  --login-card-error: var(--danger);
+  --avatar-status: var(--status-offline);
+  --avatar-status-ring: var(--surface);
+  --bot-avatar-bg: var(--brand-mark);
+  --bot-avatar-icon: var(--brand-mark-glyph);
+  --web-pane-bg: var(--surface);
+  --web-pane-frame-bg: var(--surface-2);
+  --web-pane-border: var(--rule);
+  --web-pane-text: var(--ink);
+  --web-pane-text-muted: var(--ink-2);
+  --web-pane-card-bg: var(--surface);
+  --web-pane-card-border: var(--line);
+  --overlay-scrim: var(--scrim);
+  --answer-meta: var(--ink-2);
+  --answer-error: var(--danger);
+  --reply-action-bg: var(--surface-raised);
+  --reply-action-bg-hover: var(--panel-active);
+  --reply-action-border: var(--line-strong);
+  --reply-action-text: var(--ink);
+  --reply-action-icon: var(--ink-2);
+  --quote-bar: var(--link);
+  --quote-bg: var(--surface-2);
+  --quote-text: var(--ink-2);
+  --quote-icon: var(--ink-2);
+  --quote-close-bg-hover: var(--panel-hover);
+  --attachment-bg: var(--surface-2);
+  --attachment-border: var(--line);
+  --attachment-text: var(--ink);
+  --attachment-meta: var(--ink-2);
+  --attachment-remove-bg-hover: var(--panel-hover);
+  --reply-swipe-bg: var(--brand-soft);
+  --reply-swipe-icon: var(--ink-2);
+  --settings-bg: var(--canvas);
+  --settings-pane-bg: var(--surface);
+  --settings-group-bg: var(--surface);
+  --settings-divider: var(--rule);
+  --settings-text: var(--ink);
+  --settings-text-muted: var(--ink-2);
+  --settings-icon: var(--ink-2);
+  --settings-row-bg-hover: var(--surface-2);
+  --settings-nav-bg-hover: var(--panel);
+  --settings-nav-bg-selected: var(--panel-hover);
+  --settings-close-bg: var(--surface);
+  --settings-danger: var(--danger);
+  --settings-choice-border: var(--line);
+  --settings-choice-border-selected: var(--brand);
+  --settings-input-border: var(--line-strong);
+  --switch-track: var(--line-strong);
+  --switch-track-on: var(--brand);
+  --switch-thumb: var(--on-brand);
+}
+:root .scheme-light {
+  color-scheme: light;
+  --brand: var(--red-700);
+  --brand-hover: var(--red-800);
+  --brand-pressed: var(--red-900);
+  --brand-soft: var(--red-200);
+  --gold: var(--gold-400);
+  --frame: var(--red-700);
+  --frame-hover: var(--red-600);
+  --frame-active: var(--warm-25);
+  --frame-sunken: var(--red-850);
+  --frame-edge: var(--red-400);
+  --on-frame: var(--warm-25);
+  --on-frame-muted: var(--red-250);
+  --on-frame-muted-strong: var(--red-100);
+  --on-frame-active-muted: var(--rose-700);
+  --on-frame-active: var(--red-700);
+  --surface: var(--base-white);
+  --surface-2: var(--warm-150);
+  --surface-raised: var(--base-white);
+  --surface-raised-hover: var(--warm-150);
+  --canvas: var(--warm-50);
+  --panel: var(--warm-100);
+  --panel-hover: var(--warm-250);
+  --panel-active: var(--warm-350);
+  --scrim: var(--alpha-warm-950-a40);
+  --scrollbar: var(--alpha-warm-950-a35);
+  --ink: var(--warm-950);
+  --ink-2: var(--warm-700);
+  --link: var(--red-700);
+  --on-brand: var(--base-white);
+  --danger: var(--red-700);
+  --line: var(--warm-300);
+  --rule: var(--warm-200);
+  --line-strong: var(--warm-550);
+  --bubble-edge: var(--warm-400);
+  --focus: var(--blue-600);
+  --status-offline: var(--warm-500);
+  --avatar-red-bg: var(--red-50);
+  --avatar-red-fg: var(--red-750);
+  --avatar-amber-bg: var(--gold-100);
+  --avatar-amber-fg: var(--gold-800);
+  --avatar-teal-bg: var(--teal-50);
+  --avatar-teal-fg: var(--teal-800);
+  --avatar-violet-bg: var(--violet-50);
+  --avatar-violet-fg: var(--violet-800);
+  --avatar-selected-bg: var(--red-150);
+  --shadow-color-soft: var(--alpha-warm-950-a05);
+  --shadow-color-medium: var(--alpha-warm-950-a08);
+  --shadow-color-strong: var(--alpha-warm-950-a18);
+  --shadow-color-card: var(--alpha-red-990-a35);
+}
+:root .scheme-dark {
+  color-scheme: dark;
+  --brand: var(--coral-400);
+  --brand-hover: var(--coral-350);
+  --brand-pressed: var(--coral-500);
+  --brand-soft: var(--coral-900);
+  --gold: var(--gold-300);
+  --frame: var(--dusk-900);
+  --frame-hover: var(--dusk-850);
+  --frame-active: var(--coral-900);
+  --frame-sunken: var(--dusk-950);
+  --frame-edge: var(--dusk-500);
+  --on-frame: var(--dusk-50);
+  --on-frame-muted: var(--dusk-300);
+  --on-frame-muted-strong: var(--dusk-50);
+  --on-frame-active-muted: var(--dusk-300);
+  --on-frame-active: var(--coral-400);
+  --surface: var(--dusk-900);
+  --surface-2: var(--dusk-850);
+  --surface-raised: var(--dusk-800);
+  --surface-raised-hover: var(--dusk-700);
+  --canvas: var(--dusk-950);
+  --panel: var(--dusk-850);
+  --panel-hover: var(--dusk-800);
+  --panel-active: var(--dusk-700);
+  --scrim: var(--alpha-black-a55);
+  --scrollbar: var(--alpha-warm-25-a35);
+  --ink: var(--dusk-50);
+  --ink-2: var(--dusk-300);
+  --link: var(--coral-400);
+  --on-brand: var(--dusk-950);
+  --danger: var(--coral-300);
+  --line: var(--dusk-750);
+  --rule: var(--dusk-850);
+  --line-strong: var(--dusk-500);
+  --bubble-edge: var(--dusk-750);
+  --focus: var(--blue-400);
+  --status-offline: var(--dusk-500);
+  --avatar-red-bg: var(--ember-920);
+  --avatar-red-fg: var(--ember-200);
+  --avatar-amber-bg: var(--gold-900);
+  --avatar-amber-fg: var(--gold-200);
+  --avatar-teal-bg: var(--teal-900);
+  --avatar-teal-fg: var(--teal-200);
+  --avatar-violet-bg: var(--violet-900);
+  --avatar-violet-fg: var(--violet-200);
+  --avatar-selected-bg: var(--dusk-950);
+  --shadow-color-soft: var(--alpha-black-a28);
+  --shadow-color-medium: var(--alpha-black-a36);
+  --shadow-color-strong: var(--alpha-black-a55);
+  --shadow-color-card: var(--alpha-black-a55);
 }
 
 @theme inline {
@@ -653,6 +912,24 @@
   --color-attachment-remove-bg-hover: var(--attachment-remove-bg-hover);
   --color-reply-swipe-bg: var(--reply-swipe-bg);
   --color-reply-swipe-icon: var(--reply-swipe-icon);
+  --color-settings-bg: var(--settings-bg);
+  --color-settings-pane-bg: var(--settings-pane-bg);
+  --color-settings-group-bg: var(--settings-group-bg);
+  --color-settings-divider: var(--settings-divider);
+  --color-settings-text: var(--settings-text);
+  --color-settings-text-muted: var(--settings-text-muted);
+  --color-settings-icon: var(--settings-icon);
+  --color-settings-row-bg-hover: var(--settings-row-bg-hover);
+  --color-settings-nav-bg-hover: var(--settings-nav-bg-hover);
+  --color-settings-nav-bg-selected: var(--settings-nav-bg-selected);
+  --color-settings-close-bg: var(--settings-close-bg);
+  --color-settings-danger: var(--settings-danger);
+  --color-settings-choice-border: var(--settings-choice-border);
+  --color-settings-choice-border-selected: var(--settings-choice-border-selected);
+  --color-settings-input-border: var(--settings-input-border);
+  --color-switch-track: var(--switch-track);
+  --color-switch-track-on: var(--switch-track-on);
+  --color-switch-thumb: var(--switch-thumb);
 }
 
 @theme inline {

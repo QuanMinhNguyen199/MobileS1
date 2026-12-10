@@ -96,12 +96,14 @@ if (darkPairs.length) {
 // Tầng 3 · Component: bộ phận của component, trỏ về alias nên tự theo sáng/tối
 const aliasCss = new Map(sem.map(([p, tok]) => [p.join("."), cssName(tok, "--" + p.at(-1))]));
 const compNames = [];
+const compDecls = []; // để khai báo lại trong .scheme-light / .scheme-dark
 if (comp.length) { out(); out("  /* Tầng 3 · Component: bộ phận của từng component, trỏ về alias. Code component dùng tầng này. */"); }
 for (const [p, tok] of comp) {
   const name = cssName(tok, "--" + p.slice(1).join("-"));
   const m = typeof tok.$value === "string" && tok.$value.match(/^\{(alias\..+)\}$/);
   if (!m || !aliasCss.has(m[1])) { errors.push(`${p.join(".")}: phải trỏ về một alias {alias...}, đang là ${JSON.stringify(tok.$value)}`); continue; }
   compNames.push(name);
+  compDecls.push(`${name}: var(${aliasCss.get(m[1])});`);
   out(`  ${name}: var(${aliasCss.get(m[1])});${tok.$description ? " /* " + tok.$description + " */" : ""}`);
 }
 // Kiểu chữ tầng gốc: họ font, cỡ chữ, độ đậm. Kiểu chữ (--text-*) trỏ về đây.
@@ -141,6 +143,23 @@ for (const [p, tok] of durations) out(`  ${cssName(tok, "--duration-" + p.at(-1)
 for (const [p, tok] of animations) if (tok.$value?.stagger) out(`  ${cssName(tok, "--animate-" + p.at(-1))}-stagger: ${ms(tok.$value.stagger, p.join(".") + ".stagger")}ms; /* Lệch giữa các phần tử của animate-${p.at(-1)} */`);
 out("}");
 out();
+
+// ---- Vùng ép theo một chế độ, bất kể lựa chọn của trang: hình xem trước trong Cài đặt › Giao diện.
+// Biến tầng Component đã được tính sẵn ở :root, nên phải khai báo lại trong vùng để trỏ về alias của vùng này.
+if (darkPairs.length) {
+  out("/* Ép một vùng theo chế độ sáng / tối, bất kể lựa chọn của trang (hình xem trước trong Cài đặt › Giao diện). */");
+  out(":root .scheme-light,");
+  out(":root .scheme-dark {");
+  for (const decl of compDecls) out(`  ${decl}`);
+  out("}");
+  for (const [scheme, index] of [["light", 1], ["dark", 2]]) {
+    out(`:root .scheme-${scheme} {`);
+    out(`  color-scheme: ${scheme};`);
+    for (const pair of darkPairs) out(`  ${pair[0]}: var(${pair[index]});`);
+    out("}");
+  }
+  out();
+}
 
 // ---- Tailwind: class màu bg-*, text-*, border-* cho mọi biến alias và component
 out("@theme inline {");

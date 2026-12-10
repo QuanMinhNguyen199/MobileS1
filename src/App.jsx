@@ -12,6 +12,7 @@ import ChatPane from "@/components/chat/ChatPane.jsx";
 import { DeleteDialog, RenameDialog } from "@/components/sidebar/ConversationDialogs.jsx";
 import DesktopSidebar from "@/components/sidebar/DesktopSidebar.jsx";
 import MobileDrawer from "@/components/sidebar/MobileDrawer.jsx";
+import SettingsDialog from "@/components/settings/SettingsDialog.jsx";
 import DesktopWebPane from "@/components/web/DesktopWebPane.jsx";
 
 // Màn làm việc sau khi đăng nhập. Máy tính: sidebar (kéo đổi rộng / thu gọn) · khung chat · khung web (nếu mở).
@@ -29,6 +30,7 @@ export default function App({ logoRef, logoHidden, onLogout }) {
   // Hộp xóa / đổi tên dùng chung cho menu ⋮ ở danh sách và ở header khung chat
   const [pendingDelete, setPendingDelete] = useState(null); // { id, topic, from: "sidebar" | "header" }
   const [renaming, setRenaming] = useState(null); // { id, topic }
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => watchScrolling(), []);
 
@@ -74,6 +76,12 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     else if (wasActive) focusById(COMPOSER_INPUT_ID);
   };
 
+  // Cài đặt › Lịch sử hội thoại › Xóa tất cả: bỏ luôn khung web đang giữ của từng phiên
+  const clearHistory = () => {
+    chats.clear();
+    Object.keys(web.links).forEach(web.forget);
+  };
+
   // Màn chat mới chưa lưu: chưa có gì để đổi tên/xóa
   const headerActions = saved
     ? conversationActions(saved, {
@@ -93,7 +101,7 @@ export default function App({ logoRef, logoHidden, onLogout }) {
     onUpdate: chats.update,
     onRequestDelete: setPendingDelete,
     onNewChat: newChat,
-    onLogout,
+    onOpenSettings: () => setSettingsOpen(true),
     query,
     onQuery: setQuery,
     logoHidden,
@@ -139,6 +147,13 @@ export default function App({ logoRef, logoHidden, onLogout }) {
 
       <DeleteDialog target={pendingDelete} onConfirm={confirmDelete} onDone={() => setPendingDelete(null)} />
       <RenameDialog target={renaming} onSave={chats.rename} onDone={() => setRenaming(null)} />
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onLogout={onLogout}
+        conversations={conversations}
+        onClearHistory={clearHistory}
+      />
     </div>
   );
 }

@@ -54,10 +54,12 @@ Class không đổi: `bg-brand` tự là đỏ sáng hơn khi tối. Component k
 
 - `src/tokens.css` dùng `light-dark()`; trình duyệt cũ dùng `prefers-color-scheme` khi chọn Theo hệ thống.
   Lựa chọn Sáng/Tối thủ công ghi đè token trực tiếp để vẫn hoạt động khi chưa hỗ trợ `light-dark()`.
-- Mặc định theo máy. Người dùng chọn Sáng / Tối / Theo hệ thống trong **Cài đặt** (nút ở dòng tên người dùng,
+- Mặc định theo máy. Người dùng chọn Sáng / Tối / Theo hệ thống trong **Cài đặt › Giao diện** (nút ở dòng tên người dùng,
   cuối sidebar). Lựa chọn lưu ở `localStorage` (`color-scheme`) và ghi vào `<meta name="color-scheme">`
   (`src/hooks/useColorScheme.js`; đoạn script trong `index.html` áp trước khi vẽ để không lóe sai màu).
-- Các bảng Cài đặt desktop và mobile đọc chung trạng thái đang áp dụng; đổi ở đâu thì ô chọn ở nơi khác cũng cập nhật.
+- Hộp Cài đặt và các tab khác đọc chung trạng thái đang áp dụng; đổi ở đâu thì ô chọn ở nơi khác cũng cập nhật.
+- Cần một vùng luôn sáng hoặc luôn tối bất kể lựa chọn của trang (hình xem trước trong Cài đặt › Giao diện): đặt class
+  `scheme-light` / `scheme-dark` lên vùng đó. Class sinh từ token, khai báo lại alias và component cho vùng.
 - Thêm màu vai trò mới: khai báo cả bản sáng và bản tối, rồi kiểm tra tương phản ở cả hai.
 - Ảnh đơn sắc màu đen (logo) cần class `invert-on-dark`.
 - Figma: plugin thêm mode **Dark** cho bộ GeoAgent / Alias và các màn điện thoại xem trước ở giao diện tối.

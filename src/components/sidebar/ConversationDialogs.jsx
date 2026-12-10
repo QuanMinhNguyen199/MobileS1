@@ -1,48 +1,10 @@
 import { useEffect, useId, useRef } from "react";
+import { buttonStyles } from "@/lib/dialog.js";
+import useModal from "@/hooks/useModal.js";
+import { ModalDialog } from "@/components/ui/ModalDialog.jsx";
 
-// Hộp thoại xác nhận xóa và đổi tên phiên chat (dialog modal gốc của trình duyệt: khóa trang, giữ focus,
-// Esc để hủy, đóng xong trả focus về nút đã mở). closedby="any": bấm ra ngoài cũng hủy; trình duyệt chưa hỗ trợ
-// thì dùng onClick bên dưới.
-const secondary =
-  "h-10 rounded-full border border-button-secondary-border px-4 text-body font-medium text-button-secondary-text hover:bg-button-secondary-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
-const primary =
-  "h-10 rounded-full bg-button-primary-bg px-4 text-body font-medium text-button-primary-label hover:bg-button-primary-bg-hover active:bg-button-primary-bg-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
-
-function useModal(target) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!target) return;
-    const d = ref.current;
-    d.returnValue = "";
-    d.showModal();
-  }, [target]);
-  return ref;
-}
-
-const SUPPORTS_CLOSEDBY = "closedBy" in HTMLDialogElement.prototype;
-
-// Bấm vào nền mờ (ngoài khung hộp thoại) thì hủy, cho trình duyệt chưa hỗ trợ closedby
-function closeOnBackdrop(e) {
-  if (SUPPORTS_CLOSEDBY || e.target !== e.currentTarget) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-    e.currentTarget.close("cancel");
-  }
-}
-
-function ModalDialog({ ref, children, ...props }) {
-  return (
-    <dialog
-      ref={ref}
-      closedby="any"
-      onClick={closeOnBackdrop}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-menu-border bg-menu-bg p-5 text-menu-text shadow-card backdrop:bg-overlay-scrim"
-      {...props}
-    >
-      {children}
-    </dialog>
-  );
-}
+// Hộp thoại xác nhận xóa và đổi tên phiên chat (ModalDialog: hộp modal gốc của trình duyệt).
+const { secondary, primary } = buttonStyles;
 
 // target: { id, topic } hoặc null. onConfirm(id) chạy khi bấm Xóa; onDone() khi hộp đóng (dù xóa hay hủy).
 export function DeleteDialog({ target, onConfirm, onDone }) {

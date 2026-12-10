@@ -9,6 +9,10 @@ npm ci
 npm run dev
 ```
 
+Giả lập điện thoại: mở `http://localhost:5173/phones/` (4 khung máy cạnh nhau), hoặc chạy `npm run phone`
+khi `npm run dev` đang chạy để mở trang đó trong cửa sổ Chrome có giả lập chạm.
+`npm run phone -- --device iphone|android|small` mở một máy chiếm cả cửa sổ.
+
 ## Kiểm tra mã
 
 ```sh
@@ -17,7 +21,7 @@ npm run format        # Prettier, sắp xếp class Tailwind
 npm run check         # lint + format:check + tokens:check + build
 ```
 
-Mã nguồn ở `src/`: `components/` chia theo chức năng (`auth`, `chat`, `sidebar`, `web`, `ui`),
+Mã nguồn ở `src/`: `components/` chia theo chức năng (`auth`, `chat`, `settings`, `sidebar`, `web`, `ui`),
 `hooks/`, `lib/`, `data/`, `icons/`. Import dùng alias `@/…` trỏ vào `src/`.
 
 ## Deploy GitHub Pages bằng GitHub Actions
@@ -32,6 +36,8 @@ Workflow: `.github/workflows/deploy-pages.yml`.
 Địa chỉ dự kiến: https://quanminhnguyen199.github.io/MobileS1/
 
 Trang icon: https://quanminhnguyen199.github.io/MobileS1/geoagent-icons/index.html
+
+Giả lập điện thoại: https://quanminhnguyen199.github.io/MobileS1/phones/
 
 Mỗi lần push lên `main`, workflow cài dependency từ lockfile, xuất icon, build rồi deploy thư mục `dist`. Không cần commit `node_modules` hoặc `dist`, không cần thêm token cá nhân.
 
