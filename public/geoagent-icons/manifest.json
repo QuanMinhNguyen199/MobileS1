@@ -65,6 +65,13 @@
       "file": "chevron-up.svg"
     },
     {
+      "name": "chevron-right",
+      "label": "Vào mục con",
+      "group": "navigation",
+      "source": "lucide:ChevronRight",
+      "file": "chevron-right.svg"
+    },
+    {
       "name": "more",
       "label": "Tùy chọn",
       "group": "navigation",
@@ -102,6 +109,34 @@
       "group": "navigation",
       "source": "lucide:Bell",
       "file": "notification.svg"
+    },
+    {
+      "name": "appearance",
+      "label": "Giao diện",
+      "group": "navigation",
+      "source": "lucide:SunMoon",
+      "file": "appearance.svg"
+    },
+    {
+      "name": "theme-system",
+      "label": "Giao diện theo hệ thống",
+      "group": "navigation",
+      "source": "lucide:Contrast",
+      "file": "theme-system.svg"
+    },
+    {
+      "name": "theme-light",
+      "label": "Giao diện sáng",
+      "group": "navigation",
+      "source": "lucide:Sun",
+      "file": "theme-light.svg"
+    },
+    {
+      "name": "theme-dark",
+      "label": "Giao diện tối",
+      "group": "navigation",
+      "source": "lucide:Moon",
+      "file": "theme-dark.svg"
     },
     {
       "name": "sign-in",

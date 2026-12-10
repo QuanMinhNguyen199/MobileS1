@@ -2817,6 +2817,208 @@
           }
         }
       }
+    },
+    "settings": {
+      "bg": {
+        "$type": "color",
+        "$value": "{alias.surface.canvas}",
+        "$description": "Nền màn Cài đặt: điện thoại là nền của cả màn (các nhóm thẻ nổi lên), máy tính là cột mục bên trái",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-bg",
+            "figma": "settings/bg"
+          }
+        }
+      },
+      "pane-bg": {
+        "$type": "color",
+        "$value": "{alias.surface.surface}",
+        "$description": "Nền vùng nội dung bên phải của hộp Cài đặt (máy tính)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-pane-bg",
+            "figma": "settings/pane-bg"
+          }
+        }
+      },
+      "group-bg": {
+        "$type": "color",
+        "$value": "{alias.surface.surface}",
+        "$description": "Nền thẻ nhóm mục (điện thoại)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-group-bg",
+            "figma": "settings/group-bg"
+          }
+        }
+      },
+      "divider": {
+        "$type": "color",
+        "$value": "{alias.border.rule}",
+        "$description": "Đường kẻ giữa các mục, dưới tiêu đề",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-divider",
+            "figma": "settings/divider"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{alias.text.ink}",
+        "$description": "Chữ mục, tiêu đề",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-text",
+            "figma": "settings/text"
+          }
+        }
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Mô tả mục, giá trị hiện tại, phiên bản",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-text-muted",
+            "figma": "settings/text-muted"
+          }
+        }
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{alias.text.ink-2}",
+        "$description": "Icon đầu mục, mũi tên vào mục con",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-icon",
+            "figma": "settings/icon"
+          }
+        }
+      },
+      "row-bg-hover": {
+        "$type": "color",
+        "$value": "{alias.surface.surface-2}",
+        "$description": "Mục bấm được trong thẻ nhóm khi rê chuột / nhấn",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-row-bg-hover",
+            "figma": "settings/row-bg-hover"
+          }
+        }
+      },
+      "nav-bg-hover": {
+        "$type": "color",
+        "$value": "{alias.surface.panel}",
+        "$description": "Mục ở cột mục (máy tính) khi rê chuột",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-nav-bg-hover",
+            "figma": "settings/nav-bg-hover"
+          }
+        }
+      },
+      "nav-bg-selected": {
+        "$type": "color",
+        "$value": "{alias.surface.panel-hover}",
+        "$description": "Mục đang xem ở cột mục (máy tính)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-nav-bg-selected",
+            "figma": "settings/nav-bg-selected"
+          }
+        }
+      },
+      "close-bg": {
+        "$type": "color",
+        "$value": "{alias.surface.surface}",
+        "$description": "Nút đóng / quay lại tròn trên nền Cài đặt (điện thoại)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-close-bg",
+            "figma": "settings/close-bg"
+          }
+        }
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{alias.text.danger}",
+        "$description": "Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa hội thoại",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-danger",
+            "figma": "settings/danger"
+          }
+        }
+      },
+      "choice-border": {
+        "$type": "color",
+        "$value": "{alias.border.line}",
+        "$description": "Viền thẻ lựa chọn (giao diện, độ dài câu trả lời)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-choice-border",
+            "figma": "settings/choice-border"
+          }
+        }
+      },
+      "choice-border-selected": {
+        "$type": "color",
+        "$value": "{alias.brand.brand}",
+        "$description": "Viền thẻ lựa chọn đang chọn",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-choice-border-selected",
+            "figma": "settings/choice-border-selected"
+          }
+        }
+      },
+      "input-border": {
+        "$type": "color",
+        "$value": "{alias.border.line-strong}",
+        "$description": "Viền ô nhập trong Cài đặt",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-input-border",
+            "figma": "settings/input-border"
+          }
+        }
+      }
+    },
+    "switch": {
+      "track": {
+        "$type": "color",
+        "$value": "{alias.border.line-strong}",
+        "$description": "Rãnh công tắc khi tắt (3,42:1 trên nền trắng)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--switch-track",
+            "figma": "switch/track"
+          }
+        }
+      },
+      "track-on": {
+        "$type": "color",
+        "$value": "{alias.brand.brand}",
+        "$description": "Rãnh công tắc khi bật",
+        "$extensions": {
+          "geoagent": {
+            "css": "--switch-track-on",
+            "figma": "switch/track-on"
+          }
+        }
+      },
+      "thumb": {
+        "$type": "color",
+        "$value": "{alias.text.on-brand}",
+        "$description": "Núm công tắc",
+        "$extensions": {
+          "geoagent": {
+            "css": "--switch-thumb",
+            "figma": "switch/thumb"
+          }
+        }
+      }
     }
   },
   "radius": {
