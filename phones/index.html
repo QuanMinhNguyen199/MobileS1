@@ -483,7 +483,9 @@
       const isAppKey = (key) => key === "color-scheme" || key.startsWith("geoagent:");
       $("reset").addEventListener("click", () => {
         for (const store of [localStorage, sessionStorage]) {
-          Object.keys(store).filter(isAppKey).forEach((key) => store.removeItem(key));
+          Object.keys(store)
+            .filter(isAppKey)
+            .forEach((key) => store.removeItem(key));
         }
         document.querySelectorAll("iframe").forEach((f) => (f.src = appUrl()));
         flash("Đã xóa dữ liệu, các máy đang tải lại");
