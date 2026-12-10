@@ -68,22 +68,23 @@ Class không đổi: `bg-brand` tự là đỏ sáng hơn khi tối. Component k
 
 ## Bảng tra nhanh
 
-| Figma                                                                                                    | Code                                                                                    |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Biến Component `button-primary/bg`, `composer/send-icon`…                                                | `bg-button-primary-bg`, `text-composer-send-icon` (thay `/` bằng `-`)                   |
-| Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component)                                    | `bg-brand`, `text-ink-2` (tên sau dấu `/`)                                              |
-| Biến `font/family/body`, `font/family/heading`                                                           | `var(--font-family-body)`, `font-heading` (họ font)                                     |
-| Biến `font/size/15`, `font/weight/semibold`…                                                             | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`)         |
-| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input`                                                     | `text-body-message`, `text-body-bubble`, `text-body-input`                              |
-| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading`                                 | `text-display-welcome-title`, `text-heading-chat-title`, `text-heading-message-heading` |
-| `Heading/Brand`, `Label/Button`, `Body/Small`                                                            | `font-heading text-heading-brand`, `text-label-button`, `text-body-small`               |
-| `Body/Default`, `Body/Lead`, `Caption/Default`                                                           | `text-body`, `text-body-lead`, `text-caption`                                           |
-| `Label/Small`, `Caption/Table head`                                                                      | `text-label-small`, `text-caption-table-head` (đã gồm độ đậm 500)                       |
-| `Label/List title`, `Label/List title unread`                                                            | `text-label-list-title`; chưa đọc: `text-label-list-title font-unread` (650, Figma 600) |
-| Biến `font/weight/regular`, `medium`, `semibold`, `bold`                                                 | `font-regular`, `font-medium`, `font-semibold`, `font-bold`                             |
-| Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer`                                           | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer`                           |
-| Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer`                       | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer`      |
-| Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color) | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)`                  |
+| Figma                                                                                                     | Code                                                                                               |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Biến Component `button-primary/bg`, `composer/send-icon`…                                                 | `bg-button-primary-bg`, `text-composer-send-icon` (thay `/` bằng `-`)                              |
+| Biến Alias `brand/brand`, `text/ink-2`… (khi chưa có token Component)                                     | `bg-brand`, `text-ink-2` (tên sau dấu `/`)                                                         |
+| Biến `font/family/body`, `font/family/heading`                                                            | `var(--font-family-body)`, `font-heading` (họ font)                                                |
+| Biến `font/size/15`, `font/weight/semibold`…                                                              | `var(--font-size-15)`, `var(--font-weight-semibold)` (thường dùng qua `text-*`)                    |
+| Kiểu chữ `Body/Message`, `Body/Bubble`, `Body/Input`                                                      | `text-body-message`, `text-body-bubble`, `text-body-input`                                         |
+| `Display/Welcome title`, `Heading/Chat title`, `Heading/Message heading`                                  | `text-display-welcome-title`, `text-heading-chat-title`, `text-heading-message-heading`            |
+| `Heading/Brand`, `Label/Button`, `Body/Small`                                                             | `font-heading text-heading-brand`, `text-label-button`, `text-body-small`                          |
+| `Body/Default`, `Body/Lead`, `Caption/Default`                                                            | `text-body`, `text-body-lead`, `text-caption`                                                      |
+| `Label/Small`, `Caption/Table head`                                                                       | `text-label-small`, `text-caption-table-head` (đã gồm độ đậm 500)                                  |
+| `Label/List title`, `Label/List title unread`                                                             | `text-label-list-title`; chưa đọc: `text-label-list-title font-unread` (650, Figma 600)            |
+| `Settings/Label`, `Settings/Secondary`, `Settings/Group` (+ bản `… desktop`, và `Settings/Value desktop`) | `text-settings-label md:text-settings-label-desktop`…, gom sẵn ở `src/components/settings/type.js` |
+| Biến `font/weight/regular`, `medium`, `semibold`, `bold`                                                  | `font-regular`, `font-medium`, `font-semibold`, `font-bold`                                        |
+| Bo góc `radius/bubble`, `radius/bubble-tip`, `radius/composer`                                            | `rounded-bubble`, `rounded-br-bubble-tip`, `rounded-composer`                                      |
+| Đổ bóng `Shadow/Composer`, `Bot bubble`, `Floating button`, `Login card`, `Drawer`                        | `shadow-composer`, `shadow-bubble`, `shadow-float`, `shadow-card`, `shadow-drawer`                 |
+| Màu bóng `shadow/soft`, `shadow/medium`, `shadow/strong`, `shadow/card` (biến Alias, scope Effect color)  | không dùng trực tiếp; nằm trong `shadow-*` qua `var(--shadow-color-*)`                             |
 
 ### Đổ bóng
 
@@ -109,7 +110,7 @@ Hai tầng, giống màu (Global → Alias):
   `<Text Style>/size`, `<Text Style>/weight` trong bộ GeoAgent / Typography. Họ font chưa có tầng vai trò.
 - Lệnh **Cập nhật variables** viết lại bảng kiểu chữ trên trang tài liệu từ token (thông số, mô tả, class), thêm thẻ còn thiếu
   và xếp theo nhóm. Bảng được nhận diện theo nội dung: thẻ có tên style và dòng `Font Style · cỡ/line-height`.
-- Tên kiểu chữ theo Text Style Figma `Nhóm/Vai trò` (nhóm: Display, Heading, Body, Label, Caption):
+- Tên kiểu chữ theo Text Style Figma `Nhóm/Vai trò` (nhóm: Display, Heading, Body, Label, Caption; Settings là thang chữ riêng của màn Cài đặt, mỗi vai trò có bản điện thoại và bản `desktop` dùng từ 768px):
   `Body/Message` → JSON `typography.body.message` → class `text-body-message`. Vai trò `Default` không vào tên class:
   `Body/Default` → `text-body`, `Caption/Default` → `text-caption`. Thêm kiểu chữ mới: đặt đúng nhóm, thêm tên vào
   `TEXT_STYLES` trong `figma-plugin/code.js` để lệnh xuất tokens.json giữ được nó.
@@ -128,11 +129,11 @@ Hai tầng, giống màu (Global → Alias):
 
 Nhóm `motion` trong JSON, giá trị lấy từ chuyển động đang có trong app:
 
-| JSON                                                         | CSS / Tailwind                                                         | JS (Motion, `@/lib/motion-tokens`)          |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
-| `motion.duration.hover` (`$type: duration`, `"150ms"`)       | `var(--duration-hover)`, class `duration-(--duration-hover)`           | `duration.hover` (0.15, giây)               |
-| `motion.easing.emphasized` (`$type: cubicBezier`)            | `var(--ease-emphasized)`, class `ease-emphasized`                      | `easing.emphasized` (`[0.2, 0, 0, 1]`)      |
-| `motion.spring.drawer` (`$type: spring`, riêng GeoAgent)     | không có (spring chỉ dùng qua Motion)                                  | `spring.drawer` → `transition={spring.drawer}` |
+| JSON                                                     | CSS / Tailwind                                               | JS (Motion, `@/lib/motion-tokens`)             |
+| -------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
+| `motion.duration.hover` (`$type: duration`, `"150ms"`)   | `var(--duration-hover)`, class `duration-(--duration-hover)` | `duration.hover` (0.15, giây)                  |
+| `motion.easing.emphasized` (`$type: cubicBezier`)        | `var(--ease-emphasized)`, class `ease-emphasized`            | `easing.emphasized` (`[0.2, 0, 0, 1]`)         |
+| `motion.spring.drawer` (`$type: spring`, riêng GeoAgent) | không có (spring chỉ dùng qua Motion)                        | `spring.drawer` → `transition={spring.drawer}` |
 
 - Hoạt ảnh lặp ở `motion.animation` (`$type: animation`, kiểu riêng): keyframes + tham chiếu thời lượng/easing + `stagger`.
   `motion.animation.typing` (ba chấm bot đang trả lời) sinh class `animate-typing` cùng `@keyframes typing`, và

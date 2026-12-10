@@ -459,7 +459,7 @@
   --reply-swipe-icon: var(--ink-2); /* Icon trả lời khi vuốt */
   --settings-bg: var(--canvas); /* Nền màn Cài đặt: điện thoại là nền của cả màn (các nhóm thẻ nổi lên), máy tính là cột mục bên trái */
   --settings-pane-bg: var(--surface); /* Nền vùng nội dung bên phải của hộp Cài đặt (máy tính) */
-  --settings-group-bg: var(--surface); /* Nền thẻ nhóm mục (điện thoại) */
+  --settings-group-bg: var(--surface); /* Nền thẻ nhóm mục và thẻ tài khoản (điện thoại) */
   --settings-divider: var(--rule); /* Đường kẻ giữa các mục, dưới tiêu đề */
   --settings-text: var(--ink); /* Chữ mục, tiêu đề */
   --settings-text-muted: var(--ink-2); /* Mô tả mục, giá trị hiện tại, phiên bản */
@@ -468,10 +468,13 @@
   --settings-nav-bg-hover: var(--panel); /* Mục ở cột mục (máy tính) khi rê chuột */
   --settings-nav-bg-selected: var(--panel-hover); /* Mục đang xem ở cột mục (máy tính) */
   --settings-close-bg: var(--surface); /* Nút đóng / quay lại tròn trên nền Cài đặt (điện thoại) */
-  --settings-danger: var(--danger); /* Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa hội thoại */
-  --settings-choice-border: var(--line); /* Viền thẻ lựa chọn (giao diện, độ dài câu trả lời) */
-  --settings-choice-border-selected: var(--brand); /* Viền thẻ lựa chọn đang chọn */
+  --settings-danger: var(--danger); /* Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa tất cả hội thoại */
+  --settings-choice-border: var(--line); /* Viền thẻ chọn chủ đề (Giao diện) */
+  --settings-choice-border-selected: var(--brand); /* Viền thẻ chủ đề đang chọn */
   --settings-input-border: var(--line-strong); /* Viền ô nhập trong Cài đặt */
+  --settings-input-bg: var(--surface); /* Nền ô nhập (Hướng dẫn riêng) */
+  --settings-segment-border: var(--line); /* Viền nút chọn liền (Độ dài câu trả lời) */
+  --settings-segment-bg-selected: var(--panel-hover); /* Nền lựa chọn đang chọn trong nút chọn liền */
   --switch-track: var(--line-strong); /* Rãnh công tắc khi tắt (3,42:1 trên nền trắng) */
   --switch-track-on: var(--brand); /* Rãnh công tắc khi bật */
   --switch-thumb: var(--on-brand); /* Núm công tắc */
@@ -637,6 +640,9 @@
   --settings-choice-border: var(--line);
   --settings-choice-border-selected: var(--brand);
   --settings-input-border: var(--line-strong);
+  --settings-input-bg: var(--surface);
+  --settings-segment-border: var(--line);
+  --settings-segment-bg-selected: var(--panel-hover);
   --switch-track: var(--line-strong);
   --switch-track-on: var(--brand);
   --switch-thumb: var(--on-brand);
@@ -927,6 +933,9 @@
   --color-settings-choice-border: var(--settings-choice-border);
   --color-settings-choice-border-selected: var(--settings-choice-border-selected);
   --color-settings-input-border: var(--settings-input-border);
+  --color-settings-input-bg: var(--settings-input-bg);
+  --color-settings-segment-border: var(--settings-segment-border);
+  --color-settings-segment-bg-selected: var(--settings-segment-bg-selected);
   --color-switch-track: var(--switch-track);
   --color-switch-track-on: var(--switch-track-on);
   --color-switch-thumb: var(--switch-thumb);
@@ -992,6 +1001,23 @@
   --text-caption-table-head: var(--font-size-12); /* Tiêu đề cột bảng trong câu trả lời */
   --text-caption-table-head--line-height: 16px;
   --text-caption-table-head--font-weight: var(--font-weight-medium);
+  --text-settings-label: var(--font-size-16); /* Cài đặt, điện thoại · tầng 1: tên dòng, giá trị đang chọn, ô nhập (16 như app native) */
+  --text-settings-label--line-height: 1.5;
+  --text-settings-label-desktop: var(--font-size-14); /* Cài đặt, từ 768px · tầng 1: tên dòng (đậm vừa) */
+  --text-settings-label-desktop--line-height: 1.43;
+  --text-settings-label-desktop--font-weight: var(--font-weight-medium);
+  --text-settings-value-desktop: var(--font-size-14); /* Cài đặt, từ 768px · giá trị đang chọn bên phải dòng: cùng cỡ tên dòng, không đậm; chữ trong ô nhập. Điện thoại dùng Settings/Label */
+  --text-settings-value-desktop--line-height: 1.43;
+  --text-settings-secondary: var(--font-size-14); /* Cài đặt, điện thoại · tầng 2: mô tả, mã tài khoản, phiên bản, bộ đếm ký tự */
+  --text-settings-secondary--line-height: 1.43;
+  --text-settings-secondary-desktop: var(--font-size-13); /* Cài đặt, từ 768px · tầng 2 */
+  --text-settings-secondary-desktop--line-height: 18px;
+  --text-settings-group: var(--font-size-14); /* Cài đặt, điện thoại · tên nhóm mục, nhạt màu */
+  --text-settings-group--line-height: 1.43;
+  --text-settings-group--font-weight: var(--font-weight-medium);
+  --text-settings-group-desktop: var(--font-size-13); /* Cài đặt, từ 768px · tên nhóm mục */
+  --text-settings-group-desktop--line-height: 18px;
+  --text-settings-group-desktop--font-weight: var(--font-weight-medium);
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;

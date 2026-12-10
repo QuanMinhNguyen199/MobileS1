@@ -2844,7 +2844,7 @@
       "group-bg": {
         "$type": "color",
         "$value": "{alias.surface.surface}",
-        "$description": "Nền thẻ nhóm mục (điện thoại)",
+        "$description": "Nền thẻ nhóm mục và thẻ tài khoản (điện thoại)",
         "$extensions": {
           "geoagent": {
             "css": "--settings-group-bg",
@@ -2943,7 +2943,7 @@
       "danger": {
         "$type": "color",
         "$value": "{alias.text.danger}",
-        "$description": "Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa hội thoại",
+        "$description": "Chữ và icon thao tác nguy hiểm: đăng xuất, xóa tài khoản, xóa tất cả hội thoại",
         "$extensions": {
           "geoagent": {
             "css": "--settings-danger",
@@ -2954,7 +2954,7 @@
       "choice-border": {
         "$type": "color",
         "$value": "{alias.border.line}",
-        "$description": "Viền thẻ lựa chọn (giao diện, độ dài câu trả lời)",
+        "$description": "Viền thẻ chọn chủ đề (Giao diện)",
         "$extensions": {
           "geoagent": {
             "css": "--settings-choice-border",
@@ -2965,7 +2965,7 @@
       "choice-border-selected": {
         "$type": "color",
         "$value": "{alias.brand.brand}",
-        "$description": "Viền thẻ lựa chọn đang chọn",
+        "$description": "Viền thẻ chủ đề đang chọn",
         "$extensions": {
           "geoagent": {
             "css": "--settings-choice-border-selected",
@@ -2981,6 +2981,39 @@
           "geoagent": {
             "css": "--settings-input-border",
             "figma": "settings/input-border"
+          }
+        }
+      },
+      "input-bg": {
+        "$type": "color",
+        "$value": "{alias.surface.surface}",
+        "$description": "Nền ô nhập (Hướng dẫn riêng)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-input-bg",
+            "figma": "settings/input-bg"
+          }
+        }
+      },
+      "segment-border": {
+        "$type": "color",
+        "$value": "{alias.border.line}",
+        "$description": "Viền nút chọn liền (Độ dài câu trả lời)",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-segment-border",
+            "figma": "settings/segment-border"
+          }
+        }
+      },
+      "segment-bg-selected": {
+        "$type": "color",
+        "$value": "{alias.surface.panel-hover}",
+        "$description": "Nền lựa chọn đang chọn trong nút chọn liền",
+        "$extensions": {
+          "geoagent": {
+            "css": "--settings-segment-bg-selected",
+            "figma": "settings/segment-bg-selected"
           }
         }
       }
@@ -3526,6 +3559,127 @@
           "geoagent": {
             "tailwind": "text-caption-table-head",
             "figma": "Caption/Table head",
+            "weightInTailwind": true
+          }
+        }
+      }
+    },
+    "settings": {
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.16}",
+          "lineHeight": 1.5
+        },
+        "$description": "Cài đặt, điện thoại · tầng 1: tên dòng, giá trị đang chọn, ô nhập (16 như app native)",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-label",
+            "figma": "Settings/Label",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "label-desktop": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.medium}",
+          "fontSize": "{font.size.14}",
+          "lineHeight": 1.43
+        },
+        "$description": "Cài đặt, từ 768px · tầng 1: tên dòng (đậm vừa)",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-label-desktop",
+            "figma": "Settings/Label desktop",
+            "weightInTailwind": true
+          }
+        }
+      },
+      "value-desktop": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.14}",
+          "lineHeight": 1.43
+        },
+        "$description": "Cài đặt, từ 768px · giá trị đang chọn bên phải dòng: cùng cỡ tên dòng, không đậm; chữ trong ô nhập. Điện thoại dùng Settings/Label",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-value-desktop",
+            "figma": "Settings/Value desktop",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "secondary": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.14}",
+          "lineHeight": 1.43
+        },
+        "$description": "Cài đặt, điện thoại · tầng 2: mô tả, mã tài khoản, phiên bản, bộ đếm ký tự",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-secondary",
+            "figma": "Settings/Secondary",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "secondary-desktop": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.regular}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Cài đặt, từ 768px · tầng 2",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-secondary-desktop",
+            "figma": "Settings/Secondary desktop",
+            "weightInTailwind": false
+          }
+        }
+      },
+      "group": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.medium}",
+          "fontSize": "{font.size.14}",
+          "lineHeight": 1.43
+        },
+        "$description": "Cài đặt, điện thoại · tên nhóm mục, nhạt màu",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-group",
+            "figma": "Settings/Group",
+            "weightInTailwind": true
+          }
+        }
+      },
+      "group-desktop": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.body}",
+          "fontWeight": "{font.weight.medium}",
+          "fontSize": "{font.size.13}",
+          "lineHeight": "18px"
+        },
+        "$description": "Cài đặt, từ 768px · tên nhóm mục",
+        "$extensions": {
+          "geoagent": {
+            "tailwind": "text-settings-group-desktop",
+            "figma": "Settings/Group desktop",
             "weightInTailwind": true
           }
         }

@@ -147,7 +147,7 @@ export function TextRow({ label, description, value, onSave, maxLength, placehol
     timer.current = setTimeout(() => setSaved(false), 2000);
   };
   const field =
-    "block w-full min-w-0 rounded-xl border border-settings-input-border bg-settings-group-bg px-3 text-body-lead text-settings-text outline-none placeholder:text-settings-text-muted focus-visible:border-focus-ring focus-visible:ring-1 focus-visible:ring-focus-ring md:text-body";
+    "block w-full min-w-0 rounded-xl border border-settings-input-border bg-settings-input-bg px-3 text-settings-label text-settings-text outline-none placeholder:text-settings-text-muted focus-visible:border-focus-ring focus-visible:ring-1 focus-visible:ring-focus-ring md:text-settings-value-desktop";
   const Input = multiline ? "textarea" : "input";
 
   return (
@@ -208,12 +208,12 @@ export function SegmentedRow({ label, description, options, value, onChange }) {
       <div
         role="radiogroup"
         aria-labelledby={id}
-        className="flex w-full rounded-full border border-settings-choice-border p-0.5 md:w-auto"
+        className="flex w-full rounded-full border border-settings-segment-border p-0.5 md:w-auto"
       >
         {options.map(([key, text]) => (
           <label
             key={key}
-            className="relative flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full px-3.5 text-body whitespace-nowrap text-settings-text-muted transition-colors duration-(--duration-hover) select-none hover:text-settings-text has-checked:bg-settings-nav-bg-selected has-checked:font-medium has-checked:text-settings-text has-focus-visible:outline-2 has-focus-visible:outline-focus-ring pointer-coarse:h-10"
+            className="relative flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full px-3.5 text-body whitespace-nowrap text-settings-text-muted transition-colors duration-(--duration-hover) select-none hover:text-settings-text has-checked:bg-settings-segment-bg-selected has-checked:font-medium has-checked:text-settings-text has-focus-visible:outline-2 has-focus-visible:outline-focus-ring pointer-coarse:h-10"
           >
             <input
               type="radio"
